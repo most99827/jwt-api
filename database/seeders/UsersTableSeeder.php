@@ -19,7 +19,7 @@ class UsersTableSeeder extends Seeder
             'email' => 'user@snackland.com',
             'password' => Hash::make('123456789'),
             'email_verified_at' => now(),
-            'is_active' => 1
+            'active_flag' => 1
         ]);
     }
 }

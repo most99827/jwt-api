@@ -28,7 +28,7 @@ class AuthController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'is_active' => 1
+            'active_flag' => 1
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -42,7 +42,7 @@ class AuthController extends Controller
         if (Auth::attempt($request->validated())) {
 
             $user = Auth::user();
-            if (! $user->is_active) {
+            if (! $user->active_flag) {
                 return ApiResponse::sendResponse([], __('Your account is not active please call to the administrator.'), 403);
             }
             
