@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('t_users', function (Blueprint $table) {
             $table->string('forget_pass_code')->nullable()->after('password');
             $table->timestamp('forget_pass_expires_at')->nullable()->after('forget_pass_code');
         });
@@ -22,7 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('t_users', function (Blueprint $table) {
             $table->dropColumn('forget_pass_code');
             $table->dropColumn('forget_pass_expires_at');
         });

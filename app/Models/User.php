@@ -15,6 +15,7 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, ToggleFieldTrait;
 
+    public $table = 't_users';
     /**
      * The attributes that are mass assignable.
      *

@@ -14,7 +14,7 @@ class UsersTableSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('users')->insert([
+        DB::table('t_users')->insert([
             'name' => 'User',
             'email' => 'user@snackland.com',
             'password' => Hash::make('123456789'),
