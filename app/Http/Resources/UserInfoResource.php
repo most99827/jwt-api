@@ -15,8 +15,8 @@ class UserInfoResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'user_id' => $this->id,
-            'name' => $this->name,
+            'user_id' => $this->user_id,
+            'username' => $this->username,
             'email' => $this->email,
         ];
     }
