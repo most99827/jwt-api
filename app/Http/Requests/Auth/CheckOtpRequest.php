@@ -26,7 +26,7 @@ class CheckOtpRequest extends FormRequest
     {
         return [
             'email' => 'required|email|exists:t_users,email',
-            'code' => 'required'
+            'code' => 'required',
         ];
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Mail\Auth;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
@@ -17,7 +16,9 @@ class ForgetPasswordEmail extends Mailable
      * @return void
      */
     public string $userName;
+
     public string $email;
+
     public string $code;
     // public string $expire_at;
 
@@ -38,6 +39,7 @@ class ForgetPasswordEmail extends Mailable
         $userName = $this->userName;
         $email = $this->email;
         $code = $this->code;
+
         return $this->view('emails.auth.forget-password-email', compact(['userName', 'email', 'code']));
     }
 }

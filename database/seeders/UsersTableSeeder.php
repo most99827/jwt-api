@@ -2,10 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class UsersTableSeeder extends Seeder
 {
@@ -19,7 +18,7 @@ class UsersTableSeeder extends Seeder
             'email' => 'user@snackland.com',
             'password' => Hash::make('123456789'),
             'email_verified_at' => now(),
-            'active_flag' => 1
+            'active_flag' => 1,
         ]);
     }
 }

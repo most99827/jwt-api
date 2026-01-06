@@ -4,12 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserInfoResource;
-use App\Services\UserService;
 use App\Services\HelperClasses\ApiResponse;
+use App\Services\UserService;
 
 class UserController extends Controller
 {
-
     public function __construct(public UserService $userService) {}
 
     /**

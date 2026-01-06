@@ -13,7 +13,7 @@ class AuthUserForgotPasswordService
     {
         $user = User::where('email', $email)->first();
         $user->forget_pass_code = rand(100000, 999999);
-        $user->forget_pass_expires_at = now()->addMinutes(10);
+        $user->forget_pass_expires_at = now()->addMinutes(20);
         $user->save();
 
         Mail::to($email)
@@ -29,7 +29,7 @@ class AuthUserForgotPasswordService
     public function checkOTPByEmail($email, $code)
     {
         $user = User::where('email', $email)->first();
-        if (!$user) {
+        if (! $user) {
             return [
                 'status' => false,
                 'message' => 'The email is not found.',
@@ -39,14 +39,14 @@ class AuthUserForgotPasswordService
         if (now() >= $user->forget_pass_expires_at) {
             return [
                 'status' => false,
-                'message' => 'Code is expired'
+                'message' => 'Code is expired',
             ];
         }
 
         if ($user->forget_pass_code != $code) {
             return [
                 'status' => false,
-                'message' => 'Code is not correct'
+                'message' => 'Code is not correct',
             ];
         }
 
@@ -56,7 +56,7 @@ class AuthUserForgotPasswordService
 
         return [
             'status' => true,
-            'message' => 'Code is correct'
+            'message' => 'Code is correct',
         ];
     }
 
@@ -66,6 +66,7 @@ class AuthUserForgotPasswordService
         $user->update(['password' => $password]);
 
         event(new PasswordReset($user));
+
         return $user;
     }
 }

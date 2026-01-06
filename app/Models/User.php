@@ -16,8 +16,10 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable, ToggleFieldTrait;
 
     public $table = 't_users';
+
     // primary key
     protected $primaryKey = 'user_id';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -27,7 +29,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'active_flag'
+        'active_flag',
     ];
 
     /**
@@ -52,15 +54,15 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    
+
     public function scopeFilter($query)
     {
         // name filter (name_en, name_ar)
         if (request()->has('name') && request('name') != '') {
             $name = request('name');
-            $query->where('name', 'like', '%' . $name . '%');
+            $query->where('name', 'like', '%'.$name.'%');
         }
-        
+
         return $query;
     }
 }
