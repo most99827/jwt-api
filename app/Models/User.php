@@ -16,6 +16,8 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable, ToggleFieldTrait;
 
     public $table = 't_users';
+    // primary key
+    protected $primaryKey = 'user_id';
     /**
      * The attributes that are mass assignable.
      *
