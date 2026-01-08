@@ -1,7 +1,8 @@
 <?php
 
 use App\Http\Controllers\API\AuthController;
-use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\API\UserController;
+use App\Http\Controllers\API\DataTable\DataTableController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -24,4 +25,8 @@ Route::prefix('auth')->middleware('jwt.refresh')->group(function () {
 Route::prefix('users')->middleware('jwt.refresh')->group(function () {
     Route::get('', [UserController::class, 'index']);
     Route::get('/{id}', [UserController::class, 'show']);
+});
+
+Route::prefix('get-dataTable')->middleware('jwt.refresh')->name('get-dataTable.')->group(function () {
+    Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
