@@ -12,22 +12,28 @@ use App\Services\Auth\AuthUserForgotPasswordService;
 use App\Services\HelperClasses\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Tymon\JWTAuth\Facades\JWTAuth;
+use Tymon\JWTAuth\Exceptions\JWTException;
 
 class AuthController extends Controller
 {
     public function login(LoginRequest $request)
     {
-        if (Auth::attempt($request->validated())) {
-            $user = Auth::user();
-            if (! $user->active_flag) {
-                return ApiResponse::sendResponse([], __('Your account is not active please call to the administrator.'), 403);
+        try {
+            if (!$token = JWTAuth::attempt($request->validated())) {
+                return ApiResponse::sendResponse(message: __('Invalid credentials'), code: 401);
             }
-            $token = $user->createToken('auth_token')->plainTextToken;
-
-            return ApiResponse::sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: __('Logged In successfully'), code: 200);
+        } catch (JWTException $e) {
+            return ApiResponse::sendResponse(message: __('Could not create token'), code: 500);
         }
 
-        return ApiResponse::sendResponse(message: __('Invalid credentials'), code: 401);
+        $user = Auth::user();
+        if (! $user->active_flag) {
+            return ApiResponse::sendResponse([], __('Your account is not active please call to the administrator.'), 403);
+        }
+
+        return ApiResponse::sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: __('Logged In successfully'), code: 200);
+        // 'expires_in' => auth('api')->factory()->getTTL() * 60,
     }
 
     public function forgotPassword(ForgotPasswordRequest $request, AuthUserForgotPasswordService $authUserForgotPasswordService)
@@ -57,7 +63,11 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->user()->tokens()->delete();
+        try {
+            JWTAuth::invalidate(JWTAuth::getToken());
+        } catch (JWTException $e) {
+            return ApiResponse::sendResponse(message: __('Failed to logout, please try again'), code: 500);
+        }      
 
         return ApiResponse::sendResponse(message: __('Logged out successfully'), code: 200);
     }

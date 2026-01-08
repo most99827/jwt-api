@@ -8,15 +8,12 @@ use App\Models\Traits\ToggleFieldTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
+use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable
+class User extends Authenticatable implements JWTSubject
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasApiTokens;
-    use HasFactory;
-    use Notifiable;
-    use ToggleFieldTrait;
+    use HasFactory, Notifiable, ToggleFieldTrait;
 
     public $table = 't_users';
 
@@ -58,6 +55,22 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Get the identifier that will be stored in the JWT token.
+     */
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    /**
+     * Return an array with custom claims to be added to the JWT token.
+     */
+    public function getJWTCustomClaims()
+    {
+        return [];
+    }
+
     public function scopeFilter($query)
     {
         // name filter (name_en, name_ar)
@@ -68,4 +81,5 @@ class User extends Authenticatable
 
         return $query;
     }
+
 }

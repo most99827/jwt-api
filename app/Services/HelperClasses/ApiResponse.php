@@ -20,7 +20,7 @@ class ApiResponse
         throw new HttpResponseException(response()->json(['message' => $message], 500));
     }
 
-    public static function sendResponse(array $data = [], string $message = 'Request Processed Successfully', int $code = 200)
+    public static function sendResponse(array|object $data = [], string $message = 'Request Processed Successfully', int $code = 200)
     {
         return response()->json([
             'success' => $code >= 300 ? false : true,
