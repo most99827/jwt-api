@@ -8,6 +8,6 @@ trait ToggleFieldTrait
 {
     public function scopeIsActive(Builder $query): void
     {
-        $query->where(with(new static)->getTable().'.active_flag', 1);
+        $query->where(with(new static())->getTable() . '.active_flag', 1);
     }
 }

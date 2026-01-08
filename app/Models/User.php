@@ -13,7 +13,10 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, ToggleFieldTrait;
+    use HasApiTokens;
+    use HasFactory;
+    use Notifiable;
+    use ToggleFieldTrait;
 
     public $table = 't_users';
 
@@ -60,7 +63,7 @@ class User extends Authenticatable
         // name filter (name_en, name_ar)
         if (request()->has('name') && request('name') != '') {
             $name = request('name');
-            $query->where('name', 'like', '%'.$name.'%');
+            $query->where('name', 'like', '%' . $name . '%');
         }
 
         return $query;

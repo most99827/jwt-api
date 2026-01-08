@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<ruleset name="Laravel PSR12">
+    <rule ref="PSR12"/>
+
+    <file>app</file>
+    <file>routes</file>
+
+    <exclude-pattern>vendor/*</exclude-pattern>
+    <exclude-pattern>storage/*</exclude-pattern>
+</ruleset>
