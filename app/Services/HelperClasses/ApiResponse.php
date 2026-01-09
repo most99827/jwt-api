@@ -27,6 +27,8 @@ class ApiResponse
             'status_code' => $code,
             'message' => $message,
             'data' => $data,
-        ], $code);
+        ], $code)
+        ->header('Access-Control-Allow-Origin', '*')
+        ->header('Access-Control-Expose-Headers', 'Authorization');
     }
 }

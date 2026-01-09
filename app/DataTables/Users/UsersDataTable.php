@@ -90,7 +90,8 @@ class UsersDataTable extends DataTables
                 'iTotalDisplayRecords' => $totalRecords,
                 'aaData' => $this->getRecordsData()
             ]
-        );
+        )->header('Access-Control-Allow-Origin', '*')
+            ->header('Access-Control-Expose-Headers', 'Authorization');
     }
 
     private function existInputVal($input): bool
