@@ -5,6 +5,7 @@ namespace App\DataTables;
 use Exception;
 use Illuminate\Http\Request;
 use App\DataTables\Users\UsersDataTable;
+use App\DataTables\LoadRequests\ManageLoadRequestsDataTable;
 
 class SelectDataTableService
 {
@@ -20,6 +21,7 @@ class SelectDataTableService
 
         $services = [
             'users' => UsersDataTable::class,
+            'get-load-requests' => ManageLoadRequestsDataTable::class,
         ];
 
         if (array_key_exists($prefixLower, $services)) {
