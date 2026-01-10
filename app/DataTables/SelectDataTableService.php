@@ -4,7 +4,7 @@ namespace App\DataTables;
 
 use Exception;
 use Illuminate\Http\Request;
-use App\DataTables\Users\UsersDataTable;
+use App\DataTables\Inventory\VanStockDataTable;
 use App\DataTables\LoadRequests\ManageLoadRequestsDataTable;
 
 class SelectDataTableService
@@ -20,7 +20,7 @@ class SelectDataTableService
         $prefixLower = strtolower($prefix);
 
         $services = [
-            'users' => UsersDataTable::class,
+            'van-stock' => VanStockDataTable::class,
             'get-load-requests' => ManageLoadRequestsDataTable::class,
         ];
 

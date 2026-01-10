@@ -2,27 +2,25 @@
 
 declare(strict_types=1);
 
-namespace App\DataTables\Users;
+namespace App\DataTables\Inventory;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
-use Illuminate\Http\JsonResponse;
 use App\DataTables\DataTables;
 use Illuminate\Http\Request;
-use App\Models\User;
 
-class UsersDataTable extends DataTables
+class VanStockDataTable extends DataTables
 {
     protected array $selectedColumns = [
-        't_users.*',
+        'fs_van_stock.*',
     ];
 
     protected array $orderColumns = [
-        't_users.username',
+        'fs_van_stock.source_code',
     ];
 
     protected array $searchColumns = [
-        't_users.username',
+        'fs_van_stock.source_code',
     ];
 
 
@@ -33,7 +31,7 @@ class UsersDataTable extends DataTables
 
     protected function query()
     {
-        return User::query();
+        return DB::table('fs_van_stock');
     }
 
     protected function getTotalRecords(): int
@@ -74,24 +72,10 @@ class UsersDataTable extends DataTables
 
     protected function handleCustomSearchQuery($query)
     {
-        if ($this->existInputVal("username")) {
-            $query->where("t_users.username", '=', $this->request->input('username'));
+        if ($this->existInputVal("source_code")) {
+            $query->where("fs_van_stock.source_code", '=', $this->request->input('source_code'));
         }
         return $query;
-    }
-
-    public function getAllData(): JsonResponse
-    {
-        $totalRecords = $this->getTotalRecords();
-        return response()->json(
-            [
-                'draw' => $this->getDraw(),
-                'iTotalRecords' => $totalRecords,
-                'iTotalDisplayRecords' => $totalRecords,
-                'aaData' => $this->getRecordsData()
-            ]
-        )->header('Access-Control-Allow-Origin', '*')
-            ->header('Access-Control-Expose-Headers', 'Authorization');
     }
 
     private function existInputVal($input): bool
