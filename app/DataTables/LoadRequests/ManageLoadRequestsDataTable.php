@@ -28,7 +28,7 @@ class ManageLoadRequestsDataTable extends DataTables
     protected array $searchColumns = [
         'fs_requests.request_num',
         'fs_requests.request_date',
-        'status',
+        'fs_lookups.meaning',
     ];
 
 
@@ -42,9 +42,17 @@ class ManageLoadRequestsDataTable extends DataTables
         return LoadRequest::query();
     }
 
+    protected function applyJoins($query)
+    {
+        return $query
+            ->leftJoin('fs_request_lines', 'fs_requests.request_id', '=', 'fs_request_lines.request_id')
+            ->leftJoin('fs_lookups', 'fs_requests.status', '=', 'fs_lookups.lookup_code');
+    }
+
     protected function getTotalRecords(): int
     {
         $query = $this->query()->select(DB::raw('count(*) as rows_count'));
+        $this->applyJoins($query);
         $this->handleSearchQuery($query);
         return (int)$query->first()->rows_count;
     }
@@ -74,10 +82,9 @@ class ManageLoadRequestsDataTable extends DataTables
             ->select($this->selectedColumns)
             ->selectRaw('COUNT(fs_request_lines.line_id) as items')
             ->selectRaw('SUM(fs_request_lines.quantity) as total_pieces')
-            ->selectRaw("'' as total_cartoons")
-            ->leftJoin('fs_request_lines', 'fs_requests.request_id', '=', 'fs_request_lines.request_id')
-            ->leftJoin('fs_lookups', 'fs_requests.status', '=', 'fs_lookups.lookup_code')
-            ->groupBy(
+            ->selectRaw("'' as total_cartoons");
+            $this->applyJoins($query);
+        $query->groupBy(
                 'fs_requests.request_id',
                 'fs_requests.request_num',
                 'fs_requests.request_date',
@@ -92,12 +99,26 @@ class ManageLoadRequestsDataTable extends DataTables
         return $query->get();
     }
 
-
     protected function handleCustomSearchQuery($query)
     {
-        if ($this->existInputVal("status")) {
-            $query->where("fs_lookups.meaning", '=', $this->request->input('status'));
+        if ($this->request->has('status')) {
+            $statuses = (array) $this->request->input('status');
+
+            $statuses = array_filter($statuses);
+
+            if (!empty($statuses)) {
+                $query->whereIn('fs_lookups.meaning', $statuses);
+            }
         }
+
+        if ($this->request->has('today')) {
+            $todayValues = (array) $this->request->input('today');
+
+            if (in_array('today', $todayValues)) {
+                $query->whereDate('fs_requests.request_date', '=', DB::raw('TRUNC(SYSDATE)'));
+            }
+        }
+
         return $query;
     }
 
@@ -111,7 +132,8 @@ class ManageLoadRequestsDataTable extends DataTables
                 'iTotalDisplayRecords' => $totalRecords,
                 'aaData' => $this->getRecordsData()
             ]
-        );
+        )->header('Access-Control-Allow-Origin', '*')
+            ->header('Access-Control-Expose-Headers', 'Authorization');
     }
 
     private function existInputVal($input): bool
