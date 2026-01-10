@@ -3,6 +3,7 @@
 namespace App\DataTables;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 abstract class DataTables
 {
@@ -32,7 +33,24 @@ abstract class DataTables
     abstract protected function getTotalRecords();
     abstract protected function handleSearchQuery($query);
     abstract protected function getRecordsData();
-    abstract public function getAllData();
+
+    /**
+     * @return JsonResponse
+     */
+    public function getAllData(): JsonResponse
+    {
+        $totalRecords = $this->getTotalRecords();
+        return response()->json(
+            [
+                'draw' => $this->getDraw(),
+                'iTotalRecords' => $totalRecords,
+                'iTotalDisplayRecords' => $totalRecords,
+                'aaData' => $this->getRecordsData()
+            ]
+        )
+            ->header('Access-Control-Allow-Origin', '*')
+            ->header('Access-Control-Expose-Headers', 'Authorization');
+    }
     /**
      * @return int
      */
@@ -123,5 +141,4 @@ abstract class DataTables
     {
         $this->orderColumnName = $this->orderColumns[$this->orderColumnIndex];
     }
-
 }
