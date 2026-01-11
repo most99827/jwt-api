@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Notifications\RequestCreatedNotification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\RequestLine;
@@ -9,6 +10,7 @@ use Illuminate\Support\Arr;
 use App\Models\Product;
 use App\Models\Lookups;
 use App\Models\Request;
+use App\Models\User;
 use Throwable;
 
 final class CreateLoadRequestAction
@@ -29,6 +31,7 @@ final class CreateLoadRequestAction
             DB::transaction(callback: function () use ($data) {
                 $createdRequest = $this->createLoadRequest();
                 $this->createLoadRequestLines($createdRequest, $data);
+                $this->sendSupervisorNotification($createdRequest);
             }, attempts: 3);
         } catch (Throwable $throwable) {
             logger()->error('error while trying to create load request', [
@@ -83,5 +86,11 @@ final class CreateLoadRequestAction
         }
 
         RequestLine::insert($bulkProducts);
+    }
+
+    private function sendSupervisorNotification(Request $createdRequest): void
+    {
+        $supervisor = User::firstWhere('user_id', Auth::user()->supervisor_id);
+        $supervisor?->notify(new RequestCreatedNotification($createdRequest));
     }
 }
