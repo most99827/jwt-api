@@ -2,11 +2,24 @@
 
 namespace App\Actions;
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\RequestLine;
+use Illuminate\Support\Arr;
+use App\Models\Product;
+use App\Models\Lookups;
+use App\Models\Request;
 use Throwable;
 
-final readonly class CreateLoadRequestAction
+final class CreateLoadRequestAction
 {
+    private mixed $van;
+
+    public function __construct()
+    {
+        $this->van = Auth::user()?->van()?->first();
+    }
+
     /**
      * @throws Throwable
      */
@@ -14,9 +27,9 @@ final readonly class CreateLoadRequestAction
     {
         try {
             DB::transaction(callback: function () use ($data) {
-                $this->createLoadRequest($data);
-                $this->createLoadRequestLines($data);
-            },attempts: 3);
+                $createdRequest = $this->createLoadRequest();
+                $this->createLoadRequestLines($createdRequest, $data);
+            }, attempts: 3);
         } catch (Throwable $throwable) {
             logger()->error('error while trying to create load request', [
                 'user' => auth()->user(),
@@ -26,5 +39,49 @@ final readonly class CreateLoadRequestAction
             ]);
             throw $throwable;
         }
+    }
+
+    private function createLoadRequest(): Request
+    {
+        return Request::create([
+            'request_id' => 2000_000,
+            'supervisor_id' => 2000_000,//Auth::user()?->supervisor_id,
+            'salesrep_id' => 2000_000,//Auth::id(),
+            'van_id' => 2000_000,//$this->van?->id,
+            'subinventory_id' => 2000_000,
+            'warehouse_id' => 2000_000,
+            'origin' => 2000_000,
+            'request_date' => now(),
+            'request_type' => Lookups::lookupType('REQUEST_TYPE','REGULAR')->value('lookup_code'),
+            'direction' => Lookups::lookupType('REQ_DIRECTION', 'LOAD')->value('lookup_code'),
+            'status' => Lookups::lookupType('REQUEST_STATUS', 'INCOMPLETE')->value('lookup_code'),
+        ]);
+    }
+
+    private function createLoadRequestLines(Request $loadRequest, array $data): void
+    {
+        $relatedProducts = Product::findMany(Arr::pluck($data['products'], 'product_id'));
+        $bulkProducts = [];
+        foreach ($data['products'] as $product) {
+            $relatedProduct = $relatedProducts->where('product_id', $product['product_id'])->first();
+            $bulkProducts[] = [
+                'request_id' => $loadRequest->request_id,
+                'version_num' => 1,
+                'line_num' => 2000_000,
+                'product_id' => $product['product_id'],
+                'van_id' => 2000_000,//$this->van?->getKey(),
+                'subinventory_id' => 2000_000,
+                'warehouse_id' => $relatedProduct->value('warehouse_id'),
+                'quantity' => $product['quantity'],
+                'uom_id' => $relatedProduct->value('prim_uom_id'),
+                'status' => $loadRequest->status,
+                'created_at' => now(),
+                'updated_at' => now(),
+                'created_by' => 2000_000,//Auth::id()
+                'updated_by' => 2000_000,//Auth::id()
+            ];
+        }
+
+        RequestLine::insert($bulkProducts);
     }
 }

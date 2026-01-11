@@ -33,7 +33,7 @@ Route::group(['prefix' => 'search'],function (){
     Route::get('/products',ProductLoadRequestSearchController::class);
 });
 
-Route::apiResource('load-requests', LoadRequestController::class)->only('store');
+Route::apiResource('load-requests', LoadRequestController::class)->middleware('jwt')->only('store');
 
 Route::prefix('get-dataTable')->middleware('jwt.refresh')->name('get-dataTable.')->group(function () {
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');

@@ -15,9 +15,9 @@ class LoadRequestStore extends FormRequest
     public function rules(): array
     {
         return [
-            'products' => ['required', 'array'],
-            'products.product_id.*' => ['required', Rule::exists('fs_i_lkp_products', 'product_id')],
-            'products.qty.*' => ['required', 'integer', 'min:1']
+            'products' => ['required', 'array','min:1'],
+            'products.*.product_id' => ['required', Rule::exists('fs_i_lkp_products', 'product_id')],
+            'products.*.quantity' => ['required', 'integer', 'min:1']
         ];
     }
 }
