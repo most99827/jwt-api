@@ -9,7 +9,6 @@ use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UserInfoResource;
 use App\Services\Auth\AuthUserForgotPasswordService;
-use App\Services\HelperClasses\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Facades\JWTAuth;
@@ -21,18 +20,18 @@ class AuthController extends Controller
     {
         try {
             if (!$token = JWTAuth::attempt($request->validated())) {
-                return ApiResponse::sendResponse(message: __('Invalid credentials'), code: 401);
+                return $this->sendResponse(message: __('Invalid credentials'), code: 401);
             }
         } catch (JWTException $e) {
-            return ApiResponse::sendResponse(message: __('Could not create token'), code: 500);
+            return $this->sendResponse(message: __('Could not create token'), code: 500);
         }
 
         $user = Auth::user();
         if (! $user->active_flag) {
-            return ApiResponse::sendResponse([], __('Your account is not active please call to the administrator.'), 403);
+            return $this->sendResponse([], __('Your account is not active please call to the administrator.'), 403);
         }
 
-        return ApiResponse::sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: __('Logged In successfully'), code: 200);
+        return $this->sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: __('Logged In successfully'), code: 200);
         // 'expires_in' => auth('api')->factory()->getTTL() * 60,
     }
 
@@ -41,24 +40,24 @@ class AuthController extends Controller
         $authUserForgotPasswordService->sendOTPCodeByEmail($request->email);
         $message = __('We have e-mailed your password reset code!. check your email.');
 
-        return ApiResponse::sendResponse(message: $message, code: 200);
+        return $this->sendResponse(message: $message, code: 200);
     }
 
     public function checkOtp(CheckOtpRequest $request, AuthUserForgotPasswordService $authUserForgotPasswordService)
     {
         $userOtp = $authUserForgotPasswordService->checkOTPByEmail($request->email, $request->code);
         if ($userOtp['status'] == false) {
-            return ApiResponse::sendResponse(message: $userOtp['message'], code: 422);
+            return $this->sendResponse(message: $userOtp['message'], code: 422);
         }
 
-        return ApiResponse::sendResponse(message: $userOtp['message'], code: 200);
+        return $this->sendResponse(message: $userOtp['message'], code: 200);
     }
 
     public function resetPassword(ResetPasswordRequest $request, AuthUserForgotPasswordService $authUserForgotPasswordService)
     {
         $user = $authUserForgotPasswordService->updatePasswordByEmail($request->email, $request->password);
 
-        return ApiResponse::sendResponse(data: ['user' => new UserInfoResource($user)], message: __('Password reset successfully'), code: 200);
+        return $this->sendResponse(data: ['user' => new UserInfoResource($user)], message: __('Password reset successfully'), code: 200);
     }
 
     public function logout(Request $request)
@@ -66,9 +65,9 @@ class AuthController extends Controller
         try {
             JWTAuth::invalidate(JWTAuth::getToken());
         } catch (JWTException $e) {
-            return ApiResponse::sendResponse(message: __('Failed to logout, please try again'), code: 500);
+            return $this->sendResponse(message: __('Failed to logout, please try again'), code: 500);
         }      
 
-        return ApiResponse::sendResponse(message: __('Logged out successfully'), code: 200);
+        return $this->sendResponse(message: __('Logged out successfully'), code: 200);
     }
 }

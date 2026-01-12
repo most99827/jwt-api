@@ -3,8 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\LoadRequest\LoadRequestStore;
-use App\Services\HelperClasses\ApiResponse;
-use App\Actions\CreateLoadRequestAction;
+    use App\Actions\CreateLoadRequestAction;
 use Illuminate\Http\JsonResponse;
 use Throwable;
 
@@ -18,6 +17,6 @@ class LoadRequestController extends Controller
         CreateLoadRequestAction $createLoadRequestAction
     ): JsonResponse {
         $createLoadRequestAction->handle($loadRequestStore->validated());
-        return ApiResponse::sendResponse();
+        return $this->sendResponse();
     }
 }
