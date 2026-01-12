@@ -47,9 +47,7 @@ abstract class DataTables
                 'iTotalDisplayRecords' => $totalRecords,
                 'aaData' => $this->getRecordsData()
             ]
-        )
-            ->header('Access-Control-Allow-Origin', '*')
-            ->header('Access-Control-Expose-Headers', 'Authorization');
+        );
     }
     /**
      * @return int

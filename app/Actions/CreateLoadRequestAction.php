@@ -3,8 +3,10 @@
 namespace App\Actions;
 
 use App\Notifications\RequestCreatedNotification;
+use App\Constants\RequestLineVersion;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Constants\RequestVersion;
 use App\Models\RequestLine;
 use Illuminate\Support\Arr;
 use App\Models\Product;
@@ -46,33 +48,36 @@ final class CreateLoadRequestAction
 
     private function createLoadRequest(): Request
     {
+        $maxSequence = Request::max('request_id') + 1;
         return Request::create([
-            'request_id' => 2000_000,
-            'supervisor_id' => 2000_000,//Auth::user()?->supervisor_id,
-            'salesrep_id' => 2000_000,//Auth::id(),
-            'van_id' => 2000_000,//$this->van?->id,
-            'subinventory_id' => 2000_000,
-            'warehouse_id' => 2000_000,
-            'origin' => 2000_000,
+            'request_num' => 'REQ-'.$maxSequence,
+            'version_num' => RequestVersion::V1,
+            'supervisor_id' => Auth::user()?->supervisor_id,
+            'salesrep_id' => Auth::id(),
+            'van_id' => $this->van?->id,
+            'warehouse_id' => $this->van?->warehouse_id,
             'request_date' => now(),
             'request_type' => Lookups::lookupType('REQUEST_TYPE','REGULAR')->value('lookup_code'),
             'direction' => Lookups::lookupType('REQ_DIRECTION', 'LOAD')->value('lookup_code'),
-            'status' => Lookups::lookupType('REQUEST_STATUS', 'INCOMPLETE')->value('lookup_code'),
+            'subinventory_id' => 2000_000,
+            'is_latest' => true,
+            'status' => Lookups::lookupType('REQUEST_STATUS', 'INCOMPLETE')->value('lookup_code')
         ]);
     }
 
     private function createLoadRequestLines(Request $loadRequest, array $data): void
     {
         $relatedProducts = Product::findMany(Arr::pluck($data['products'], 'product_id'));
+        $maxSequence = RequestLine::max('line_num');
         $bulkProducts = [];
         foreach ($data['products'] as $product) {
             $relatedProduct = $relatedProducts->where('product_id', $product['product_id'])->first();
             $bulkProducts[] = [
                 'request_id' => $loadRequest->request_id,
-                'version_num' => 1,
-                'line_num' => 2000_000,
+                'version_num' => RequestLineVersion::V1,
+                'line_num' => ++$maxSequence,
                 'product_id' => $product['product_id'],
-                'van_id' => 2000_000,//$this->van?->getKey(),
+                'van_id' => $this->van?->getKey(),
                 'subinventory_id' => 2000_000,
                 'warehouse_id' => $relatedProduct->value('warehouse_id'),
                 'quantity' => $product['quantity'],
@@ -80,8 +85,8 @@ final class CreateLoadRequestAction
                 'status' => $loadRequest->status,
                 'created_at' => now(),
                 'updated_at' => now(),
-                'created_by' => 2000_000,//Auth::id()
-                'updated_by' => 2000_000,//Auth::id()
+                'created_by' => Auth::id(),
+                'updated_by' => Auth::id(),
             ];
         }
 
