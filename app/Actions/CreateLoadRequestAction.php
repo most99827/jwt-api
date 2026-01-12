@@ -85,8 +85,8 @@ final class CreateLoadRequestAction
                 'status' => $loadRequest->status,
                 'created_at' => now(),
                 'updated_at' => now(),
-                'created_by' => 2000_000,//Auth::id()
-                'updated_by' => 2000_000,//Auth::id()
+                'created_by' => Auth::id(),
+                'updated_by' => Auth::id(),
             ];
         }
 
