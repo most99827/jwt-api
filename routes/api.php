@@ -5,6 +5,8 @@ use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\API\DataTable\DataTableController;
 use App\Http\Controllers\LoadRequestController;
 use App\Http\Controllers\Search\ProductLoadRequestSearchController;
+use App\Http\Controllers\Search\UnloadProductRequestSearchController;
+use App\Http\Controllers\Search\ProductUnloadRequest\ProductUnloadRequestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -29,12 +31,19 @@ Route::prefix('users')->middleware('jwt.refresh')->group(function () {
     Route::get('/{id}', [UserController::class, 'show']);
 });
 
-Route::group(['prefix' => 'search'],function (){
-    Route::get('/products',ProductLoadRequestSearchController::class);
+Route::group(['prefix' => 'search'], function () {
+    Route::get('/products', ProductLoadRequestSearchController::class);
 });
 
 Route::apiResource('load-requests', LoadRequestController::class)->middleware('jwt')->only('store');
 
 Route::prefix('get-dataTable')->middleware('jwt.refresh')->name('get-dataTable.')->group(function () {
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
+});
+
+Route::prefix('unload-requests')->group(function () {
+    Route::get('', [ProductUnloadRequestController::class,'getReturnReasons']);
+    Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class,'getProductUoms']);
+    Route::get('/get-van-products', UnloadProductRequestSearchController::class)->name('getVanProducts');
+    Route::post('/submit-unload-request', [ProductUnloadRequestController::class,'submitUnloadRequest']);
 });

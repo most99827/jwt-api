@@ -15,7 +15,7 @@ class Lookups extends Model
     protected $guarded = ['lookup_id'];
 
     #[Scope]
-    protected function lookupType(Builder $builder,string $lookupType,string $lookupCode): void
+    protected function lookupType(Builder $builder, string $lookupType, string $lookupCode): void
     {
         $builder->where([
             ['lookup_type', $lookupType],
@@ -23,4 +23,9 @@ class Lookups extends Model
         ]);
     }
 
+    #[Scope]
+    protected function reasons(Builder $builder): void
+    {
+        $builder->where('lookup_type', 'RETURN_REASON')->select('lookup_code');
+    }
 }
