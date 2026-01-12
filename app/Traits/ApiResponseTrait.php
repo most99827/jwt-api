@@ -1,6 +1,6 @@
 <?php
 
-namespace App;
+namespace App\Traits;
 
 trait ApiResponseTrait
 {
@@ -9,7 +9,6 @@ trait ApiResponseTrait
         string $message = 'Request Processed Successfully',
         int $code = 200,
         array $headers = [],
-        array $cookies = []
     ) {
         return response()->json([
             'success' => $code < 300,
@@ -17,7 +16,6 @@ trait ApiResponseTrait
             'message' => $message,
             'data' => $data,
         ], $code)
-        ->withHeaders($headers)
-        ->withCookie($cookies);
+        ->withHeaders($headers);
     }
 }
