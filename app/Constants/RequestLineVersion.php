@@ -2,7 +2,7 @@
 
 namespace App\Constants;
 
-class RequestLineVersionNumber
+class RequestLineVersion
 {
     public const V1 = 1;
 }

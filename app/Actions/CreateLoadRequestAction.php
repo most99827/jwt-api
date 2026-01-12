@@ -3,10 +3,10 @@
 namespace App\Actions;
 
 use App\Notifications\RequestCreatedNotification;
-use App\Constants\RequestLineVersionNumber;
-use App\Constants\RequestVersionNumber;
+use App\Constants\RequestLineVersion;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Constants\RequestVersion;
 use App\Models\RequestLine;
 use Illuminate\Support\Arr;
 use App\Models\Product;
@@ -51,7 +51,7 @@ final class CreateLoadRequestAction
         $maxSequence = Request::max('request_id') + 1;
         return Request::create([
             'request_num' => 'REQ-'.$maxSequence,
-            'version_num' => RequestVersionNumber::V1,
+            'version_num' => RequestVersion::V1,
             'supervisor_id' => Auth::user()?->supervisor_id,
             'salesrep_id' => Auth::id(),
             'van_id' => $this->van?->id,
@@ -74,7 +74,7 @@ final class CreateLoadRequestAction
             $relatedProduct = $relatedProducts->where('product_id', $product['product_id'])->first();
             $bulkProducts[] = [
                 'request_id' => $loadRequest->request_id,
-                'version_num' => RequestLineVersionNumber::V1,
+                'version_num' => RequestLineVersion::V1,
                 'line_num' => ++$maxSequence,
                 'product_id' => $product['product_id'],
                 'van_id' => $this->van?->getKey(),
