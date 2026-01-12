@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use App\Constants\LoadRequests\LoadRequestsConstants;
 
 class ManageLoadRequestsDataTable extends DataTables
 {
@@ -46,7 +47,17 @@ class ManageLoadRequestsDataTable extends DataTables
     {
         return $query
             ->leftJoin('fs_request_lines', 'fs_requests.request_id', '=', 'fs_request_lines.request_id')
-            ->leftJoin('fs_lookups', 'fs_requests.status', '=', 'fs_lookups.lookup_code');
+            ->leftJoin('fs_lookups', 'fs_requests.status', '=', 'fs_lookups.lookup_code')
+            ->leftJoin('fs_i_lkp_products', function($join) {
+                $join->on('fs_request_lines.product_id', '=', 'fs_i_lkp_products.product_id')
+                    ->on('fs_requests.warehouse_id', '=', 'fs_i_lkp_products.warehouse_id');
+            })
+            ->leftJoin('fs_i_lkp_uom_convers', function($join) {
+                $join->on('fs_request_lines.product_id', '=', 'fs_i_lkp_uom_convers.product_id')
+                    ->on('fs_i_lkp_uom_convers.FROM_UOM_ID', '=', 'fs_i_lkp_products.PRIM_UOM_ID')
+                    ->on('fs_i_lkp_uom_convers.TO_UOM_ID', '=',
+                        DB::raw('COALESCE(fs_i_lkp_products.SEC_UOM_ID, '.LoadRequestsConstants::EACH_UOM.')'));
+            });
     }
 
     protected function getTotalRecords(): int
@@ -82,14 +93,22 @@ class ManageLoadRequestsDataTable extends DataTables
             ->select($this->selectedColumns)
             ->selectRaw('COUNT(fs_request_lines.line_id) as items')
             ->selectRaw('SUM(fs_request_lines.quantity) as total_pieces')
-            ->selectRaw("'' as total_cartoons");
-            $this->applyJoins($query);
+            ->selectRaw('SUM(
+                CASE
+                    WHEN fs_i_lkp_uom_convers.CONVERSION_RATE IS NOT NULL
+                         AND fs_i_lkp_uom_convers.CONVERSION_RATE != 0
+                    THEN fs_request_lines.quantity / fs_i_lkp_uom_convers.CONVERSION_RATE
+                    ELSE 0
+                END
+            ) as total_cartoons');
+
+        $this->applyJoins($query);
         $query->groupBy(
-                'fs_requests.request_id',
-                'fs_requests.request_num',
-                'fs_requests.request_date',
-                'fs_lookups.meaning'
-            )
+            'fs_requests.request_id',
+            'fs_requests.request_num',
+            'fs_requests.request_date',
+            'fs_lookups.meaning'
+        )
             ->orderBy($this->getOrderColumnName(), $this->getOrderType())
             ->skip($this->getStart())
             ->take($this->getPageLength());
