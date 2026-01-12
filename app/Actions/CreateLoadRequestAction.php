@@ -60,7 +60,7 @@ final class CreateLoadRequestAction
             'request_type' => Lookups::lookupType('REQUEST_TYPE','REGULAR')->value('lookup_code'),
             'direction' => Lookups::lookupType('REQ_DIRECTION', 'LOAD')->value('lookup_code'),
             'subinventory_id' => 2000_000,
-            'is_latest' => false,
+            'is_latest' => true,
             'status' => Lookups::lookupType('REQUEST_STATUS', 'INCOMPLETE')->value('lookup_code')
         ]);
     }
