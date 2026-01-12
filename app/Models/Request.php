@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 
 class Request extends Model
 {
-    protected $table = 'fs_i_lkp_requests';
+    protected $table = 'fs_requests';
 
     protected $primaryKey = 'request_id';
 
@@ -16,8 +16,8 @@ class Request extends Model
     protected static function booted(): void
     {
         static::creating(function ($request) {
-            $request->created_by = Auth::id() ?? 2000_000;
-            $request->updated_by = Auth::id() ?? 2000_000;
+            $request->created_by = Auth::id();
+            $request->updated_by = Auth::id();
         });
     }
 
