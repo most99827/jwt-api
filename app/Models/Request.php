@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 
 class Request extends Model
 {
-    protected $table = 'fs_i_lkp_requests';
+    protected $table = 'fs_requests';
 
     protected $primaryKey = 'request_id';
 
