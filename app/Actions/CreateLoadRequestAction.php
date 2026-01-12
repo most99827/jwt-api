@@ -3,6 +3,8 @@
 namespace App\Actions;
 
 use App\Notifications\RequestCreatedNotification;
+use App\Constants\RequestLineVersionNumber;
+use App\Constants\RequestVersionNumber;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\RequestLine;
