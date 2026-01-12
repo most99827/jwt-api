@@ -12,17 +12,34 @@ use Illuminate\Http\Request;
 class VanStockDataTable extends DataTables
 {
     protected array $selectedColumns = [
-        'fs_van_stock.*',
+        'vs.source_code',
+        'vs.source_name',
+        'vs.prim_quantity',
+        'vs.sec_quantity',
+        'prim_uom.uom_name as prim_uom_name',
+        'sec_uom.uom_name as sec_uom_name',
+        'p.inv_category'
     ];
 
     protected array $orderColumns = [
-        'fs_van_stock.source_code',
+        'vs.source_code',
+        'vs.source_name',
+        'vs.prim_quantity',
+        'vs.sec_quantity',
+        'prim_uom.uom_name as prim_uom_name',
+        'sec_uom.uom_name as sec_uom_name',
+        'p.inv_category'
     ];
 
     protected array $searchColumns = [
-        'fs_van_stock.source_code',
+        'vs.source_code',
+        'vs.source_name',
+        'vs.prim_quantity',
+        'vs.sec_quantity',
+        'prim_uom.uom_name as prim_uom_name',
+        'sec_uom.uom_name as sec_uom_name',
+        'p.inv_category'
     ];
-
 
     public function __construct(Request $request)
     {
@@ -31,15 +48,23 @@ class VanStockDataTable extends DataTables
 
     protected function query()
     {
-        return DB::table('fs_van_stock');
+        return DB::table('fs_van_stock as vs')
+            ->join('fs_i_lkp_uoms as prim_uom', 'vs.prim_uom_id', '=', 'prim_uom.uom_id')
+            ->leftJoin('fs_i_lkp_uoms as sec_uom', 'vs.sec_uom_id', '=', 'sec_uom.uom_id')
+            ->join('fs_i_lkp_products as p', 'p.product_id', '=', 'vs.product_id')
+            ->distinct('vs.product_id');
     }
+
 
     protected function getTotalRecords(): int
     {
-        $query = $this->query()->select(DB::raw('count(*) as rows_count'));
+        $query = $this->query()
+            ->select(DB::raw('COUNT(DISTINCT vs.product_id) as rows_count'));
+
         $this->handleSearchQuery($query);
-        return (int)$query->first()->rows_count;
+        return (int) $query->first()->rows_count;
     }
+
 
     protected function handleSearchQuery($query)
     {
@@ -54,8 +79,6 @@ class VanStockDataTable extends DataTables
                 }
             );
         }
-
-        $this->handleCustomSearchQuery($query);
         return $query;
     }
 
@@ -68,18 +91,5 @@ class VanStockDataTable extends DataTables
             ->orderBy($this->getOrderColumnName(), $this->getOrderType());
         $this->handleSearchQuery($query);
         return $query->get();
-    }
-
-    protected function handleCustomSearchQuery($query)
-    {
-        if ($this->existInputVal("source_code")) {
-            $query->where("fs_van_stock.source_code", '=', $this->request->input('source_code'));
-        }
-        return $query;
-    }
-
-    private function existInputVal($input): bool
-    {
-        return !in_array($this->request->input($input), ["0", "all"]) && $this->request->input($input) != null;
     }
 }
