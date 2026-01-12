@@ -16,8 +16,8 @@ class Request extends Model
     protected static function booted(): void
     {
         static::creating(function ($request) {
-            $request->created_by = Auth::id() ?? 2000_000;
-            $request->updated_by = Auth::id() ?? 2000_000;
+            $request->created_by = Auth::id();
+            $request->updated_by = Auth::id();
         });
     }
 
