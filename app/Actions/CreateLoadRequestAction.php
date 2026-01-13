@@ -52,7 +52,7 @@ final class CreateLoadRequestAction
         return Request::create([
             'request_num' => 'REQ-'.$maxSequence,
             'version_num' => RequestVersion::V1,
-            'supervisor_id' => Auth::user()?->supervisor_id,
+            'supervisor_id' => Auth::user()->supervisor_id,
             'salesrep_id' => Auth::id(),
             'van_id' => $this->van?->id,
             'warehouse_id' => $this->van?->warehouse_id,
@@ -86,7 +86,7 @@ final class CreateLoadRequestAction
                 'created_at' => now(),
                 'updated_at' => now(),
                 'created_by' => Auth::id(),
-                'updated_by' => Auth::id(),
+                'updated_by' => Auth::id()
             ];
         }
 
