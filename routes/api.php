@@ -1,12 +1,12 @@
 <?php
 
 use App\Http\Controllers\API\AuthController;
-use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\API\DataTable\DataTableController;
+use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\LoadRequestController;
+use App\Http\Controllers\ProductUnloadRequest\ProductUnloadRequestController;
 use App\Http\Controllers\Search\ProductLoadRequestSearchController;
 use App\Http\Controllers\Search\UnloadProductRequestSearchController;
-use App\Http\Controllers\Search\ProductUnloadRequest\ProductUnloadRequestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
