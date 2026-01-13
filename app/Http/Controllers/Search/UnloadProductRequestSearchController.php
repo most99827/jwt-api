@@ -23,6 +23,7 @@ class UnloadProductRequestSearchController extends Controller
 
     private function query(Request $request): Collection
     {
+        $searchTerm = strtoupper($request->get('search'));
         return VanStock::query()
             ->select(
                 'fs_van_stock.stock_id',
@@ -44,9 +45,9 @@ class UnloadProductRequestSearchController extends Controller
             ->with(['product' => function ($query) {
                 $query->select('product_id', 'product_name', 'product_code', 'inv_category');
             }])
-            ->whereAny([
-                'fs_van_stock.source_name',
-            ], 'like', '%' . $request->get('search') . '%')
+            ->where(function ($q) use ($searchTerm) {
+                $q->whereRaw('fs_van_stock.source_code LIKE ?', ["%{$searchTerm}%"]);
+            })
             ->take(10)
             ->get();
     }
