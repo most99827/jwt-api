@@ -8,11 +8,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Constants\RequestVersion;
 use App\Models\RequestLine;
-use Illuminate\Support\Arr;
-use App\Models\Product;
+use App\Models\Setup\User;
 use App\Models\Lookups;
 use App\Models\Request;
-use App\Models\User;
 use Throwable;
 
 final class CreateLoadRequestAction
@@ -57,7 +55,7 @@ final class CreateLoadRequestAction
             'van_id' => $this->van?->id,
             'warehouse_id' => $this->van?->warehouse_id,
             'request_date' => now(),
-            'request_type' => Lookups::lookupType('REQUEST_TYPE','REGULAR')->value('lookup_code'),
+            'request_type' => Lookups::lookupType('REQUEST_TYPE', 'REGULAR')->value('lookup_code'),
             'direction' => Lookups::lookupType('REQ_DIRECTION', 'LOAD')->value('lookup_code'),
             'subinventory_id' => 2000_000,
             'is_latest' => true,
@@ -67,21 +65,26 @@ final class CreateLoadRequestAction
 
     private function createLoadRequestLines(Request $loadRequest, array $data): void
     {
-        $relatedProducts = Product::findMany(Arr::pluck($data['products'], 'product_id'));
         $maxSequence = RequestLine::max('line_num');
         $bulkProducts = [];
-        foreach ($data['products'] as $product) {
-            $relatedProduct = $relatedProducts->where('product_id', $product['product_id'])->first();
+        $warehouseId = $this->van?->warehouse_id;
+        foreach ($data['products'] as $dataProduct) {
             $bulkProducts[] = [
                 'request_id' => $loadRequest->request_id,
                 'version_num' => RequestLineVersion::V1,
                 'line_num' => ++$maxSequence,
-                'product_id' => $product['product_id'],
+                'product_id' => $dataProduct['product_id'],
                 'van_id' => $this->van?->getKey(),
                 'subinventory_id' => 2000_000,
-                'warehouse_id' => $relatedProduct->value('warehouse_id'),
-                'quantity' => $product['quantity'],
-                'uom_id' => $relatedProduct->value('prim_uom_id'),
+                'warehouse_id' => $warehouseId,
+                //quantity_pieces
+                //quantity_cartons
+                //prim_uom_id
+
+
+
+                //'quantity' => $dataProduct['quantity'],
+                'uom_id' => $dataProduct['uom_id'],
                 'status' => $loadRequest->status,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -89,7 +92,6 @@ final class CreateLoadRequestAction
                 'updated_by' => auth()->id()
             ];
         }
-
         RequestLine::insert($bulkProducts);
     }
 

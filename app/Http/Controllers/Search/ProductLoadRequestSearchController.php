@@ -21,7 +21,7 @@ class ProductLoadRequestSearchController extends Controller
     private function query(Request $request): Collection
     {
         return ProductView::query()
-            ->where('warehouse_id',auth()->user()->van->warehouse_id)
+            //->where('warehouse_id',auth()->user()->van->warehouse_id)
             ->whereAny([
                 'product_code',
                 'product_name'

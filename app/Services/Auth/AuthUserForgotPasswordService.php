@@ -3,7 +3,7 @@
 namespace App\Services\Auth;
 
 use App\Mail\Auth\ForgetPasswordEmail;
-use App\Models\User;
+use App\Models\Setup\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Mail;
 
