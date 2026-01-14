@@ -2,7 +2,7 @@
 
 namespace App\Mail\Auth;
 
-use App\Models\User;
+use App\Models\Setup\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;

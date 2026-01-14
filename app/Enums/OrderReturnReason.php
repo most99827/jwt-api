@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum ReturnReason: string
+enum OrderReturnReason: string
 {
     case CANCEL_BACKORDERS = 'CANCEL_BACKORDERS';
     case DAMAGED_ITEM      = 'DAMAGED_ITEM';

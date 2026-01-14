@@ -22,7 +22,7 @@ class ProductUnloadRequestController extends Controller
     {
         return apiResponse::sendResponse(data: [
             'available_uom' => UomConversion::getUniqueUomsForProduct($productId),
-        ]);
+        ], message: 'success');
     }
 
     public function submitUnloadRequest(SubmitUnloadRequest $request, UnLoadRequestService $service): JsonResponse

@@ -26,6 +26,6 @@ class Lookups extends Model
     #[Scope]
     protected function reasons(Builder $builder): void
     {
-        $builder->where('lookup_type', 'RETURN_REASON')->select('lookup_code');
+        $builder->where('lookup_type', 'ORDER_RETURN_REASON')->select('lookup_code');
     }
 }
