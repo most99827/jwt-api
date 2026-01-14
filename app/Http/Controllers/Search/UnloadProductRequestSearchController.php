@@ -8,7 +8,7 @@ use App\Services\HelperClasses\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class UnloadProductRequestSearchController extends Controller
 {
@@ -24,10 +24,12 @@ class UnloadProductRequestSearchController extends Controller
 
     private function query(Request $request): Collection
     {
+        $user = auth('api')->user()?->user_id;
+        Log::info("user::" . $user);
         $searchTerm = strtoupper($request->get('search'));
         return VanStock::query()
             ->select(
-        'fs_van_stock.stock_id',
+                'fs_van_stock.stock_id',
                 'fs_van_stock.van_id',
                 'fs_van_stock.product_id',
                 'fs_van_stock.warehouse_id',
@@ -41,8 +43,8 @@ class UnloadProductRequestSearchController extends Controller
                     ->on('vp.warehouse_id', '=', 'fs_van_stock.warehouse_id');
             })
             ->join('FS_VAN_SALESREPS as fvs', 'fvs.van_id', '=', 'fs_van_stock.van_id')
-            ->where('fvs.salesrep_id', '=', 12)
-//            ->where('fvs.salesrep_id', '=', Auth::id())
+            ->where('fvs.salesrep_id', '=', $user)
+//            ->where('fvs.salesrep_id', '=', 12)
 //            ->where(function ($q) use ($searchTerm) {
 //                $q->whereRaw('fs_van_stock.source_code LIKE ?', ["%{$searchTerm}%"]);
 //            })
