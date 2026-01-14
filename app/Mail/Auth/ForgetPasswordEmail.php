@@ -16,7 +16,7 @@ class ForgetPasswordEmail extends Mailable
      *
      * @return void
      */
-    public string $userName;
+    public ?string $userName;
 
     public string $email;
 

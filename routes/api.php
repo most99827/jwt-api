@@ -22,8 +22,9 @@ Route::prefix('auth')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
-Route::prefix('auth')->middleware('jwt.refresh')->group(function () {
+Route::prefix('auth')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/change-password', [AuthController::class, 'changePassword']);
 });
 
 Route::prefix('users')->middleware('jwt.refresh')->group(function () {
@@ -31,19 +32,19 @@ Route::prefix('users')->middleware('jwt.refresh')->group(function () {
     Route::get('/{id}', [UserController::class, 'show']);
 });
 
-Route::group(['prefix' => 'search','middleware' => ['auth:api','jwt.refresh']], function () {
+Route::group(['prefix' => 'search', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('/products', ProductLoadRequestSearchController::class);
 });
 
-Route::apiResource('load-requests', LoadRequestController::class)->middleware(['auth:api','jwt.refresh'])->only('store');
+Route::apiResource('load-requests', LoadRequestController::class)->middleware(['auth:api', 'jwt.refresh'])->only('store');
 
 Route::prefix('get-dataTable')->middleware('jwt.refresh')->name('get-dataTable.')->group(function () {
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
 
 Route::prefix('unload-requests')->group(function () {
-    Route::get('', [ProductUnloadRequestController::class,'getReturnReasons']);
-    Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class,'getProductUoms']);
+    Route::get('', [ProductUnloadRequestController::class, 'getReturnReasons']);
+    Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class, 'getProductUoms']);
     Route::get('/get-van-products', UnloadProductRequestSearchController::class)->name('getVanProducts');
-    Route::post('/submit-unload-request', [ProductUnloadRequestController::class,'submitUnloadRequest']);
+    Route::post('/submit-unload-request', [ProductUnloadRequestController::class, 'submitUnloadRequest']);
 });

@@ -70,14 +70,14 @@ class VanStockDataTable extends DataTables
     {
         if (!empty(trim($this->getSearchText()))) {
             $searchColumns = $this->searchColumns;
-            $searchText = strtoupper($this->getSearchText());
-            $query->where(
-                function ($q) use ($searchColumns, $searchText) {
-                    foreach ($searchColumns as $column) {
-                        $q->orWhere(DB::raw("upper($column)"), "like", "%" . $searchText . "%");
-                    }
+            $searchText = $this->getSearchText();
+            $query->where(function ($q) use ($searchColumns, $searchText) {
+                $q->where(DB::raw("upper($searchColumns[0])"), "like", "%" . strtoupper($searchText) . "%");
+                foreach ($searchColumns as $column) {
+                    $columnArray = explode(' as ', $column);
+                    $q->orWhere(DB::raw("upper($columnArray[0])"), "like", "%" . strtoupper($this->getSearchText()) . "%");
                 }
-            );
+            });
         }
         return $query;
     }
