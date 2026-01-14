@@ -59,10 +59,9 @@ class UnLoadRequestService
             return $loadRequest;
         });
     }
-
     private function generateRequestNumber(): string
     {
-        return 'unl-' . now()->format('YmdHis') . rand(100, 999);
+        return 'UNL-' . now()->format('YmdHis') . rand(100, 999);
     }
 
     private function generateLineId(): int

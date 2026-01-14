@@ -41,7 +41,7 @@ Route::prefix('get-dataTable')->middleware('jwt.refresh')->name('get-dataTable.'
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
 
-Route::prefix('unload-requests')->group(function () {
+Route::prefix('unload-requests')->middleware('jwt.refresh')->group(function () {
     Route::get('', [ProductUnloadRequestController::class,'getReturnReasons']);
     Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class,'getProductUoms']);
     Route::get('/get-van-products', UnloadProductRequestSearchController::class)->name('getVanProducts');

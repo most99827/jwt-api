@@ -8,6 +8,7 @@ use App\Services\HelperClasses\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 
 class UnloadProductRequestSearchController extends Controller
 {
@@ -26,29 +27,25 @@ class UnloadProductRequestSearchController extends Controller
         $searchTerm = strtoupper($request->get('search'));
         return VanStock::query()
             ->select(
-                'fs_van_stock.stock_id',
+        'fs_van_stock.stock_id',
                 'fs_van_stock.van_id',
                 'fs_van_stock.product_id',
                 'fs_van_stock.warehouse_id',
                 'fs_van_stock.prim_quantity',
                 'fs_van_stock.sec_quantity',
                 'fs_van_stock.prim_uom_id',
-                'filuc.FROM_UOM_CODE',
-                'filuc.TO_UOM_CODE',
-                'filuc.CONVERSION_RATE'
+                'vp.*'
             )
-            ->join('FS_I_LKP_UOM_CONVERS as filuc', function ($join) {
-                $join->on('filuc.PRODUCT_ID', '=', 'fs_van_stock.PRODUCT_ID')
-                    ->on('filuc.FROM_UOM_ID', '=', 'fs_van_stock.PRIM_UOM_ID')
-                    ->on('filuc.TO_UOM_ID', '=', 'fs_van_stock.SEC_UOM_ID');
+            ->join('v_products as vp', function ($join) {
+                $join->on('vp.product_id', '=', 'fs_van_stock.product_id')
+                    ->on('vp.warehouse_id', '=', 'fs_van_stock.warehouse_id');
             })
-            ->with(['product' => function ($query) {
-                $query->select('product_id', 'product_name', 'product_code', 'inv_category');
-            }])
-            ->where(function ($q) use ($searchTerm) {
-                $q->whereRaw('fs_van_stock.source_code LIKE ?', ["%{$searchTerm}%"]);
-            })
-            ->take(10)
+            ->join('FS_VAN_SALESREPS as fvs', 'fvs.van_id', '=', 'fs_van_stock.van_id')
+            ->where('fvs.salesrep_id', '=', 12)
+//            ->where('fvs.salesrep_id', '=', Auth::id())
+//            ->where(function ($q) use ($searchTerm) {
+//                $q->whereRaw('fs_van_stock.source_code LIKE ?', ["%{$searchTerm}%"]);
+//            })
             ->get();
     }
 }
