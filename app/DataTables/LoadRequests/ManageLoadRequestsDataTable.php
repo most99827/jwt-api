@@ -62,9 +62,12 @@ class ManageLoadRequestsDataTable extends DataTables
 
     protected function getTotalRecords(): int
     {
-        $query = $this->query()->select(DB::raw('count(*) as rows_count'));
+        $query = $this->query()
+            ->select(DB::raw('COUNT(DISTINCT fs_requests.request_id) as rows_count'));
+
         $this->applyJoins($query);
         $this->handleSearchQuery($query);
+
         return (int)$query->first()->rows_count;
     }
 
@@ -91,16 +94,11 @@ class ManageLoadRequestsDataTable extends DataTables
     {
         $query = $this->query()
             ->select($this->selectedColumns)
-            ->selectRaw('COUNT(fs_request_lines.line_id) as items')
-            ->selectRaw('SUM(fs_request_lines.quantity) as total_pieces')
-            ->selectRaw('SUM(
-                CASE
-                    WHEN fs_i_lkp_uom_convers.CONVERSION_RATE IS NOT NULL
-                         AND fs_i_lkp_uom_convers.CONVERSION_RATE != 0
-                    THEN fs_request_lines.quantity / fs_i_lkp_uom_convers.CONVERSION_RATE
-                    ELSE 0
-                END
-            ) as total_cartoons');
+            ->selectRaw('COUNT(DISTINCT fs_request_lines.line_id) as items')
+            ->selectRaw('SUM(DISTINCT fs_request_lines.quantity) as total_pieces')
+            ->selectRaw('MAX(fs_i_lkp_uom_convers.CONVERSION_RATE) as conversion_rate')
+            ->selectRaw('MAX(fs_i_lkp_products.PRIM_UOM_ID) as primary_uom_id')
+            ->selectRaw('MAX(COALESCE(fs_i_lkp_products.SEC_UOM_ID, '.LoadRequestsConstants::EACH_UOM.')) as secondary_uom_id');
 
         $this->applyJoins($query);
         $query->groupBy(
