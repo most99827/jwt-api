@@ -17,9 +17,11 @@ class LoadRequestStore extends FormRequest
         return [
             'products' => ['required', 'array', 'min:1'],
             'products.*.product_id' => ['required', Rule::exists('fs_i_lkp_products', 'product_id')],
-            'products.*.uom_id' => ['required', Rule::exists('fs_i_lkp_uoms', 'uom_id')],
-            'products.*.quantity_pieces' => ['required', 'numeric', 'min:0'],
-            'products.*.quantity_cartons' => ['required', 'numeric', 'min:0']
+            'products.*.primary_uom_id' => ['required', Rule::exists('fs_i_lkp_uoms', 'uom_id')],
+            'products.*.primary_qty' => ['required', 'numeric', 'min:0'],
+            'products.*.secondary_uom_id' => ['required', Rule::exists('fs_i_lkp_uoms', 'uom_id')],
+            'products.*.secondary_qty' => ['required', 'numeric', 'min:0'],
+            'products.*.piece_is_primary' => ['required', 'boolean']
         ];
     }
 }

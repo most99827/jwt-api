@@ -77,13 +77,11 @@ final class CreateLoadRequestAction
                 'van_id' => $this->van?->getKey(),
                 'subinventory_id' => 2000_000,
                 'warehouse_id' => $warehouseId,
-                //quantity_pieces
-                //quantity_cartons
-                //prim_uom_id
-
-
-
-                //'quantity' => $dataProduct['quantity'],
+                'primary_uom_id' => $data['primary_uom_id'],
+                'primary_qty' => $data['primary_qty'],
+                'secondary_uom_id' => $data['secondary_uom_id'],
+                'secondary_qty' => $data['secondary_qty'],
+                'piece_is_primary' => $data['piece_is_primary'],
                 'uom_id' => $dataProduct['uom_id'],
                 'status' => $loadRequest->status,
                 'created_at' => now(),
