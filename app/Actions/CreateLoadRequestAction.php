@@ -52,8 +52,8 @@ final class CreateLoadRequestAction
         return Request::create([
             'request_num' => 'REQ-'.$maxSequence,
             'version_num' => RequestVersion::V1,
-            'supervisor_id' => Auth::user()?->supervisor_id,
-            'salesrep_id' => Auth::id(),
+            'supervisor_id' => auth()->user()->supervisor_id,
+            'salesrep_id' => auth()->id(),
             'van_id' => $this->van?->id,
             'warehouse_id' => $this->van?->warehouse_id,
             'request_date' => now(),
@@ -85,8 +85,8 @@ final class CreateLoadRequestAction
                 'status' => $loadRequest->status,
                 'created_at' => now(),
                 'updated_at' => now(),
-                'created_by' => Auth::id(),
-                'updated_by' => Auth::id(),
+                'created_by' => auth()->id(),
+                'updated_by' => auth()->id()
             ];
         }
 
@@ -95,7 +95,7 @@ final class CreateLoadRequestAction
 
     private function sendSupervisorNotification(Request $createdRequest): void
     {
-        $supervisor = User::firstWhere('user_id', Auth::user()->supervisor_id);
+        $supervisor = User::firstWhere('user_id', auth()->user()->supervisor_id);
         $supervisor?->notify(new RequestCreatedNotification($createdRequest));
     }
 }

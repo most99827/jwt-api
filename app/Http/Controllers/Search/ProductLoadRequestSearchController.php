@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Search;
 
+use Illuminate\Database\Eloquent\Collection;
 use App\Services\HelperClasses\ApiResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Models\Product;
+use App\Models\ProductView;
 
 class ProductLoadRequestSearchController extends Controller
 {
@@ -17,12 +18,15 @@ class ProductLoadRequestSearchController extends Controller
         ]);
     }
 
-    private function query(Request $request)
+    private function query(Request $request): Collection
     {
-        return Product::query()->select('product_id','product_name','product_code','inv_category')
+        return ProductView::query()
+            ->where('warehouse_id',auth()->user()->van->warehouse_id)
             ->whereAny([
-            'product_code',
-            'product_name'
-        ],'like','%'.$request->get('search').'%')->take(10)->get();
+                'product_code',
+                'product_name'
+            ], 'like', '%'.$request->get('search').'%')
+            ->take(100)
+            ->get();
     }
 }

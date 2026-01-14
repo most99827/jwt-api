@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Van extends Model
 {
-    protected $table = 'FS_VAN_SALESREPS';
+    protected $table = 'fs_van_salesreps';
 
     protected $primaryKey = 'id';
 

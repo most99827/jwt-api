@@ -31,11 +31,11 @@ Route::prefix('users')->middleware('jwt.refresh')->group(function () {
     Route::get('/{id}', [UserController::class, 'show']);
 });
 
-Route::group(['prefix' => 'search'], function () {
+Route::group(['prefix' => 'search','middleware' => ['auth:api','jwt.refresh']], function () {
     Route::get('/products', ProductLoadRequestSearchController::class);
 });
 
-Route::apiResource('load-requests', LoadRequestController::class)->middleware('jwt')->only('store');
+Route::apiResource('load-requests', LoadRequestController::class)->middleware(['auth:api','jwt.refresh'])->only('store');
 
 Route::prefix('get-dataTable')->middleware('jwt.refresh')->name('get-dataTable.')->group(function () {
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');

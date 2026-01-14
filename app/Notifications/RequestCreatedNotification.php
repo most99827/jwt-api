@@ -2,11 +2,11 @@
 
 namespace App\Notifications;
 
-use App\Models\Request;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use Illuminate\Bus\Queueable;
+use App\Models\Request;
 
 class RequestCreatedNotification extends Notification
 {
@@ -51,6 +51,7 @@ class RequestCreatedNotification extends Notification
         return [
             'title' => 'New Request',
             'message' => 'new request created',
+            'href' => "load-requests?load-request={$this->loadRequestStore->request_id}"
         ];
     }
 }
