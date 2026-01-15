@@ -15,7 +15,7 @@ class ProductUnloadRequestController extends Controller
     public function getReturnReasons(): JsonResponse
     {
         return ApiResponse::sendResponse(data: [
-           'return_reason' => Lookups::reasons()->get(),
+           'return_reason' => Lookups::lookupType('ORDER_RETURN_REASON')->get(),
         ]);
     }
     public function getProductUoms($productId): JsonResponse
