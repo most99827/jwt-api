@@ -12,41 +12,82 @@ class ConfirmLoadRequestService
     {
         $eachUomId = LoadRequestsConstants::EACH_UOM;
 
-        return DB::table('fs_request_lines')
+        $query1 = DB::table('fs_request_lines as rl')
             ->select(
-                'fs_requests.request_num',
-                'fs_requests.request_date',
-                'fs_requests.status as request_status',
-                'fs_i_lkp_products.product_code',
-                'fs_i_lkp_products.product_name',
-                'fs_i_lkp_products.inv_category',
-                'fs_request_lines.quantity',
-                'prim_uom.uom_name as primary_uom',
-                DB::raw("COALESCE(sec_uom.uom_name, 'EACH') as secondary_uom"),
-                DB::raw("COALESCE(fs_i_lkp_uom_convers.conversion_rate, 1) as conversion_rate")
+                'r.request_num',
+                'r.request_date',
+                'r.status as request_status',
+                'p.product_code',
+                'p.product_name',
+                'p.inv_category',
+                'rl.quantity',
+                'rl.line_id',
+                'rl.product_id',
+                DB::raw("CASE
+                    WHEN p.prim_uom_id = u.from_uom_id THEN u.from_uom_code
+                    ELSE u.to_uom_code
+                END as primary_uom"),
+                DB::raw("CASE
+                    WHEN COALESCE(p.sec_uom_id, {$eachUomId}) = u.to_uom_id THEN u.to_uom_code
+                    ELSE u.from_uom_code
+                END as secondary_uom"),
+                'u.from_uom_code',
+                'u.from_uom_id',
+                'u.conversion_rate',
+                'u.to_uom_code',
+                'u.to_uom_id'
             )
-            ->join('fs_i_lkp_products', 'fs_request_lines.product_id', '=', 'fs_i_lkp_products.product_id')
-            ->leftJoin('fs_requests', 'fs_request_lines.request_id', '=', 'fs_requests.request_id')
-            ->leftJoin('fs_i_lkp_uoms as prim_uom', 'fs_i_lkp_products.prim_uom_id', '=', 'prim_uom.uom_id')
-            ->leftJoin(
-                'fs_i_lkp_uoms as sec_uom',
-                DB::raw("COALESCE(fs_i_lkp_products.sec_uom_id, {$eachUomId})"),
-                '=',
-                'sec_uom.uom_id'
-            )
-            ->leftJoin('fs_i_lkp_uom_convers', function ($join) use ($eachUomId) {
-                $join->on(
-                    'fs_i_lkp_uom_convers.from_uom_id',
-                    '=',
-                    DB::raw("COALESCE(fs_i_lkp_products.sec_uom_id, {$eachUomId})")
-                )->on(
-                    'fs_i_lkp_uom_convers.to_uom_id',
-                    '=',
-                    'fs_i_lkp_products.prim_uom_id'
-                );
+            ->join('fs_requests as r', 'rl.request_id', '=', 'r.request_id')
+            ->join('fs_i_lkp_products as p', function($join) use ($requestId) {
+                $join->on('rl.product_id', '=', 'p.product_id')
+                    ->on('r.warehouse_id', '=', 'p.warehouse_id');
             })
-            ->where('fs_request_lines.request_id', $requestId)
-            ->distinct('fs_request_lines.product_id')
+            ->join('fs_i_lkp_uom_convers as u', function($join) use ($eachUomId) {
+                $join->on('p.prim_uom_id', '=', 'u.from_uom_id')
+                    ->on('p.product_id', '=', 'u.product_id')
+                    ->on(DB::raw("COALESCE(p.sec_uom_id, {$eachUomId})"), '=', 'u.to_uom_id');
+            })
+            ->where('rl.request_id', $requestId);
+
+        $query2 = DB::table('fs_request_lines as rl')
+            ->select(
+                'r.request_num',
+                'r.request_date',
+                'r.status as request_status',
+                'p.product_code',
+                'p.product_name',
+                'p.inv_category',
+                'rl.quantity',
+                'rl.line_id',
+                'rl.product_id',
+                DB::raw("CASE
+                    WHEN p.prim_uom_id = u.from_uom_id THEN u.from_uom_code
+                    ELSE u.to_uom_code
+                END as primary_uom"),
+                DB::raw("CASE
+                    WHEN COALESCE(p.sec_uom_id, {$eachUomId}) = u.to_uom_id THEN u.to_uom_code
+                    ELSE u.from_uom_code
+                END as secondary_uom"),
+                'u.from_uom_code',
+                'u.from_uom_id',
+                'u.conversion_rate',
+                'u.to_uom_code',
+                'u.to_uom_id'
+            )
+            ->join('fs_requests as r', 'rl.request_id', '=', 'r.request_id')
+            ->join('fs_i_lkp_products as p', function($join) use ($requestId) {
+                $join->on('rl.product_id', '=', 'p.product_id')
+                    ->on('r.warehouse_id', '=', 'p.warehouse_id');
+            })
+            ->join('fs_i_lkp_uom_convers as u', function($join) use ($eachUomId) {
+                $join->on('p.prim_uom_id', '=', 'u.to_uom_id')
+                    ->on('p.product_id', '=', 'u.product_id')
+                    ->on(DB::raw("COALESCE(p.sec_uom_id, {$eachUomId})"), '=', 'u.from_uom_id');
+            })
+            ->where('rl.request_id', $requestId);
+
+        return $query1->unionAll($query2)
+            ->orderBy('product_code')
             ->get();
     }
 }
