@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Bus\Queueable;
 use App\Models\Request;
 
-class RequestCreatedNotification extends Notification
+class RequestCreatedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -27,7 +27,7 @@ class RequestCreatedNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database','mail'];
     }
 
     /**
@@ -51,7 +51,7 @@ class RequestCreatedNotification extends Notification
         return [
             'title' => 'New Request',
             'message' => 'new request created',
-            'href' => "load-requests?load-request={$this->loadRequestStore->request_id}"
+            'href' => "load-requests?load-request={$this->loadRequestStore->getKey()}"
         ];
     }
 }
