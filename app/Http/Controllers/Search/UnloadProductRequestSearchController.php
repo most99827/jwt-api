@@ -36,6 +36,7 @@ class UnloadProductRequestSearchController extends Controller
                 'fs_van_stock.prim_quantity',
                 'fs_van_stock.sec_quantity',
                 'fs_van_stock.prim_uom_id',
+                'fs_van_stock.sec_uom_id',
                 'vp.*'
             )
             ->join('v_products as vp', function ($join) {
