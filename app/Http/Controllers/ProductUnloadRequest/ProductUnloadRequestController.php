@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\ProductUnloadRequest;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LoadRequest\LoadRequestStore;
 use App\Http\Requests\LoadRequest\SubmitUnloadRequest;
 use App\Models\Lookups;
 use App\Models\UomConversion;
@@ -25,17 +26,23 @@ class ProductUnloadRequestController extends Controller
         ], message: 'success');
     }
 
-    public function submitUnloadRequest(SubmitUnloadRequest $request, UnLoadRequestService $service): JsonResponse
+    public function submitUnloadRequest(LoadRequestStore $request, UnLoadRequestService $service): JsonResponse
     {
-        try {
             $service->execute($request->validated());
             return ApiResponse::sendResponse(message: __('Requested Successfully'));
-        } catch (\Exception $e) {
-            \Log::error("Unload Request Error: " . $e->getMessage());
-            return ApiResponse::sendResponse(
-                message: "Failed to submit request: " . $e->getMessage(),
-                code: 500
-            );
-        }
     }
+
+//    public function submitUnloadRequest(SubmitUnloadRequest $request, UnLoadRequestService $service): JsonResponse
+//    {
+//        try {
+//            $service->execute($request->validated());
+//            return ApiResponse::sendResponse(message: __('Requested Successfully'));
+//        } catch (\Exception $e) {
+//            \Log::error("Unload Request Error: " . $e->getMessage());
+//            return ApiResponse::sendResponse(
+//                message: "Failed to submit request: " . $e->getMessage(),
+//                code: 500
+//            );
+//        }
+//    }
 }
