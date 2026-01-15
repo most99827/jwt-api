@@ -9,10 +9,10 @@ use App\Constants\RequestLineVersion;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Constants\RequestVersion;
+use App\Models\SalesRequest;
 use App\Models\RequestLine;
 use App\Models\Setup\User;
 use App\Models\Lookups;
-use App\Models\SalesRequest;
 use Throwable;
 
 final class CreateLoadRequestAction

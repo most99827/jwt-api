@@ -1,10 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\LoadRequest;
 
+use App\Http\Controllers\Controller;
 use App\Services\HelperClasses\ApiResponse;
-use Illuminate\Http\JsonResponse;
 use App\Services\ManageLoadRequest\ConfirmLoadRequestService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ManageLoadRequestController extends Controller
 {
