@@ -27,21 +27,11 @@ final class CreateLoadRequestAction
      */
     public function handle(array $data): void
     {
-        try {
-            DB::transaction(callback: function () use ($data) {
-                $createdRequest = $this->createLoadRequest();
-                $this->createLoadRequestLines($createdRequest, $data);
-                $this->sendSupervisorNotification($createdRequest);
-            }, attempts: 3);
-        } catch (Throwable $throwable) {
-            logger()->error('error while trying to create load request', [
-                'user' => auth()->user(),
-                'data' => $data,
-                'message' => $throwable->getMessage(),
-                'exception' => $throwable
-            ]);
-            throw $throwable;
-        }
+        DB::transaction(callback: function () use ($data) {
+            $createdRequest = $this->createLoadRequest();
+            $this->createLoadRequestLines($createdRequest, $data);
+            $this->sendSupervisorNotification($createdRequest);
+        }, attempts: 5);
     }
 
     private function createLoadRequest(): Request
