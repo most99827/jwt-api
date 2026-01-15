@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Constants\LoadRequests\LoadRequestsConstants;
 
-class ManageLoadRequestsDataTable extends DataTables
+class ViewRequestsDataTable extends DataTables
 {
 
     protected array $selectedColumns = [
@@ -133,6 +133,14 @@ class ManageLoadRequestsDataTable extends DataTables
 
             if (in_array('today', $todayValues)) {
                 $query->whereDate('fs_requests.request_date', '=', DB::raw('TRUNC(SYSDATE)'));
+            }
+        }
+
+        if ($this->request->has('direction')) {
+            $direction= (array) $this->request->input('direction');
+
+            if(!empty($direction)) {
+                $query->where('fs_requests.direction', $direction);
             }
         }
 
