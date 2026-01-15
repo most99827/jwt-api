@@ -1,4 +1,6 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\Actions;
 
@@ -10,7 +12,7 @@ use App\Constants\RequestVersion;
 use App\Models\RequestLine;
 use App\Models\Setup\User;
 use App\Models\Lookups;
-use App\Models\Request;
+use App\Models\SalesRequest;
 use Throwable;
 
 final class CreateLoadRequestAction
@@ -28,17 +30,17 @@ final class CreateLoadRequestAction
     public function handle(array $data): void
     {
         DB::transaction(callback: function () use ($data) {
-            $createdRequest = $this->createLoadRequest();
-            $this->createLoadRequestLines($createdRequest, $data);
-            $this->sendSupervisorNotification($createdRequest);
+            $salesRequest = $this->createLoadRequest();
+            $this->createLoadRequestLines($salesRequest, $data);
+            $this->sendSupervisorNotification($salesRequest);
         }, attempts: 5);
     }
 
-    private function createLoadRequest(): Request
+    private function createLoadRequest(): SalesRequest
     {
-        $maxSequence = Request::max('request_id') + 1;
-        return Request::create([
-            'request_num' => 'REQ-'.$maxSequence,
+        $maxSequence = SalesRequest::max('request_id') + 1;
+        return SalesRequest::create([
+            'request_num' => 'REQ-' . $maxSequence,
             'version_num' => RequestVersion::V1,
             'supervisor_id' => auth()->user()->supervisor_id,
             'salesrep_id' => auth()->id(),
@@ -53,9 +55,9 @@ final class CreateLoadRequestAction
         ]);
     }
 
-    private function createLoadRequestLines(Request $loadRequest, array $data): void
+    private function createLoadRequestLines(SalesRequest $loadRequest, array $data): void
     {
-        $maxSequence = RequestLine::max('line_num');
+        $maxSequence = 1;
         $bulkProducts = [];
         $warehouseId = $this->van?->warehouse_id;
         foreach ($data['products'] as $dataProduct) {
@@ -72,7 +74,6 @@ final class CreateLoadRequestAction
                 'secondary_uom_id' => $data['secondary_uom_id'],
                 'secondary_qty' => $data['secondary_qty'],
                 'piece_is_primary' => $data['piece_is_primary'],
-                'uom_id' => $dataProduct['uom_id'],
                 'status' => $loadRequest->status,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -83,9 +84,9 @@ final class CreateLoadRequestAction
         RequestLine::insert($bulkProducts);
     }
 
-    private function sendSupervisorNotification(Request $createdRequest): void
+    private function sendSupervisorNotification(SalesRequest $salesRequest): void
     {
         $supervisor = User::firstWhere('user_id', auth()->user()->supervisor_id);
-        $supervisor?->notify(new RequestCreatedNotification($createdRequest));
+        $supervisor?->notify(new RequestCreatedNotification($salesRequest));
     }
 }

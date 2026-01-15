@@ -1,11 +1,13 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
-class Request extends Model
+class SalesRequest extends Model
 {
     protected $table = 'fs_requests';
 
@@ -20,5 +22,4 @@ class Request extends Model
             $request->updated_by = Auth::id();
         });
     }
-
 }

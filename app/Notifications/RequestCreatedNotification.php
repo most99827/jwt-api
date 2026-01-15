@@ -6,7 +6,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use Illuminate\Bus\Queueable;
-use App\Models\Request;
+use App\Models\SalesRequest;
 
 class RequestCreatedNotification extends Notification implements ShouldQueue
 {
@@ -15,7 +15,7 @@ class RequestCreatedNotification extends Notification implements ShouldQueue
     /**
      * Create a new notification instance.
      */
-    public function __construct(Request $loadRequestStore)
+    public function __construct(SalesRequest $loadRequestStore)
     {
         //
     }
