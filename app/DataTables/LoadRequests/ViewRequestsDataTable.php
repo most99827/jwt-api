@@ -137,7 +137,7 @@ class ViewRequestsDataTable extends DataTables
         }
 
         if ($this->request->has('direction')) {
-            $direction= (array) $this->request->input('direction');
+            $direction= (string) $this->request->input('direction');
 
             if(!empty($direction)) {
                 $query->where('fs_requests.direction', $direction);
