@@ -4,6 +4,7 @@ use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\DataTable\DataTableController;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\LoadRequestController;
+use App\Http\Controllers\ManageLoadRequestController;
 use App\Http\Controllers\ProductUnloadRequest\ProductUnloadRequestController;
 use App\Http\Controllers\Search\ProductLoadRequestSearchController;
 use App\Http\Controllers\Search\UnloadProductRequestSearchController;
@@ -54,4 +55,9 @@ Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.r
     Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class,'getProductUoms']);
     Route::get('/get-van-products', UnloadProductRequestSearchController::class)->name('getVanProducts');
     Route::post('/submit-unload-request', [ProductUnloadRequestController::class,'submitUnloadRequest']);
+});
+
+Route::group(['prefix' => 'manage-load-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
+    Route::get('/get-load-request-products', [ManageLoadRequestController::class,'getLoadRequestProducts']);
+//    Route::post('/confirm-load-request', [ManageLoadRequestController::class,'submitUnloadRequest']);
 });
