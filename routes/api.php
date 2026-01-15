@@ -32,11 +32,11 @@ Route::prefix('users')->middleware('jwt.refresh')->group(function () {
     Route::get('/{id}', [UserController::class, 'show']);
 });
 
-Route::group(['prefix' => 'search','middleware' => ['auth:api','jwt.refresh']], function () {
+Route::group(['prefix' => 'search', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('/products', ProductLoadRequestSearchController::class);
 });
 
-Route::apiResource('load-requests', LoadRequestController::class)->middleware(['auth:api','jwt.refresh'])->only('store');
+Route::apiResource('load-requests', LoadRequestController::class)->middleware(['auth:api', 'jwt.refresh'])->only('store');
 
 Route::prefix('get-dataTable')->middleware('jwt.refresh')->name('get-dataTable.')->group(function () {
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
@@ -44,12 +44,12 @@ Route::prefix('get-dataTable')->middleware('jwt.refresh')->name('get-dataTable.'
 
 
 Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
-    Route::get('', [ProductUnloadRequestController::class,'getReturnReasons']);
-    Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class,'getProductUoms']);
+    Route::get('', [ProductUnloadRequestController::class, 'getReturnReasons']);
+    Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class, 'getProductUoms']);
     Route::get('/get-van-products', UnloadProductRequestSearchController::class)->name('getVanProducts');
-    Route::post('/submit-unload-request', [ProductUnloadRequestController::class,'submitUnloadRequest']);
+    Route::post('/submit-unload-request', [ProductUnloadRequestController::class, 'submitUnloadRequest']);
 });
 
 Route::group(['prefix' => 'manage-load-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
-    Route::get('/get-load-request-products', [ManageLoadRequestController::class,'getLoadRequestProducts']);
+    Route::get('/get-load-request-products/{request_id}', [ManageLoadRequestController::class, 'getLoadRequestProducts']);
 });
