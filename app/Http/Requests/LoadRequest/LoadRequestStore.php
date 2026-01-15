@@ -21,7 +21,8 @@ class LoadRequestStore extends FormRequest
             'products.*.primary_qty' => ['required', 'numeric', 'min:0'],
             'products.*.secondary_uom_id' => ['required', Rule::exists('fs_i_lkp_uoms', 'uom_id')],
             'products.*.secondary_qty' => ['required', 'numeric', 'min:0'],
-            'products.*.piece_is_primary' => ['required', 'boolean']
+            'products.*.piece_is_primary' => ['required', 'boolean'],
+            'products.*.reason' => ['nullable', 'string', 'max:255']
         ];
     }
 }
