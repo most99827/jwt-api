@@ -15,17 +15,12 @@ class Lookups extends Model
     protected $guarded = ['lookup_id'];
 
     #[Scope]
-    protected function lookupType(Builder $builder, string $lookupType, string $lookupCode): void
+    protected function lookupType(Builder $builder, string $lookupType, string $lookupCode = null): void
     {
-        $builder->where([
-            ['lookup_type', $lookupType],
-            ['lookup_code', $lookupCode]
-        ]);
-    }
-
-    #[Scope]
-    protected function reasons(Builder $builder): void
-    {
-        $builder->where('lookup_type', 'ORDER_RETURN_REASON')->select('lookup_code');
+        $builder
+            ->where('lookup_type', $lookupType)
+            ->when($lookupCode, function (Builder $builder) use ($lookupCode) {
+                $builder->where('lookup_code', $lookupCode);
+            });
     }
 }

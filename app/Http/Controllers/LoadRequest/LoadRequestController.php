@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\LoadRequest;
 
-use App\Http\Requests\LoadRequest\LoadRequestStore;
 use App\Actions\CreateLoadRequestAction;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\LoadRequest\LoadRequestStore;
 use Illuminate\Http\JsonResponse;
 use Throwable;
 

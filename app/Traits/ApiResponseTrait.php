@@ -2,6 +2,8 @@
 
 namespace App\Traits;
 
+use Illuminate\Http\JsonResponse;
+
 trait ApiResponseTrait
 {
     protected function sendResponse(
@@ -9,7 +11,7 @@ trait ApiResponseTrait
         string $message = 'Request Processed Successfully',
         int $code = 200,
         array $headers = [],
-    ) {
+    ): JsonResponse {
         return response()->json([
             'success' => $code < 300,
             'status_code' => $code,

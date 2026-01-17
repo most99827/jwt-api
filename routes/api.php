@@ -3,7 +3,8 @@
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\DataTable\DataTableController;
 use App\Http\Controllers\API\UserController;
-use App\Http\Controllers\LoadRequestController;
+use App\Http\Controllers\LoadRequest\LoadRequestController;
+use App\Http\Controllers\LoadRequest\ManageLoadRequestController;
 use App\Http\Controllers\ProductUnloadRequest\ProductUnloadRequestController;
 use App\Http\Controllers\Search\ProductLoadRequestSearchController;
 use App\Http\Controllers\Search\UnloadProductRequestSearchController;
@@ -42,17 +43,14 @@ Route::prefix('get-dataTable')->middleware('jwt.refresh')->name('get-dataTable.'
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
 
-//['prefix' => 'search', 'middleware' => ['auth:api', 'jwt.refresh']]
-//Route::prefix('unload-requests')->middleware('jwt.refresh')->group(function () {
-//    Route::get('', [ProductUnloadRequestController::class,'getReturnReasons']);
-//    Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class,'getProductUoms']);
-//    Route::get('/get-van-products', UnloadProductRequestSearchController::class)->name('getVanProducts');
-//    Route::post('/submit-unload-request', [ProductUnloadRequestController::class,'submitUnloadRequest']);
-//});
 
 Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
-    Route::get('', [ProductUnloadRequestController::class,'getReturnReasons']);
-    Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class,'getProductUoms']);
+    Route::get('', [ProductUnloadRequestController::class, 'getReturnReasons']);
+    Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class, 'getProductUoms']);
     Route::get('/get-van-products', UnloadProductRequestSearchController::class)->name('getVanProducts');
     Route::post('/submit-unload-request', [ProductUnloadRequestController::class, 'submitUnloadRequest']);
+});
+
+Route::group(['prefix' => 'manage-load-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
+    Route::get('/get-load-request-products/{request_id}', [ManageLoadRequestController::class, 'getLoadRequestProducts']);
 });
