@@ -1,9 +1,12 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\Http\Requests\LoadRequest;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use DB;
 
 class LoadRequestStore extends FormRequest
 {
@@ -29,5 +32,41 @@ class LoadRequestStore extends FormRequest
             $rules['products.*.piece_is_primary'] = ['required', 'boolean'];
         }
         return $rules;
+    }
+
+
+    public function withValidator($validator)
+    {
+        $validator->after(function ($validator) {
+            foreach ($this->products as $index => $item) {
+                $vanStock = DB::table('fs_van_stock')
+                ->where('van_id', $item['van_id'])
+                    ->where('product_id', $item['product_id'])
+                    ->first();
+
+                if (!$vanStock) {
+                    $validator
+                        ->errors()
+                        ->add("products.$index.product_id", "This product is not available in the van stock.");
+                    continue;
+                }
+                $product = DB::table('v_van_stock')
+                    ->where('van_id', $item['van_id'])
+                    ->where('product_id', $item['product_id'])
+                    ->first();
+                $uomRate = $product->conversion_rate;
+
+                $requestedTotalPieces = ($item['primary_qty'] * $uomRate) + $item['secondary_qty'];
+
+                $availableTotalPieces = ($vanStock->prim_quantity * $uomRate) + $vanStock->sec_quantity;
+
+                if ($requestedTotalPieces > $availableTotalPieces) {
+                    $validator->errors()->add(
+                        "products.$index.primary_qty",
+                        "The requested quantity for [{$product->name}] exceeds the available van stock (Max: $availableTotalPieces pieces)."
+                    );
+                }
+            }
+        });
     }
 }

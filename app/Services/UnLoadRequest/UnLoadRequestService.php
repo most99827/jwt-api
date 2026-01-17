@@ -8,7 +8,6 @@ use App\Enums\RequestType;
 use App\Enums\SoStatus;
 use App\Models\LoadRequests\LoadRequest;
 use App\Models\RequestLine;
-use App\Models\SalesRequest;
 use App\Models\Setup\User;
 use App\Notifications\RequestUnloadNotification;
 use Illuminate\Support\Facades\Auth;
