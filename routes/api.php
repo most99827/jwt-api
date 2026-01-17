@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\AuthController;
-use App\Http\Controllers\API\DataTable\DataTableController;
+use App\Http\Controllers\DataTable\DataTableController;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\LoadRequest\LoadRequestController;
 use App\Http\Controllers\LoadRequest\ManageLoadRequestController;

@@ -63,7 +63,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
-            JWTAuth::invalidate(JWTAuth::getToken());
+            JWTAuth::invalidate();
         } catch (JWTException $e) {
             return $this->sendResponse(message: __('Failed to logout, please try again'), code: 500);
         }

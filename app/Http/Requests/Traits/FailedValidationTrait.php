@@ -14,9 +14,7 @@ trait FailedValidationTrait
             $r = ApiResponse::sendResponse($validator->errors(), 'Validation Errors', 422);
             throw new ValidationException($validator, $r);
         } else {
-            $exception = $validator->getException();
-
-            throw (new $exception($validator))
+            throw (new ValidationException($validator))
                 ->errorBag($this->errorBag)
                 ->redirectTo($this->getRedirectUrl());
         }
