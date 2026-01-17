@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\AuthController;
-use App\Http\Controllers\API\DataTable\DataTableController;
+use App\Http\Controllers\DataTable\DataTableController;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\LoadRequest\LoadRequestController;
 use App\Http\Controllers\LoadRequest\ManageLoadRequestController;
@@ -23,8 +23,9 @@ Route::prefix('auth')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
-Route::prefix('auth')->middleware('jwt.refresh')->group(function () {
+Route::prefix('auth')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/change-password', [AuthController::class, 'changePassword']);
 });
 
 Route::prefix('users')->middleware('jwt.refresh')->group(function () {
@@ -38,7 +39,7 @@ Route::group(['prefix' => 'search', 'middleware' => ['auth:api', 'jwt.refresh']]
 
 Route::apiResource('load-requests', LoadRequestController::class)->middleware(['auth:api', 'jwt.refresh'])->only('store');
 
-Route::prefix('get-dataTable')->middleware('jwt.refresh')->name('get-dataTable.')->group(function () {
+Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt.refresh'])->name('get-dataTable.')->group(function () {
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
 

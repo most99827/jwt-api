@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 abstract class DataTables
 {
     protected Request $request;
-    protected int   $draw;
+    protected int $draw;
     protected int $start;
     protected int $pageLength;
     protected int $orderColumnIndex;

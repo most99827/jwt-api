@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\API\DataTable;
+namespace App\Http\Controllers\DataTable;
 
 use App\DataTables\SelectDataTableService;
 use App\Http\Controllers\Controller;

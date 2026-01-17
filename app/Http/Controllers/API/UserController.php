@@ -8,7 +8,9 @@ use App\Services\UserService;
 
 class UserController extends Controller
 {
-    public function __construct(public UserService $userService) {}
+    public function __construct(public UserService $userService)
+    {
+    }
 
     /**
      * Display a listing of the resource.

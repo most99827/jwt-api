@@ -96,5 +96,4 @@ class UnLoadRequestService
         $supervisor = User::firstWhere('user_id', auth()->user()->supervisor_id);
         $supervisor?->notify(new RequestUnloadNotification($unloadRequest));
     }
-
 }
