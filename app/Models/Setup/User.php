@@ -1,7 +1,8 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\Models\Setup;
-
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +14,9 @@ use App\Models\Van;
 
 class User extends Authenticatable implements JWTSubject
 {
-    use HasFactory, Notifiable, ToggleFieldTrait;
+    use HasFactory;
+    use Notifiable;
+    use ToggleFieldTrait;
 
     public $table = 't_users';
 

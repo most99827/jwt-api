@@ -16,4 +16,3 @@ class RequestLines extends Model
         'status', 'origin','created_by','updated_by'
     ];
 }
-

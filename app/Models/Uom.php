@@ -9,6 +9,4 @@ class Uom extends Model
     //
     protected $table = 'fs_i_lkp_uoms';
     protected $primaryKey = 'uom_id';
-
-
 }

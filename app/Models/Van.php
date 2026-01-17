@@ -11,5 +11,4 @@ class Van extends Model
     protected $primaryKey = 'id';
 
     protected $guarded = ['id'];
-
 }

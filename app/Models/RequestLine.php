@@ -11,5 +11,4 @@ class RequestLine extends Model
     protected $primaryKey = 'line_id';
 
     protected $guarded = ['line_id'];
-
 }

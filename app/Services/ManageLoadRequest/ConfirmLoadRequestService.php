@@ -38,11 +38,11 @@ class ConfirmLoadRequestService
                 'u.to_uom_id'
             )
             ->join('fs_requests as r', 'rl.request_id', '=', 'r.request_id')
-            ->join('fs_i_lkp_products as p', function($join) use ($requestId) {
+            ->join('fs_i_lkp_products as p', function ($join) use ($requestId) {
                 $join->on('rl.product_id', '=', 'p.product_id')
                     ->on('r.warehouse_id', '=', 'p.warehouse_id');
             })
-            ->join('fs_i_lkp_uom_convers as u', function($join) use ($eachUomId) {
+            ->join('fs_i_lkp_uom_convers as u', function ($join) use ($eachUomId) {
                 $join->on('p.prim_uom_id', '=', 'u.from_uom_id')
                     ->on('p.product_id', '=', 'u.product_id')
                     ->on(DB::raw("COALESCE(p.sec_uom_id, {$eachUomId})"), '=', 'u.to_uom_id');
@@ -75,11 +75,11 @@ class ConfirmLoadRequestService
                 'u.to_uom_id'
             )
             ->join('fs_requests as r', 'rl.request_id', '=', 'r.request_id')
-            ->join('fs_i_lkp_products as p', function($join) use ($requestId) {
+            ->join('fs_i_lkp_products as p', function ($join) use ($requestId) {
                 $join->on('rl.product_id', '=', 'p.product_id')
                     ->on('r.warehouse_id', '=', 'p.warehouse_id');
             })
-            ->join('fs_i_lkp_uom_convers as u', function($join) use ($eachUomId) {
+            ->join('fs_i_lkp_uom_convers as u', function ($join) use ($eachUomId) {
                 $join->on('p.prim_uom_id', '=', 'u.to_uom_id')
                     ->on('p.product_id', '=', 'u.product_id')
                     ->on(DB::raw("COALESCE(p.sec_uom_id, {$eachUomId})"), '=', 'u.from_uom_id');
