@@ -33,15 +33,14 @@ class AuthController extends Controller
         }
 
         return $this->sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: __('Logged In successfully'), code: 200);
-        // 'expires_in' => auth('api')->factory()->getTTL() * 60,
     }
 
     public function forgotPassword(ForgotPasswordRequest $request, AuthUserForgotPasswordService $authUserForgotPasswordService)
     {
-        $otpCode = $authUserForgotPasswordService->sendOTPCodeByEmail($request->email);
+        $authUserForgotPasswordService->sendOTPCodeByEmail($request->email);
         $message = __('We have e-mailed your password reset code!. check your email.');
 
-        return $this->sendResponse(data: ['otp_code' => $otpCode], message: $message, code: 200);
+        return $this->sendResponse(message: $message, code: 200);
     }
 
     public function checkOtp(CheckOtpRequest $request, AuthUserForgotPasswordService $authUserForgotPasswordService)

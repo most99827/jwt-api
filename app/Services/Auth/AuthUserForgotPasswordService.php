@@ -24,7 +24,6 @@ class AuthUserForgotPasswordService
                     $user->forget_pass_code
                 )
             );
-         return $user->forget_pass_code;   
     }
 
     public function checkOTPByEmail($email, $code)
