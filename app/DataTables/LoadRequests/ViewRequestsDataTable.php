@@ -21,11 +21,14 @@ class ViewRequestsDataTable extends DataTables
         'conversion_rate',
         'primary_uom_id',
         'secondary_uom_id',
+        'from_uom_code',
+        'to_uom_code',
+        'primary_qty',
+        'secondary_qty',
     ];
 
     protected array $orderColumns = [
         'request_date',
-        'total_pieces',
     ];
 
     protected array $searchColumns = [
@@ -79,7 +82,7 @@ class ViewRequestsDataTable extends DataTables
 
         $this->handleSearchQuery($query);
 
-        $query->orderBy($this->getOrderColumnName(), $this->getOrderType())
+        $query->orderBy($this->getOrderColumnName(), "DESC")
             ->skip($this->getStart())
             ->take($this->getPageLength());
 

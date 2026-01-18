@@ -2,6 +2,7 @@
 
 namespace App\DataTables;
 
+use App\DataTables\UnloadRequest\UnloadRequestDatatable;
 use Exception;
 use Illuminate\Http\Request;
 use App\DataTables\Inventory\VanStockDataTable;
@@ -22,6 +23,7 @@ class SelectDataTableService
         $services = [
             'van-stock' => VanStockDataTable::class,
             'get-load-requests' => ViewRequestsDataTable::class,
+//            'get-unload-requests' => UnloadRequestDatatable::class,
         ];
 
         if (array_key_exists($prefixLower, $services)) {

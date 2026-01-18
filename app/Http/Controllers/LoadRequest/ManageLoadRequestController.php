@@ -17,11 +17,12 @@ class ManageLoadRequestController extends Controller
         $this->confirmLoadRequestService = $confirmLoadRequestService;
     }
 
-    public function getLoadRequestProducts($request_id): JsonResponse
+    public function getLoadRequestProducts(Request $request, $request_id): JsonResponse
     {
+        $type = $request->get('type', 'LOAD');
         return ApiResponse::sendResponse(
             data: [
-                'loadRequestProducts' => $this->confirmLoadRequestService->getLoadRequestProducts($request_id),
+                'loadRequestProducts' => $this->confirmLoadRequestService->getLoadRequestProducts($request_id, $type),
             ],
             message: 'success'
         );
