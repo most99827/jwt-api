@@ -14,8 +14,7 @@ use App\Models\SalesRequest;
 use App\Models\RequestLine;
 use App\Models\Setup\User;
 use App\Enums\RequestType;
-use App\Enums\SoStatus;
-use App\Models\Lookups;
+use App\Enums\RequestStatus;
 use Throwable;
 
 final class CreateLoadRequestAction
@@ -30,9 +29,9 @@ final class CreateLoadRequestAction
     /**
      * @throws Throwable
      */
-    public function handle(array $data,bool $isUnLoadRequest = false): void
+    public function handle(array $data, bool $isUnLoadRequest = false): void
     {
-        DB::transaction(callback: function () use ($data,$isUnLoadRequest) {
+        DB::transaction(callback: function () use ($data, $isUnLoadRequest) {
             $salesRequest = $this->createLoadRequest($isUnLoadRequest);
             $this->createLoadRequestLines($salesRequest, $data);
             $this->sendSupervisorNotification($salesRequest);
@@ -51,11 +50,11 @@ final class CreateLoadRequestAction
             'van_id' => $this->van?->van_id,
             'warehouse_id' => $this->van?->warehouse_id,
             'request_date' => now(),
-            'request_type' => $isUnLoadRequest ? RequestType::RETURNS->value : Lookups::lookupType('REQUEST_TYPE', 'REGULAR')->value('lookup_code'),
-            'direction' => $isUnLoadRequest ? RequestDirection::UNLOAD->value : Lookups::lookupType('REQ_DIRECTION', 'LOAD')->value('lookup_code'),
+            'request_type' => $isUnLoadRequest ? RequestType::RETURNS->value : RequestType::REGULAR->value,
+            'direction' => $isUnLoadRequest ? RequestDirection::UNLOAD->value : RequestDirection::LOAD->value,
             'subinventory_id' => 300000002532044,
-            'is_latest' => !$isUnLoadRequest,
-            'status' => $isUnLoadRequest ? SoStatus::RETURNED->value : Lookups::lookupType('REQUEST_STATUS', 'INCOMPLETE')->value('lookup_code')
+            'is_latest' => 1,
+            'status' => RequestStatus::PENDING_APPROVAL->value
         ]);
     }
 
@@ -73,13 +72,13 @@ final class CreateLoadRequestAction
                 'van_id' => $this->van?->van_id,
                 'subinventory_id' => $loadRequest->subinventory_id,
                 'warehouse_id' => $warehouseId,
-                'primary_uom_id' => $data['primary_uom_id'],
-                'primary_qty' => $data['primary_qty'],
-                'secondary_uom_id' => $data['secondary_uom_id'],
-                'secondary_qty' => $data['secondary_qty'],
-                'piece_is_primary' => $data['piece_is_primary'] ?? null,
+                'primary_uom_id' => $dataProduct['primary_uom_id'],
+                'primary_qty' => $dataProduct['primary_qty'],
+                'secondary_uom_id' => $dataProduct['secondary_uom_id'],
+                'secondary_qty' => $dataProduct['secondary_qty'],
+                'piece_is_primary' => $dataProduct['piece_is_primary'] ?? null,
                 'status' => $loadRequest->status,
-                'reason' => $data['reason'] ?? null,
+                'reason' => $dataProduct['reason'] ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
                 'created_by' => auth()->id(),

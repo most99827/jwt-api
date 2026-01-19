@@ -20,7 +20,12 @@ class AuthController extends Controller
     public function login(LoginRequest $request)
     {
         try {
-            if (!$token = JWTAuth::attempt($request->validated())) {
+            $credentials = array_merge(
+                $request->validated(),
+                ['user_type_id' => 3]
+            );
+
+            if (!$token = JWTAuth::attempt($credentials)) {
                 return $this->sendResponse(message: __('Invalid credentials'), code: 401);
             }
         } catch (JWTException $e) {

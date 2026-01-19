@@ -3,7 +3,6 @@
 namespace App\DataTables\LoadRequests;
 
 use App\DataTables\DataTables;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +43,7 @@ class ViewRequestsDataTable extends DataTables
 
     protected function query()
     {
-        return DB::table('v_load_requests');
+        return DB::table('V_LOAD_REQUESTS_V2');
     }
 
     protected function getTotalRecords(): int
@@ -91,20 +90,24 @@ class ViewRequestsDataTable extends DataTables
 
     protected function handleCustomSearchQuery($query)
     {
-        if ($this->request->has('status')) {
-            $statuses = (array) $this->request->input('status');
-
-            $statuses = array_filter($statuses);
-
+        if ($this->request->has('status_pending')) {
+            $statuses = (string) $this->request->input('status_pending');
             if (!empty($statuses)) {
-                $query->whereIn('status', $statuses);
+                $query->where('status', $statuses);
+            }
+        }
+       
+        if ($this->request->has('status_closed')) {
+            $statuses = (string) $this->request->input('status_closed');
+            if (!empty($statuses)) {
+                $query->where('status', $statuses);
             }
         }
 
         if ($this->request->has('today')) {
-            $todayValues = (array) $this->request->input('today');
+            $todayValues = (int) $this->request->input('today');
 
-            if (in_array('today', $todayValues)) {
+            if ($todayValues === 1) {
                 $query->whereDate('request_date', '=', DB::raw('TRUNC(SYSDATE)'));
             }
         }
@@ -119,24 +122,5 @@ class ViewRequestsDataTable extends DataTables
 
 
         return $query;
-    }
-
-    public function getAllData(): JsonResponse
-    {
-        $totalRecords = $this->getTotalRecords();
-        return response()->json(
-            [
-                'draw' => $this->getDraw(),
-                'iTotalRecords' => $totalRecords,
-                'iTotalDisplayRecords' => $totalRecords,
-                'aaData' => $this->getRecordsData()
-            ]
-        )->header('Access-Control-Allow-Origin', '*')
-            ->header('Access-Control-Expose-Headers', 'Authorization');
-    }
-
-    private function existInputVal($input): bool
-    {
-        return !in_array($this->request->input($input), ["0", "all"]) && $this->request->input($input) != null;
     }
 }
