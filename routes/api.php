@@ -28,7 +28,7 @@ Route::prefix('auth')->middleware(['auth:api', 'jwt.refresh'])->group(function (
     Route::post('/change-password', [AuthController::class, 'changePassword']);
 });
 
-Route::prefix('users')->middleware('jwt.refresh')->group(function () {
+Route::prefix('users')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
     Route::get('', [UserController::class, 'index']);
     Route::get('/{id}', [UserController::class, 'show']);
 });

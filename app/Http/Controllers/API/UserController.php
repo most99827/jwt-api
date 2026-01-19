@@ -25,6 +25,7 @@ class UserController extends Controller
      */
     public function show($id)
     {
+//        dd(\Auth::user());
         return $this->sendResponse(new UserInfoResource($this->userService->show($id)), 'Retrieve user', 200);
     }
 }

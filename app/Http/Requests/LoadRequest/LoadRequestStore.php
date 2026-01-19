@@ -17,6 +17,7 @@ class LoadRequestStore extends FormRequest
 
     public function rules(): array
     {
+
         return [
             'products' => ['required', 'array', 'min:1'],
             'products.*.product_id' => ['required', Rule::exists('fs_i_lkp_products', 'product_id')],
@@ -26,7 +27,7 @@ class LoadRequestStore extends FormRequest
             'products.*.secondary_qty' => ['required', 'numeric', 'min:0'],
             'products.*.piece_is_primary' => [Rule::requiredIf(fn() => $this->boolean('is_loaded')), 'boolean'],
             'products.*.van_id' => ['required', Rule::exists('fs_i_lkp_vans', 'van_id')],
-            'products.*.reason' => ['nullable', 'string', 'max:255']
+            'products.*.reason' => ['nullable', 'integer']
         ];
     }
 
