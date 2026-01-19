@@ -33,13 +33,13 @@ class LoadRequestStore extends FormRequest
 
     public function withValidator($validator): void
     {
-        if(!$this->boolean('is_loaded')) {
+        if (!$this->boolean('is_loaded')) {
             return;
         }
         $vanId = Auth::user()->van()->first()?->van_id;
 
         $validator->after(function ($validator) use ($vanId) {
-            if(!$vanId || !$this->has('products')) {
+            if (!$vanId || !$this->has('products')) {
                 return;
             }
             $productsId = collect($this->products)->pluck('product_id')->unique()->toArray();
