@@ -33,6 +33,9 @@ class LoadRequestStore extends FormRequest
 
     public function withValidator($validator): void
     {
+        if(!$this->boolean('is_loaded')) {
+            return;
+        }
         $vanId = Auth::user()->van()->first()?->van_id;
 
         $validator->after(function ($validator) use ($vanId) {
