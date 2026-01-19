@@ -43,7 +43,7 @@ class ViewRequestsDataTable extends DataTables
 
     protected function query()
     {
-        return DB::table('v_load_requests');
+        return DB::table('V_LOAD_REQUESTS_V2');
     }
 
     protected function getTotalRecords(): int

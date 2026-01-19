@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Services\Inventory;
+namespace App\Repositories\Inventory;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
 
-class ViewLinesService
+class InventoryRepository
 {
-    public static function get(int $requestId): Collection
+    public static function getRequestLines(int $requestId): Collection
     {
         return DB::table('FS_REQUEST_LINES')
             ->distinct()

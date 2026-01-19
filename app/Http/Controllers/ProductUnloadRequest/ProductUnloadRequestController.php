@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\ProductUnloadRequest;
 
 use App\Http\Requests\LoadRequest\LoadRequestStore;
-use App\Services\Inventory\ViewLinesService;
+use App\Repositories\Inventory\InventoryRepository;
 use App\Actions\CreateLoadRequestAction;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -43,7 +43,7 @@ class ProductUnloadRequestController extends Controller
     public function getLines($requestId): JsonResponse
     {
         return $this->sendResponse(
-            data: ['lines' => ViewLinesService::get(requestId: $requestId)],
+            data: ['lines' => InventoryRepository::getRequestLines(requestId: (int)$requestId)],
             message: 'Data found successfully'
         );
     }
