@@ -30,6 +30,13 @@ class LoadRequestStore extends FormRequest
         ];
     }
 
+//    private function getVanStock() {
+//        return DB::table('fs_van_stock')
+//            ->where('van_id', \Auth::user()->van()->first()->van_id)
+//            ->whereIn('product_id', collect($this->products)->pluck('product_id'))
+//            ->get()
+//            ->keyBy('product_id');
+//    }
 
     public function withValidator($validator): void
     {
