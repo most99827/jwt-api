@@ -33,10 +33,11 @@ class LoadRequestStore extends FormRequest
 
     public function withValidator($validator): void
     {
-        $validator->after(function ($validator) {
+        $vanId = \Auth::user()->van()->first()->van_id;
+        $validator->after(function ($validator) use ($vanId) {
             foreach ($this->products as $index => $item) {
                 $vanStock = DB::table('fs_van_stock')
-                    ->where('van_id', $item['van_id'])
+                    ->where('van_id', $vanId)
                     ->where('product_id', $item['product_id'])
                     ->first();
 
@@ -47,7 +48,7 @@ class LoadRequestStore extends FormRequest
                     continue;
                 }
                 $product = DB::table('v_van_stock')
-                    ->where('van_id', $item['van_id'])
+                    ->where('van_id', $vanId)
                     ->where('product_id', $item['product_id'])
                     ->first();
                 $uomRate = $product->conversion_rate;
