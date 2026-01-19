@@ -7,6 +7,7 @@ namespace App\Http\Requests\LoadRequest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use DB;
+use Auth;
 
 class LoadRequestStore extends FormRequest
 {
@@ -30,23 +31,24 @@ class LoadRequestStore extends FormRequest
         ];
     }
 
-//    private function getVanStock() {
-//        return DB::table('fs_van_stock')
-//            ->where('van_id', \Auth::user()->van()->first()->van_id)
-//            ->whereIn('product_id', collect($this->products)->pluck('product_id'))
-//            ->get()
-//            ->keyBy('product_id');
-//    }
-
     public function withValidator($validator): void
     {
-        $vanId = \Auth::user()->van()->first()->van_id;
+        $vanId = Auth::user()->van()->first()?->van_id;
+
         $validator->after(function ($validator) use ($vanId) {
+            if(!$vanId || !$this->has('products')) {
+                return;
+            }
+            $productsId = collect($this->products)->pluck('product_id')->unique()->toArray();
+            $allVanStocks = DB::table('v_van_stock')
+                ->where('van_id', $vanId)
+                ->whereIn('product_id', $productsId)
+                ->get()
+                ->keyBy('product_id');
+
             foreach ($this->products as $index => $item) {
-                $vanStock = DB::table('fs_van_stock')
-                    ->where('van_id', $vanId)
-                    ->where('product_id', $item['product_id'])
-                    ->first();
+                $productId = $item['product_id'];
+                $vanStock = $allVanStocks->get($productId);
 
                 if (!$vanStock) {
                     $validator
@@ -54,20 +56,22 @@ class LoadRequestStore extends FormRequest
                         ->add("products.$index.product_id", "This product is not available in the van stock.");
                     continue;
                 }
-                $product = DB::table('v_van_stock')
-                    ->where('van_id', $vanId)
-                    ->where('product_id', $item['product_id'])
-                    ->first();
-                $uomRate = $product->conversion_rate;
 
-                $requestedTotalPieces = ($item['primary_qty'] * $uomRate) + $item['secondary_qty'];
+                $requestedTotalPieces = 0;
+                $availableTotalPieces = 0;
 
-                $availableTotalPieces = ($vanStock->prim_quantity * $uomRate) + $vanStock->sec_quantity;
+                if ($item['primary_uom_id'] == $vanStock->prim_uom_id) {
+                    $requestedTotalPieces = $item['primary_qty'];
+                    $availableTotalPieces = $vanStock->prim_quantity;
+                } elseif ($item['secondary_uom_id'] == $vanStock->sec_uom_id) {
+                    $requestedTotalPieces = $item['secondary_qty'];
+                    $availableTotalPieces = $vanStock->sec_quantity;
+                }
 
                 if ($requestedTotalPieces > $availableTotalPieces) {
                     $validator->errors()->add(
                         "products.$index.primary_qty",
-                        "The requested quantity for [{$product->name}] exceeds the available van stock (Max: $availableTotalPieces pieces)."
+                        "The requested quantity for {$vanStock->product_code} exceeds the available van stock (Max: $availableTotalPieces Cartons/pieces)."
                     );
                 }
             }
