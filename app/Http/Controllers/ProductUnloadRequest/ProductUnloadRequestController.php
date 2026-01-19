@@ -1,15 +1,16 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Http\Controllers\ProductUnloadRequest;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\LoadRequest\LoadRequestStore;
-use App\Models\Lookups;
-use App\Models\UomConversion;
-use App\Services\HelperClasses\ApiResponse;
 use App\Services\Inventory\ViewLinesService;
-use App\Services\UnLoadRequest\UnLoadRequestService;
+use App\Services\HelperClasses\ApiResponse;
+use App\Actions\CreateLoadRequestAction;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use App\Models\UomConversion;
+use App\Models\Lookups;
+use Throwable;
 
 class ProductUnloadRequestController extends Controller
 {
@@ -27,9 +28,12 @@ class ProductUnloadRequestController extends Controller
         ], message: 'success');
     }
 
-    public function submitUnloadRequest(LoadRequestStore $request, UnLoadRequestService $service): JsonResponse
+    /**
+     * @throws Throwable
+     */
+    public function submitUnloadRequest(LoadRequestStore $request, CreateLoadRequestAction $createLoadRequestAction): JsonResponse
     {
-        $service->execute($request->validated());
+        $createLoadRequestAction->handle(data: $request->validated(), isUnloadRequest: true);
         return ApiResponse::sendResponse(message: __('Requested Successfully'));
     }
 

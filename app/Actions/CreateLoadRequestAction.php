@@ -9,9 +9,12 @@ use App\Constants\RequestLineVersion;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Constants\RequestVersion;
+use App\Enums\RequestDirection;
 use App\Models\SalesRequest;
 use App\Models\RequestLine;
 use App\Models\Setup\User;
+use App\Enums\RequestType;
+use App\Enums\SoStatus;
 use App\Models\Lookups;
 use Throwable;
 
@@ -27,31 +30,32 @@ final class CreateLoadRequestAction
     /**
      * @throws Throwable
      */
-    public function handle(array $data): void
+    public function handle(array $data,bool $isUnLoadRequest = false): void
     {
-        DB::transaction(callback: function () use ($data) {
-            $salesRequest = $this->createLoadRequest();
+        DB::transaction(callback: function () use ($data,$isUnLoadRequest) {
+            $salesRequest = $this->createLoadRequest($isUnLoadRequest);
             $this->createLoadRequestLines($salesRequest, $data);
             $this->sendSupervisorNotification($salesRequest);
         }, attempts: 5);
     }
 
-    private function createLoadRequest(): SalesRequest
+    private function createLoadRequest(bool $isUnLoadRequest): SalesRequest
     {
         $maxSequence = SalesRequest::max('request_id') + 1;
+        $suffix = $isUnLoadRequest ? 'UNL-' : 'REQ-';
         return SalesRequest::create([
-            'request_num' => 'REQ-' . $maxSequence,
+            'request_num' => $suffix . $maxSequence,
             'version_num' => RequestVersion::V1,
             'supervisor_id' => auth()->user()->supervisor_id,
             'salesrep_id' => auth()->id(),
             'van_id' => $this->van?->van_id,
             'warehouse_id' => $this->van?->warehouse_id,
             'request_date' => now(),
-            'request_type' => Lookups::lookupType('REQUEST_TYPE', 'REGULAR')->value('lookup_code'),
-            'direction' => Lookups::lookupType('REQ_DIRECTION', 'LOAD')->value('lookup_code'),
-            'subinventory_id' => 2000_000,
-            'is_latest' => true,
-            'status' => Lookups::lookupType('REQUEST_STATUS', 'INCOMPLETE')->value('lookup_code')
+            'request_type' => $isUnLoadRequest ? RequestType::RETURNS->value : Lookups::lookupType('REQUEST_TYPE', 'REGULAR')->value('lookup_code'),
+            'direction' => $isUnLoadRequest ? RequestDirection::UNLOAD->value : Lookups::lookupType('REQ_DIRECTION', 'LOAD')->value('lookup_code'),
+            'subinventory_id' => 300000002532044,
+            'is_latest' => !$isUnLoadRequest,
+            'status' => $isUnLoadRequest ? SoStatus::RETURNED->value : Lookups::lookupType('REQUEST_STATUS', 'INCOMPLETE')->value('lookup_code')
         ]);
     }
 
@@ -67,14 +71,15 @@ final class CreateLoadRequestAction
                 'line_num' => ++$maxSequence,
                 'product_id' => $dataProduct['product_id'],
                 'van_id' => $this->van?->van_id,
-                'subinventory_id' => 2000_000,
+                'subinventory_id' => $loadRequest->subinventory_id,
                 'warehouse_id' => $warehouseId,
                 'primary_uom_id' => $data['primary_uom_id'],
                 'primary_qty' => $data['primary_qty'],
                 'secondary_uom_id' => $data['secondary_uom_id'],
                 'secondary_qty' => $data['secondary_qty'],
-                'piece_is_primary' => $data['piece_is_primary'],
+                'piece_is_primary' => $data['piece_is_primary'] ?? null,
                 'status' => $loadRequest->status,
+                'reason' => $data['reason'] ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
                 'created_by' => auth()->id(),
