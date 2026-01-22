@@ -25,13 +25,12 @@ class UnloadProductRequestSearchController extends Controller
 
     private function query(Request $request): Collection
     {
-        $user = auth('api')->user()?->user_id;
-        Log::info("user::" . $user);
+        $user = auth('api')->user()?->salesrep_id;
         $searchTerm = strtoupper($request->get('search'));
 
         return DB::table('v_van_stock as vs')
-            ->join('fs_van_salesreps as fvs', 'fvs.van_id', '=', 'vs.van_id')
-            ->where('fvs.salesrep_id', '=', $user)
+            ->where('vs.salesrep_id', $user)
+            ->where('vs.item_status', 'Active')
             ->where(function ($q) use ($searchTerm) {
                 $q->whereRaw('vs.product_code LIKE ?', ["%{$searchTerm}%"]);
             })
