@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers\Search;
 
-use App\Http\Controllers\Controller;
-use App\Models\VanStock;
 use App\Services\HelperClasses\ApiResponse;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class UnloadProductRequestSearchController extends Controller
 {
