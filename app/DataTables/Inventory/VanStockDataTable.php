@@ -50,17 +50,13 @@ class VanStockDataTable extends DataTables
 
     protected function query()
     {
-        /** @var \App\Models\Setup\User|null $user */
-        $user = Auth::user();
-        $van = $user?->van()?->first();
-
         return VantSockView::query()
-            ->where([
-                'warehouse_id' => $van?->warehouse_id,
-                'van_id' => $van?->van_id
-            ]);
+            ->where(function ($q) {
+                $q->where('prim_quantity', '>', 0)
+                    ->orWhere('sec_quantity', '>', 0);
+            })
+            ->where('salesrep_id', Auth::user()->salesrep_id);
     }
-
 
     protected function getTotalRecords(): int
     {
