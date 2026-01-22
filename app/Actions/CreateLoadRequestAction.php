@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Constants\RequestVersion;
 use App\Enums\RequestDirection;
+use App\Enums\RequestStatus;
 use App\Models\SalesRequest;
 use App\Models\RequestLine;
 use App\Models\Setup\User;
 use App\Enums\RequestType;
-use App\Enums\RequestStatus;
 use Throwable;
 
 final class CreateLoadRequestAction

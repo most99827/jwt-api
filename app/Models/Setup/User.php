@@ -54,6 +54,6 @@ class User extends Authenticatable implements JWTSubject
 
     public function van(): BelongsTo
     {
-        return $this->belongsTo(Van::class, 'user_id', 'salesrep_id')->where('is_active', true);
+        return $this->belongsTo(Van::class, 'salesrep_id', 'salesrep_id')->where('is_active', true);
     }
 }

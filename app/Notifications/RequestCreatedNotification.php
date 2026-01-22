@@ -33,12 +33,14 @@ class RequestCreatedNotification extends Notification implements ShouldQueue
     /**
      * Get the mail representation of the notification.
      */
-    public function toMail(object $notifiable): MailMessage
+    public function toMail($notifiable): MailMessage
     {
-        return (new MailMessage())
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
+        return (new MailMessage)
+            ->subject('Request Created')
+            ->markdown('emails.request', [
+                'message' => $this->generateMailMessage($notifiable),
+                'receiver' => $notifiable,
+            ]);
     }
 
     /**
@@ -53,5 +55,16 @@ class RequestCreatedNotification extends Notification implements ShouldQueue
             'message' => 'new request created',
             'href' => "load-requests?load-request={$this->loadRequestStore->getKey()}"
         ];
+    }
+
+    private function generateMailMessage($notifiable): string
+    {
+            return str_replace(
+                ['{user_name}'],
+                [
+                    $notifiable->username,
+                ],
+                "Dear {user_name} Kindly note that new request Has been created"
+            );
     }
 }
