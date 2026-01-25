@@ -8,6 +8,7 @@ use App\Http\Controllers\LoadRequest\ManageLoadRequestController;
 use App\Http\Controllers\ProductUnloadRequest\ProductUnloadRequestController;
 use App\Http\Controllers\Search\ProductLoadRequestSearchController;
 use App\Http\Controllers\Search\UnloadProductRequestSearchController;
+use App\Http\Controllers\SelectDataController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +52,13 @@ Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.r
     Route::post('/submit-unload-request', [ProductUnloadRequestController::class, 'submitUnloadRequest']);
     Route::get('/get-lines/{request_id}', [ProductUnloadRequestController::class, 'getLines']);
 });
+
+Route::prefix('get-select-data')
+    ->name('get-table-select-data.')->group(function () {
+        Route::prefix('{prefix}')->group(function () {
+            Route::get('/', [SelectDataController::class, 'getData'])->name('getData');
+        });
+    })->middleware(['auth:api', 'jwt.refresh']);
 
 Route::group(['prefix' => 'manage-load-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('/get-load-request-products/{request_id}', [ManageLoadRequestController::class, 'getLoadRequestProducts']);
