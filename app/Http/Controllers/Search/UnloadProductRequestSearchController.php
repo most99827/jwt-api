@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers\Search;
 
-use App\Http\Controllers\Controller;
-use App\Models\VanStock;
 use App\Services\HelperClasses\ApiResponse;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class UnloadProductRequestSearchController extends Controller
 {
@@ -25,13 +23,12 @@ class UnloadProductRequestSearchController extends Controller
 
     private function query(Request $request): Collection
     {
-        $user = auth('api')->user()?->user_id;
-        Log::info("user::" . $user);
+        $user = auth('api')->user()?->salesrep_id;
         $searchTerm = strtoupper($request->get('search'));
 
         return DB::table('v_van_stock as vs')
-            ->join('fs_van_salesreps as fvs', 'fvs.van_id', '=', 'vs.van_id')
-            ->where('fvs.salesrep_id', '=', $user)
+            ->where('vs.salesrep_id', $user)
+            ->where('vs.item_status', 'Active')
             ->where(function ($q) use ($searchTerm) {
                 $q->whereRaw('vs.product_code LIKE ?', ["%{$searchTerm}%"]);
             })
