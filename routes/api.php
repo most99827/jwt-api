@@ -55,7 +55,7 @@ Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.r
 });
 
 Route::prefix('get-select-data')
-    ->name('get-table-select-data.')->group(function () {
+    ->name('get-select-data.')->group(function () {
         Route::prefix('{prefix}')->group(function () {
             Route::get('/', [SelectDataController::class, 'getData'])->name('getData');
         });
