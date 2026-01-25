@@ -12,6 +12,9 @@ use App\Models\Traits\ToggleFieldTrait;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use App\Models\Van;
 
+/**
+ * @property int|null $salesrep_id
+ */
 class User extends Authenticatable implements JWTSubject
 {
     use HasFactory;
