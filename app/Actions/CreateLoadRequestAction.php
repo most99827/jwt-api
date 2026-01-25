@@ -46,7 +46,7 @@ final class CreateLoadRequestAction
             'request_num' => $suffix . $maxSequence,
             'version_num' => RequestVersion::V1,
             'supervisor_id' => auth()->user()->supervisor_id,
-            'salesrep_id' => auth()->id(),
+            'salesrep_id' => auth()->user()->salesrep_id,
             'van_id' => $this->van?->van_id,
             'warehouse_id' => $this->van?->warehouse_id,
             'request_date' => now(),
