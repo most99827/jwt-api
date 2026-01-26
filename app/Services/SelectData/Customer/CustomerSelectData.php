@@ -9,23 +9,27 @@ class CustomerSelectData extends SelectDataSharedLogic
 {
     protected function getQuery(): object
     {
-        return DB::table('fs_i_lkp_customers');
+        return DB::table('fs_i_lkp_customers')
+            ->join('fs_rep_customers',function ($join) {
+                $join->on('fs_i_lkp_customers.customer_id', '=', 'fs_rep_customers.customer_id')
+                    ->where('fs_rep_customers.salesrep_id', '=', auth()->user()->salesrep_id);
+            });
     }
 
     protected function getFilters(): array
     {
         return [
-            'customer_code',
-            'customer_name'
+            'fs_i_lkp_customers.customer_code',
+            'fs_i_lkp_customers.customer_name'
         ];
     }
 
     protected function getSelectColumns(): array
     {
         return [
-            'customer_id',
-            'customer_code',
-            'customer_name'
+            'fs_i_lkp_customers.customer_id',
+            'fs_i_lkp_customers.customer_code',
+            'fs_i_lkp_customers.customer_name'
         ];
     }
 

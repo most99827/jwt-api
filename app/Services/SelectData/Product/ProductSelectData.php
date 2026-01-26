@@ -9,7 +9,7 @@ class ProductSelectData extends SelectDataSharedLogic
 {
     protected function getQuery(): object
     {
-        return Product::where('warehouse_id',auth('api')->user()->van()->first()->warehouse_id);
+        return Product::where('warehouse_id',auth()->user()->van()->first()->warehouse_id);
     }
 
     protected function getFilters(): array
