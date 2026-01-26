@@ -1,4 +1,6 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\DataTables;
 
@@ -26,7 +28,7 @@ class SelectDataTableService
         ];
 
         if (array_key_exists($prefixLower, $services)) {
-            return new $services[$prefixLower]();
+            return app($services[$prefixLower]);
         }
 
         throw new Exception("Unknown service for prefix: $prefixLower");

@@ -7,7 +7,6 @@ use Illuminate\Http\JsonResponse;
 
 abstract class DataTables
 {
-    protected Request $request;
     protected int $draw;
     protected int $start;
     protected int $pageLength;
@@ -19,9 +18,8 @@ abstract class DataTables
     protected array $orderColumns;
     protected array $searchColumns;
 
-    public function __construct(Request $request)
+    public function __construct(protected Request $request)
     {
-        $this->request = $request;
         $this->setDraw();
         $this->setStart();
         $this->setPageLength();

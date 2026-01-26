@@ -7,9 +7,7 @@ namespace App\DataTables\Inventory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
 use App\DataTables\DataTables;
-use Illuminate\Http\Request;
 use App\Models\Views\VantSockView;
-use Illuminate\Support\Facades\Auth;
 
 class VanStockDataTable extends DataTables
 {
@@ -43,19 +41,11 @@ class VanStockDataTable extends DataTables
         'inv_category'
     ];
 
-    public function __construct(Request $request)
-    {
-        parent::__construct($request);
-    }
-
     protected function query()
     {
         return VantSockView::query()
-            ->where(function ($q) {
-                $q->where('prim_quantity', '>', 0)
-                    ->orWhere('sec_quantity', '>', 0);
-            })
-            ->where('salesrep_id', Auth::user()->salesrep_id);
+            ->where('prim_quantity', '>', 0)
+            ->where('salesrep_id', auth('api')->user()->salesrep_id);
     }
 
     protected function getTotalRecords(): int
@@ -68,28 +58,29 @@ class VanStockDataTable extends DataTables
 
     protected function handleSearchQuery($query)
     {
-        if (!empty(trim($this->getSearchText()))) {
-            $searchColumns = $this->searchColumns;
-            $searchText = $this->getSearchText();
-            $query->where(function ($q) use ($searchColumns, $searchText) {
-                $q->where(DB::raw("upper($searchColumns[0])"), "like", "%" . strtoupper($searchText) . "%");
-                foreach ($searchColumns as $column) {
-                    $columnArray = explode(' as ', $column);
-                    $q->orWhere(DB::raw("upper($columnArray[0])"), "like", "%" . strtoupper($this->getSearchText()) . "%");
+        $searchText = trim($this->getSearchText());
+
+        if (!empty($searchText)) {
+            $upperSearch = strtoupper($searchText);
+
+            $query->where(function ($q) use ($upperSearch) {
+                foreach ($this->searchColumns as $column) {
+                    $actualColumn = explode(' as ', $column)[0];
+                    $q->orWhere(DB::raw("upper($actualColumn)"), "like", "%$upperSearch%");
                 }
             });
         }
         return $query;
     }
 
-
     protected function getRecordsData(): Collection
     {
-        $query = $this->query()->select($this->selectedColumns)
+        $query = $this->query()->select($this->selectedColumns);
+        $this->handleSearchQuery($query);
+
+        return $query->orderBy($this->getOrderColumnName(), $this->getOrderType())
             ->skip($this->getStart())
             ->take($this->getPageLength())
-            ->orderBy($this->getOrderColumnName(), $this->getOrderType());
-        $this->handleSearchQuery($query);
-        return $query->get();
+            ->get();
     }
 }

@@ -3,9 +3,9 @@
 namespace App\DataTables\LoadRequests;
 
 use App\DataTables\DataTables;
-use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use App\Enums\RequestStatus;
 
 class ViewRequestsDataTable extends DataTables
 {
@@ -36,14 +36,11 @@ class ViewRequestsDataTable extends DataTables
         'status',
     ];
 
-    public function __construct(Request $request)
-    {
-        parent::__construct($request);
-    }
-
     protected function query()
     {
-        return DB::table('V_LOAD_REQUESTS_V2');
+        return DB::table('V_LOAD_REQUESTS_V2')
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('is_latest', 'Yes');
     }
 
     protected function getTotalRecords(): int
@@ -90,37 +87,18 @@ class ViewRequestsDataTable extends DataTables
 
     protected function handleCustomSearchQuery($query)
     {
-        if ($this->request->has('status_pending')) {
-            $statuses = (string) $this->request->input('status_pending');
-            if (!empty($statuses)) {
-                $query->where('status', $statuses);
-            }
-        }
-       
-        if ($this->request->has('status_closed')) {
-            $statuses = (string) $this->request->input('status_closed');
-            if (!empty($statuses)) {
-                $query->where('status', $statuses);
-            }
-        }
-
-        if ($this->request->has('today')) {
-            $todayValues = (int) $this->request->input('today');
-
-            if ($todayValues === 1) {
-                $query->whereDate('request_date', '=', DB::raw('TRUNC(SYSDATE)'));
-            }
-        }
-
-        if ($this->request->has('direction')) {
-            $direction = (string) $this->request->input('direction');
-
-            if (!empty($direction)) {
-                $query->where('direction', $direction);
-            }
-        }
-
-
-        return $query;
+        return $query
+            ->when($this->request->filled('status_pending'), function ($q) {
+                $q->where('status', RequestStatus::PENDING_APPROVAL->value);
+            })
+            ->when($this->request->filled('status_closed'), function ($q) {
+                $q->where('status', RequestStatus::CLOSED->value);
+            })
+            ->when($this->request->filled('today'), function ($q) {
+                $q->whereDate('request_date', '=', DB::raw('TRUNC(SYSDATE)'));
+            })
+            ->when($this->request->input('direction'), function ($q) {
+                $q->where('direction', $this->request->input('direction'));
+            });
     }
 }
