@@ -67,4 +67,5 @@ Route::group(['prefix' => 'manage-load-requests', 'middleware' => ['auth:api', '
 
 Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('', [CustomerController::class, 'getCustomers']);
+    Route::get('/{customer_id}/order-page-data', [CustomerController::class, 'orderPageData']);
 });
