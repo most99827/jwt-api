@@ -26,7 +26,7 @@ class SelectDataTableService
         ];
 
         if (array_key_exists($prefixLower, $services)) {
-            return new $services[$prefixLower]();
+            return new $services[$prefixLower](app(Request::class));
         }
 
         throw new Exception("Unknown service for prefix: $prefixLower");
