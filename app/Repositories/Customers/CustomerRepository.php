@@ -25,6 +25,8 @@ class CustomerRepository
             )
             ->join('FS_I_LKP_CUSTOMER_SITES', 'FS_REP_CUSTOMERS.SITE_ID', '=', 'FS_I_LKP_CUSTOMER_SITES.SITE_ID')
             ->join('FS_I_LKP_CUSTOMERS', 'FS_REP_CUSTOMERS.CUSTOMER_ID', '=', 'FS_I_LKP_CUSTOMERS.CUSTOMER_ID')
+            // ->join('FS_ROUTE_CUSTOMERS', 'FS_REP_CUSTOMERS.CUSTOMER_ID', '=', 'FS_ROUTE_CUSTOMERS.CUSTOMER_ID')
+            // ->join('FS_ROUTE_TERRITORIES', 'FS_ROUTE_CUSTOMERS.TERRITORY_ID', '=', 'FS_ROUTE_TERRITORIES.TERRITORY_ID')
             ->leftJoin('FS_SALES_VISITS', 'FS_REP_CUSTOMERS.CUSTOMER_ID', '=', 'FS_SALES_VISITS.CUSTOMER_ID')
             ->where('FS_REP_CUSTOMERS.SALESREP_ID', auth('api')->user()->salesrep_id)
             ->where('FS_REP_CUSTOMERS.IS_ACTIVE', 'Y')
