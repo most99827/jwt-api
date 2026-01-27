@@ -10,6 +10,7 @@ use App\Http\Controllers\Search\ProductLoadRequestSearchController;
 use App\Http\Controllers\Search\UnloadProductRequestSearchController;
 use App\Http\Controllers\SelectDataController;
 use App\Http\Controllers\Customers\CustomerController;
+use App\Models\SalesRoute;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -68,4 +69,20 @@ Route::group(['prefix' => 'manage-load-requests', 'middleware' => ['auth:api', '
 Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('', [CustomerController::class, 'getCustomers']);
     Route::get('/{customer_id}/order-page-data', [CustomerController::class, 'orderPageData']);
+});
+
+Route::get('/sales-routes', function () {
+
+    $salesRoutes = SalesRoute::activeForSalesRep(salesrepId: 1)
+        ->select('route_id','route_name')
+        ->withWhereHas('routes.customer',function ($query) {
+            $query->select(['customer_id', 'customer_code', 'customer_name', 'class_code']);
+        })
+        ->withWhereHas('routes.site',function ($query) {
+            $query->select(['site_id', 'site_code', 'site_name', 'address', 'city', 'customer_id']);
+        })
+        ->get();
+
+
+    dd($salesRoutes);
 });
