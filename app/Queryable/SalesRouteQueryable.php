@@ -9,7 +9,7 @@ use App\Models\SalesRoute;
 
 class SalesRouteQueryable
 {
-    public function salesRouteActiveUser(int|string $salesrepId = null): Collection
+    public function salesRouteActiveForSalesRep(int|string $salesrepId = null): Collection
     {
         return SalesRoute::activeForSalesRep($salesrepId)
             ->select('route_id', 'route_name')
