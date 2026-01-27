@@ -6,7 +6,6 @@ namespace App\DataTables;
 
 use App\DataTables\LoadRequests\ViewRequestsDataTable;
 use App\DataTables\Inventory\VanStockDataTable;
-use Illuminate\Http\Request;
 use Exception;
 
 class SelectDataTableService
