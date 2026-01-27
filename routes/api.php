@@ -72,4 +72,4 @@ Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt.refresh
     Route::get('/{customer_id}/order-page-data', [CustomerController::class, 'orderPageData']);
 });
 
-Route::get('sales-routes', SalesRouteController::class)->name('sales-routes');
+Route::get('sales-routes', SalesRouteController::class)->name('sales-routes')->middleware(['auth:api', 'jwt.refresh']);

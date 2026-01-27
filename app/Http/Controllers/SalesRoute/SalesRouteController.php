@@ -1,4 +1,6 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\Http\Controllers\SalesRoute;
 
@@ -10,8 +12,6 @@ class SalesRouteController extends Controller
 {
     public function __invoke(SalesRouteQueryable $salesRouteQueryable): JsonResponse
     {
-        return $this->sendResponse(data: [
-            'sales_routes' => $salesRouteQueryable->salesRouteActiveUser(1),
-        ]);
+        return $this->sendResponse(data: $salesRouteQueryable->salesRouteActiveUser());
     }
 }

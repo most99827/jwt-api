@@ -1,4 +1,6 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\Queryable;
 
@@ -9,14 +11,20 @@ class SalesRouteQueryable
 {
     public function salesRouteActiveUser(int|string $salesrepId = null): Collection
     {
-        return SalesRoute::activeForSalesRep(salesrepId: $salesrepId)
+        return SalesRoute::activeForSalesRep($salesrepId)
             ->select('route_id', 'route_name')
-            ->withWhereHas('routes.customer', function ($query) {
-                $query->select(['customer_id', 'customer_code', 'customer_name', 'class_code']);
-            })
-            ->withWhereHas('routes.site', function ($query) {
-                $query->select(['site_id', 'site_code', 'site_name', 'address', 'city', 'customer_id']);
-            })
+            ->whereHas('routes.customer')
+            ->whereHas('routes.site')
+            ->with([
+                'routes:id,route_id,customer_id,site_id',
+                'routes.site:site_id,site_code,address,city,customer_id',
+                'routes.customer' => function ($query) {
+                    $query->select('customer_id', 'customer_code', 'customer_name', 'class_code')
+                        ->with(['lastOrder' => function ($q) {
+                            $q->select('fs_sales_orders.created_at');
+                        }]);
+                }
+            ])
             ->get();
     }
 }
