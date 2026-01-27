@@ -12,6 +12,6 @@ class SalesRouteController extends Controller
 {
     public function __invoke(SalesRouteQueryable $salesRouteQueryable): JsonResponse
     {
-        return $this->sendResponse(data: $salesRouteQueryable->salesRouteActiveUser());
+        return $this->sendResponse(data: $salesRouteQueryable->salesRouteActiveForSalesRep());
     }
 }

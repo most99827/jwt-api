@@ -9,9 +9,9 @@ use App\Models\SalesRoute;
 
 class SalesRouteQueryable
 {
-    public function salesRouteActiveForSalesRep(int|string $salesrepId = null): Collection
+    public function salesRouteActiveForSalesRep(): Collection
     {
-        return SalesRoute::activeForSalesRep($salesrepId)
+        return SalesRoute::query()->activeForSalesRep()
             ->select('route_id', 'route_name')
             ->whereHas('routes.customer')
             ->whereHas('routes.site')
