@@ -84,5 +84,5 @@ Route::get('/sales-routes', function () {
         ->get();
 
 
-    dd($salesRoutes);
+    return response()->json($salesRoutes);
 });
