@@ -19,7 +19,7 @@ class SalesRouteQueryable
                 'routes:id,route_id,customer_id,site_id',
                 'routes.site:site_id,site_code,address,city,customer_id',
                 'routes.customer' => function ($query) {
-                    $query->select('customer_id', 'customer_code', 'customer_name', 'class_code')
+                    $query->select('customer_id', 'customer_code', 'customer_name', 'class_code','phone')
                         ->with(['lastOrder' => function ($q) {
                             $q->select('fs_sales_orders.created_at');
                         }]);
