@@ -11,4 +11,9 @@ class LkpCustomerSite extends Model
     protected $primaryKey = 'site_id';
 
     protected $guarded = ['site_id'];
+
+    public function customer()
+    {
+        return $this->belongsTo(LkpCustomer::class, 'customer_id', 'customer_id');
+    }
 }

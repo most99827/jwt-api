@@ -11,7 +11,7 @@ use App\Http\Controllers\Search\ProductLoadRequestSearchController;
 use App\Http\Controllers\Search\UnloadProductRequestSearchController;
 use App\Http\Controllers\SelectDataController;
 use App\Http\Controllers\Customers\CustomerController;
-use App\Models\SalesRoute;
+use App\Http\Controllers\Visits\VisitController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -72,4 +72,8 @@ Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt.refresh
     Route::get('/{customer_id}/order-page-data', [CustomerController::class, 'orderPageData']);
 });
 
-Route::get('sales-routes', SalesRouteController::class)->name('sales-routes')->middleware(['auth:api', 'jwt.refresh']);
+Route::prefix('visits')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+    Route::get('sales-routes', [VisitController::class, 'getSalesRoutes'])->name('visits.sales-routes');
+    Route::get('customer-info/{site_id}', [VisitController::class, 'getCustomerInfo'])->name('visits.customer-info');
+    Route::get('van-items', [VisitController::class, 'getVanItems'])->name('visits.van-items');
+});
