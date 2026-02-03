@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Order\SalesOrder;
+use App\Models\Order\Order;
 
 class LkpCustomer extends Model
 {
@@ -15,6 +15,11 @@ class LkpCustomer extends Model
 
     public function lastOrder()
     {
-        return $this->hasOne(SalesOrder::class, 'customer_id', 'customer_id')->latestOfMany('order_id');
+        return $this->hasOne(Order::class, 'customer_id', 'customer_id')->latestOfMany('order_id');
+    }
+
+    public function lastVisit()
+    {
+        return $this->hasOne(Visit::class, 'customer_id', 'customer_id')->latestOfMany('visit_id');
     }
 }
