@@ -45,6 +45,7 @@ class CreateOrderAction
             'updated_at' => now(),
         ]);
     }
+    
     private function createOrderLine(int $orderId)
     {
         OrderLine::create([

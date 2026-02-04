@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Queryable;
 
-use Illuminate\Database\Eloquent\Collection;
 use App\Models\LkpCustomerSite;
 
 class CustomerSiteQueryable
 {
-    public function getCustomerInfo(int $siteId): Collection
+    public function getCustomerInfo(int $siteId): LkpCustomerSite
     {
         return LkpCustomerSite::query()
             ->where('site_id', $siteId)
@@ -24,8 +23,23 @@ class CustomerSiteQueryable
                         ->with(['lastVisit' => function ($q) {
                             $q->select('fs_sales_visits.created_at');
                         }]);
-                }])
+                }
+            ])
             ->select('site_id', 'site_code', 'address', 'city', 'customer_id')
-            ->get();
+            ->first();
+    }
+
+    public function getOrderCustomerInfo(int $siteId): LkpCustomerSite
+    {
+        return LkpCustomerSite::query()
+            ->where('site_id', $siteId)
+            ->whereHas('customer')
+            ->with([
+                'customer' => function ($query) {
+                    $query->select('customer_id', 'customer_code', 'customer_name', 'class_code');
+                }
+            ])
+            ->select('site_id', 'site_code', 'address', 'city', 'customer_id')
+            ->first();
     }
 }

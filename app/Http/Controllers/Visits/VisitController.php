@@ -8,9 +8,8 @@ use App\Queryable\SalesRouteQueryable;
 use App\Queryable\CustomerSiteQueryable;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use App\Models\Views\VantSockView;
-use App\Http\Requests\Visit\Order\CreateOrderRequest;
-use App\Actions\Visit\Order\CreateOrderAction;
+use App\Http\Requests\Visit\StartVisitRequest;
+use App\Actions\Visit\StartVisitAction;
 
 class VisitController extends Controller
 {
@@ -24,15 +23,9 @@ class VisitController extends Controller
         return $this->sendResponse(data: $customerSiteQueryable->getCustomerInfo(siteId: $siteId));
     }
 
-    public function getVanItems(): JsonResponse
+    public function start(StartVisitAction $startVisitAction, StartVisitRequest $request): JsonResponse
     {
-        return $this->sendResponse(data: VantSockView::query()
-            ->where('prim_quantity', '>', 0)
-            ->where('salesrep_id', auth('api')->user()->salesrep_id)->get());
-    }
-    public function createOrder(CreateOrderAction $createOrderAction, CreateOrderRequest $request): JsonResponse
-    {
-        $createOrderAction->execute($request->validated());
-        return $this->sendResponse(message: 'Order created successfully');
+        $startDate = $startVisitAction->execute($request->validated());
+        return $this->sendResponse(data: ['begin_date' => $startDate]);
     }
 }
