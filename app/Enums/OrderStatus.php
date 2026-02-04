@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum SoStatus: string
+enum OrderStatus: string
 {
     case DRAFT     = 'DRAFT';
     case BOOKED    = 'BOOKED';

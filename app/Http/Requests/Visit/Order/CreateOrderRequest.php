@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Http\Requests\Visit\Order;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Validator;
+
+class CreateOrderRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'site_id'     => ['required', 'numeric'],
+            'customer_id' => ['required', 'numeric'],
+            'order_items' => ['required', 'array', 'min:1'],
+            'order_items.*.product_id'       => ['required', 'numeric'],
+            'order_items.*.ordered_quantity' => ['required', 'numeric', 'min:1'],
+            'order_items.*.unit_price'      => ['required', 'numeric', 'min:1'],
+            'order_items.*.uom_id'            => ['required', 'numeric'],
+            'order_items.*.product_name'      => ['nullable', 'string'],
+        ];
+    }
+
+    public function withValidator(Validator $validator)
+    {
+        $validator->after(function ($validator) {
+
+            $validCustomer = DB::table('fs_route_customers')
+                ->join(
+                    'fs_sales_routes',
+                    'fs_route_customers.route_id',
+                    '=',
+                    'fs_sales_routes.route_id'
+                )
+                ->where('fs_sales_routes.status', 'Y')
+                ->where('fs_route_customers.site_id', $this->site_id)
+                ->where('fs_route_customers.customer_id', $this->customer_id)
+                ->exists();
+
+            if (! $validCustomer) {
+                $validator->errors()->add(
+                    'site_id',
+                    'This customer is not assigned to an active route.'
+                );
+                return;
+            }
+
+            $orderItems = collect($this->order_items);
+            $productIds = $orderItems->pluck('product_id')->unique();
+            $uomIds     = $orderItems->pluck('uom_id')->unique();
+
+            $vanStock = DB::table('fs_van_stock')
+                ->whereIn('product_id', $productIds)
+                ->whereIn('prim_uom_id', $uomIds)
+                ->select('product_id', 'prim_uom_id', 'prim_quantity')
+                ->get();
+
+            foreach ($orderItems as $index => $item) {
+
+                $productName = isset($item['product_name'])
+                    ? '"' . $item['product_name'] . '"'
+                    : 'This product';
+
+                $stockRow = $vanStock->first(function ($row) use ($item) {
+                    return $row->product_id == $item['product_id']
+                        && $row->prim_uom_id == $item['uom_id'];
+                });
+
+                if (! $stockRow) {
+                    $validator->errors()->add(
+                        "order_items.$index.product_id",
+                        "$productName is not available in van stock."
+                    );
+                    continue;
+                }
+
+                if ($item['ordered_quantity'] > $stockRow->prim_quantity) {
+                    $validator->errors()->add(
+                        "order_items.$index.ordered_quantity",
+                        "Requested quantity for $productName ({$item['ordered_quantity']}) exceeds available stock ({$stockRow->prim_quantity})."
+                    );
+                }
+            }
+        });
+    }
+
+    public function messages(): array
+    {
+        return [
+            'site_id.required' => 'Site is required.',
+            'customer_id.required' => 'Customer is required.',
+            'order_items.required' => 'Order items are required.',
+            'order_items.min' => 'At least one order item is required.',
+            'order_items.*.product_id.required' => 'Product is required.',
+            'order_items.*.ordered_quantity.required' => 'Quantity is required.',
+            'order_items.*.ordered_quantity.min' => 'Quantity must be at least 1.',
+            'order_items.*.sales_price.required' => 'Sales price is required.',
+            'order_items.*.uom_id.required' => 'Unit of measure is required.',
+        ];
+    }
+}

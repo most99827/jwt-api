@@ -14,6 +14,6 @@ class Order extends Model
 
     public function orderValue()
     {
-        return $this->hasMany(OrderLines::class, 'order_id', 'order_id')->sum('sales_price');
+        return $this->hasMany(OrderLine::class, 'order_id', 'order_id')->sum('sales_price');
     }
 }
