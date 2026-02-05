@@ -4,7 +4,8 @@ namespace App\Services\SelectData;
 
 use App\Services\SelectData\{
     Customer\CustomerSelectData,
-    Product\ProductSelectData
+    Product\ProductSelectData,
+    Invoice\InvoiceSelectData
 };
 use Exception;
 
@@ -21,7 +22,8 @@ class SelectDataService
         $prefixLower = strtolower($prefix);
         $services = [
             'products' => ProductSelectData::class,
-            'customers' => CustomerSelectData::class
+            'customers' => CustomerSelectData::class,
+            'invoices' => InvoiceSelectData::class,
         ];
 
         if (array_key_exists($prefixLower, $services)) {
