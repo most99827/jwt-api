@@ -20,6 +20,6 @@ class RouteCustomer extends Model
 
     public function site(): BelongsTo
     {
-        return $this->belongsTo(LkpCustomerSite::class, 'customer_id', 'customer_id');
+        return $this->belongsTo(LkpCustomerSite::class, 'site_id', 'site_id');
     }
 }

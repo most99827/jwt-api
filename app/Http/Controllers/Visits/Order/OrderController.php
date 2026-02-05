@@ -30,7 +30,6 @@ class OrderController extends Controller
 
     public function create(CreateOrderAction $createOrderAction, CreateOrderRequest $request): JsonResponse
     {
-        $createOrderAction->execute($request->validated());
-        return $this->sendResponse(message: 'Order created successfully');
+        return $this->sendResponse(data: $createOrderAction->execute($request->validated()));
     }
 }
