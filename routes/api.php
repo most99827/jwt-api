@@ -10,6 +10,7 @@ use App\Http\Controllers\Search\ProductLoadRequestSearchController;
 use App\Http\Controllers\Search\UnloadProductRequestSearchController;
 use App\Http\Controllers\SelectDataController;
 use App\Http\Controllers\Customers\CustomerController;
+use App\Http\Controllers\TransactionLine\TransactionLineController;
 use App\Http\Controllers\Visits\VisitController;
 use App\Http\Controllers\Visits\Order\OrderController;
 use Illuminate\Http\Request;
@@ -47,6 +48,8 @@ Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt.refresh'])->name('g
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
 
+
+Route::get('transactions/{transactionId}/lines',TransactionLineController::class);//->middleware(['auth:api', 'jwt.refresh']);
 
 Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('', [ProductUnloadRequestController::class, 'getReturnReasons']);
