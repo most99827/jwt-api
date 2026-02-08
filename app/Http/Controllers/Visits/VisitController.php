@@ -18,9 +18,9 @@ class VisitController extends Controller
         return $this->sendResponse(data: $salesRouteQueryable->salesRouteActiveForSalesRep());
     }
 
-    public function getCustomerInfo(CustomerSiteQueryable $customerSiteQueryable, int $siteId): JsonResponse
+    public function getCustomerInfo(CustomerSiteQueryable $customerSiteQueryable, $siteId): JsonResponse
     {
-        return $this->sendResponse(data: $customerSiteQueryable->getCustomerInfo(siteId: $siteId));
+        return $this->sendResponse(data: $customerSiteQueryable->getCustomerInfo(siteId: (int)$siteId));
     }
 
     public function start(StartVisitAction $startVisitAction, StartVisitRequest $request): JsonResponse

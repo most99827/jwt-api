@@ -18,10 +18,13 @@ class CreateOrderRequest extends FormRequest
         return [
             'site_id'     => ['required', 'numeric'],
             'customer_id' => ['required', 'numeric'],
+            'order_value' => ['required', 'numeric'],
             'order_items' => ['required', 'array', 'min:1'],
             'order_items.*.product_id'       => ['required', 'numeric'],
-            'order_items.*.ordered_quantity' => ['required', 'numeric', 'min:1'],
-            'order_items.*.unit_price'      => ['required', 'numeric', 'min:1'],
+            'order_items.*.ordered_quantity' => ['required', 'numeric'],
+            'order_items.*.ordered_quantity_by_secondary' => ['required', 'numeric'],
+            'order_items.*.unit_price'      => ['required', 'numeric'],
+            'order_items.*.sales_price'      => ['required', 'numeric'],
             'order_items.*.uom_id'            => ['required', 'numeric'],
             'order_items.*.product_name'      => ['nullable', 'string'],
         ];
@@ -100,6 +103,7 @@ class CreateOrderRequest extends FormRequest
             'order_items.*.product_id.required' => 'Product is required.',
             'order_items.*.ordered_quantity.required' => 'Quantity is required.',
             'order_items.*.ordered_quantity.min' => 'Quantity must be at least 1.',
+            'order_items.*.unit_price.required' => 'Unit price is required.',
             'order_items.*.sales_price.required' => 'Sales price is required.',
             'order_items.*.uom_id.required' => 'Unit of measure is required.',
         ];

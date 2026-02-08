@@ -12,8 +12,8 @@ class Order extends Model
 
     protected $guarded = [];
 
-    public function orderValue()
+    public function orderLines()
     {
-        return $this->hasMany(OrderLine::class, 'order_id', 'order_id')->sum('sales_price');
+        return $this->hasMany(OrderLine::class, 'order_id', 'order_id');
     }
 }

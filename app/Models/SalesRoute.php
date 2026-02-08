@@ -23,12 +23,12 @@ class SalesRoute extends Model
     #[Scope]
     protected function active(Builder $query): void
     {
-        $query->where('status','Y');
+        $query->where('status', 'Y');
     }
 
     #[Scope]
-    protected function activeForSalesRep(Builder $query,int|string $salesrepId = null): void
+    protected function activeForSalesRep(Builder $query): void
     {
-        $query->active()->where('salesrep_id', $salesrepId ?? auth()->user()->salesrep_id);
+        $query->active()->where('salesrep_id', auth('api')->user()->salesrep_id);
     }
 }
