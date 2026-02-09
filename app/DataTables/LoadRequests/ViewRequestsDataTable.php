@@ -89,10 +89,10 @@ class ViewRequestsDataTable extends DataTables
     {
         return $query
             ->when($this->request->filled('status_pending'), function ($q) {
-                $q->where('status', RequestStatus::PENDING_APPROVAL->value);
+                $q->where('status_code', RequestStatus::PENDING_APPROVAL->value);
             })
             ->when($this->request->filled('status_closed'), function ($q) {
-                $q->where('status', RequestStatus::CLOSED->value);
+                $q->where('status_code', RequestStatus::CLOSED->value);
             })
             ->when($this->request->filled('today'), function ($q) {
                 $q->whereDate('request_date', '=', DB::raw('TRUNC(SYSDATE)'));

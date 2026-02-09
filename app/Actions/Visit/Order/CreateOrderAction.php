@@ -14,14 +14,13 @@ use App\Enums\OrderCategory;
 use App\Enums\OrderStatus;
 use App\Enums\TDXClass;
 use App\Enums\VisitActivity as VisitActivityEnum;
-use App\Models\VisitActivity;
-use App\Models\Visit;
 use Illuminate\Support\Facades\DB;
 
 class CreateOrderAction
 {
     private array $orderData;
     private Order $order;
+    private Transaction $transaction;
     private $orderLines;
     private mixed $van;
     private array $vanStock = [];
@@ -38,13 +37,13 @@ class CreateOrderAction
             $this->setOrderData($data);
             $this->order = $this->createOrder();
             $this->createOrderLines();
-            $this->getVanStock();
-            $transaction = $this->storeTransaction();
-            $this->storeTransactionLines($transaction->transaction_id);
-            $this->logVanStockTransactions();
             $this->updateVanStock();
+            $this->getVanStock();
+            $this->logVanStockTransactions();
+            $this->transaction = $this->storeTransaction();
+            $this->storeTransactionLines();
 
-            return  $transaction->trx_number;
+            return  $this->transaction->trx_number;
         });
     }
 
@@ -100,50 +99,23 @@ class CreateOrderAction
         }
     }
 
-    private function storeTransaction(): Transaction
-    {
-        return Transaction::create([
-            'trx_number'    => $this->generateTrxNumber(),
-            'trx_date'      => $this->order->order_date,
-            'trx_class'     => TDXClass::INV->value,
-            'customer_id'   => $this->order->customer_id,
-            'site_id'       => $this->order->site_id,
-            'order_id'      => $this->order->order_id,
-            'order_date'    => $this->order->order_date,
-            'salesrep_id'   => $this->order->salesrep_id,
-            'currency_code' => 'EGP',
-            'total_amount'  => $this->order->total_amount,
-            'created_by'    => $this->order->created_by,
-            'updated_by'    => $this->order->updated_by,
-            'created_at'    => $this->order->created_at,
-            'updated_at'    => $this->order->updated_at,
-        ]);
-    }
 
-    private function generateTrxNumber(): string
-    {
-        return 'INV-' . now()->format('YmdHis') . '-' . random_int(100, 999);
-    }
-
-    private function storeTransactionLines(int $transactionId): void
+    private function updateVanStock(): void
     {
         foreach ($this->orderLines as $item) {
-            TransactionLine::create([
-                'transaction_id' => $transactionId,
-                'product_id'     => $item->product_id,
-                'warehouse_id'   => $item->warehouse_id,
-                'order_line_id'  => $item->line_id,
-                'quantity'       => $item->ordered_quantity,
-                'uom_id'         => $item->uom_id,
-                'unit_price'     => $item->unit_price,
-                'sales_price'    => $item->sales_price,
-                'line_amount'    => $item->sales_price * $item->ordered_quantity,
-                'discount_amount' => 0,
-                'created_by'     => $item->created_by,
-                'updated_by'     => $item->updated_by,
-                'created_at'     => $item->created_at,
-                'updated_at'     => $item->updated_at,
-            ]);
+
+            VanStock::where([
+                'product_id'   => $item->product_id,
+                'van_id'       => $this->van?->van_id,
+                'warehouse_id' => $this->van?->warehouse_id,
+            ])
+                ->lockForUpdate()
+                ->update([
+                    'prim_quantity' => DB::raw('prim_quantity - ' . (int)$item->ordered_quantity),
+                    'sec_quantity'  => DB::raw('sec_quantity - ' . (int)$item->ordered_quantity_by_secondary),
+                    'updated_by'    => auth('api')->id(),
+                    'updated_at'    => now(),
+                ]);
         }
     }
 
@@ -174,45 +146,50 @@ class CreateOrderAction
         }
     }
 
-    private function updateVanStock(): void
+    private function storeTransaction(): Transaction
     {
-        foreach ($this->orderLines as $item) {
-
-            VanStock::where([
-                'product_id'   => $item->product_id,
-                'van_id'       => $this->van?->van_id,
-                'warehouse_id' => $this->van?->warehouse_id,
-            ])
-                ->lockForUpdate()
-                ->update([
-                    'prim_quantity' => DB::raw('prim_quantity - ' . (int)$item->ordered_quantity),
-                    'sec_quantity'  => DB::raw('sec_quantity - ' . (int)$item->ordered_quantity_by_secondary),
-                    'updated_by'    => auth('api')->id(),
-                    'updated_at'    => now(),
-                ]);
-        }
+        return Transaction::create([
+            'trx_number'    => $this->generateTrxNumber(),
+            'trx_date'      => $this->order->order_date,
+            'trx_class'     => TDXClass::INV->value,
+            'customer_id'   => $this->order->customer_id,
+            'site_id'       => $this->order->site_id,
+            'order_id'      => $this->order->order_id,
+            'order_date'    => $this->order->order_date,
+            'salesrep_id'   => $this->order->salesrep_id,
+            'currency_code' => 'EGP',
+            'total_amount'  => $this->order->total_amount,
+            'created_by'    => $this->order->created_by,
+            'updated_by'    => $this->order->updated_by,
+            'created_at'    => $this->order->created_at,
+            'updated_at'    => $this->order->updated_at,
+        ]);
     }
 
-    // private function getVisitId()
-    // {
-    //     return Visit::where('site_id', $this->orderData['site_id'])
-    //         ->where('salesrep_id', auth('api')->user()->salesrep_id)
-    //         ->whereNull('end_date')
-    //         ->firstOrFail();
-    // }
+    private function generateTrxNumber(): string
+    {
+        return 'INV-' . now()->format('YmdHis') . '-' . random_int(100, 999);
+    }
 
-    // private function storeActivity()
-    // {
-    //     $visit = $this->getVisitId();
-
-    //     VisitActivity::create([
-    //         'visit_id' => $visit->visit_id,
-    //         'activity_id' => $this->order->order_id,
-    //         'activity_type' => VisitActivityEnum::ORDER->value,
-    //         'created_at' => now(),
-    //         'updated_at' => now(),
-    //         'created_by' => auth('api')->id(),
-    //         'updated_by' => auth('api')->id(),
-    //     ]);
-    // }
+    private function storeTransactionLines(): void
+    {
+        foreach ($this->orderLines as $item) {
+            TransactionLine::create([
+                'transaction_id' => $this->transaction->transaction_id,
+                'product_id'     => $item->product_id,
+                'warehouse_id'   => $item->warehouse_id,
+                'order_line_id'  => $item->line_id,
+                'quantity'       => $item->ordered_quantity,
+                'uom_id'         => $item->uom_id,
+                'unit_price'     => $item->unit_price,
+                'sales_price'    => $item->sales_price,
+                'line_amount'    => $item->sales_price * $item->ordered_quantity,
+                'discount_amount' => 0,
+                'created_by'     => $item->created_by,
+                'updated_by'     => $item->updated_by,
+                'created_at'     => $item->created_at,
+                'updated_at'     => $item->updated_at,
+            ]);
+        }
+    }
 }
