@@ -12,8 +12,18 @@ class InvoiceSelectData extends SelectDataSharedLogic
     protected function getQuery(): object
     {
         return DB::table('fs_transactions')
-            ->where('trx_class',TDXClass::INV->value)
-            ->where('site_id', request('site_id'));
+            ->where('fs_transactions.trx_class', TDXClass::INV->value)
+            ->where('fs_transactions.site_id', request('site_id'))
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('fs_transaction_lines tl')
+                    ->leftJoin(DB::raw('(SELECT ref_invoice_line_id, SUM(ordered_quantity) as returned_qty 
+                                         FROM fs_sales_order_lines 
+                                         GROUP BY ref_invoice_line_id) returned_data'),
+                        'returned_data.ref_invoice_line_id', '=', 'tl.trx_line_id')
+                    ->whereColumn('tl.transaction_id', 'fs_transactions.transaction_id')
+                    ->whereRaw('tl.quantity > COALESCE(returned_data.returned_qty, 0)');
+            });
     }
 
     protected function getFilters(): array
@@ -43,8 +53,8 @@ class InvoiceSelectData extends SelectDataSharedLogic
     {
         return $records->map(function ($record) {
             return [
-                'id'    => $record->transaction_id,
-                'text'  => $record->trx_number .' '. Carbon::parse($record->order_date)->format('d/m/Y') .' '. $record->total_amount .' '. $record->currency_code,
+                'id' => $record->transaction_id,
+                'text' => $record->trx_number.' '.Carbon::parse($record->order_date)->format('d/m/Y').' '.$record->total_amount.' '.$record->currency_code,
             ];
         })->toArray();
     }
