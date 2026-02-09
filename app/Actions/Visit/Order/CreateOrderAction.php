@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Visit\Order;
 
 use App\Models\Order\Order;

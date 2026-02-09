@@ -9,7 +9,11 @@ use App\Queryable\CustomerSiteQueryable;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use App\Http\Requests\Visit\StartVisitRequest;
+use App\Http\Requests\Visit\EndVisitRequest;
 use App\Actions\Visit\StartVisitAction;
+use App\Actions\Visit\EndVisitAction;
+
+use function Laravel\Prompts\info;
 
 class VisitController extends Controller
 {
@@ -25,7 +29,13 @@ class VisitController extends Controller
 
     public function start(StartVisitAction $startVisitAction, StartVisitRequest $request): JsonResponse
     {
-        $startDate = $startVisitAction->execute($request->validated());
+        $startDate = $startVisitAction->execute(data: $request->validated());
         return $this->sendResponse(data: ['begin_date' => $startDate]);
+    }
+
+    public function end(EndVisitAction $startVisitAction, EndVisitRequest $request): JsonResponse
+    {
+        $startVisitAction->execute(siteId: (int)$request->validated()['site_id']);
+        return $this->sendResponse();
     }
 }
