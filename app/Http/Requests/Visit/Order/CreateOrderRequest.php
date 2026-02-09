@@ -102,7 +102,6 @@ class CreateOrderRequest extends FormRequest
             'order_items.min' => 'At least one order item is required.',
             'order_items.*.product_id.required' => 'Product is required.',
             'order_items.*.ordered_quantity.required' => 'Quantity is required.',
-            'order_items.*.ordered_quantity.min' => 'Quantity must be at least 1.',
             'order_items.*.unit_price.required' => 'Unit price is required.',
             'order_items.*.sales_price.required' => 'Sales price is required.',
             'order_items.*.uom_id.required' => 'Unit of measure is required.',
