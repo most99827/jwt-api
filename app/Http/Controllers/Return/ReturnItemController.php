@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Return;
 
+use App\Actions\ReturnItemReferencedAction;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Throwable;
 
 class ReturnItemController extends Controller
 {
-    public function __invoke(): JsonResponse
+    /**
+     * @throws Throwable
+     */
+    public function __invoke(ReturnItemReferencedAction $returnItemReferencedAction): JsonResponse
     {
-        return $this->sendResponse(data: [
-            'request' => request()->all(),
-        ]);
+        $returnItemReferencedAction->handle(data: request()->all());
+        return $this->sendResponse(data: request()->all());
     }
 }

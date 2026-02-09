@@ -7,6 +7,7 @@ namespace App\Http\Controllers\TransactionLine;
 use App\Queryable\TransactionLineQueryable;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use App\Models\Lookups;
 
 class TransactionLineController extends Controller
 {
@@ -14,6 +15,7 @@ class TransactionLineController extends Controller
     {
         return $this->sendResponse(data: [
             'lines' => $transactionLineQueryable->transactionLines(transactionId: $transactionId),
+            'reasons' => Lookups::lookupType(lookupType: 'ORDER_RETURN_REASON')->get(),
         ]);
     }
 }
