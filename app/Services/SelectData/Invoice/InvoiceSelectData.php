@@ -5,12 +5,15 @@ namespace App\Services\SelectData\Invoice;
 use App\Services\SelectData\SelectDataSharedLogic;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
+use App\Enums\TDXClass;
 
 class InvoiceSelectData extends SelectDataSharedLogic
 {
     protected function getQuery(): object
     {
-        return DB::table('fs_transactions')->where('site_id', request('site_id'));
+        return DB::table('fs_transactions')
+            ->where('trx_class',TDXClass::INV->value)
+            ->where('site_id', request('site_id'));
     }
 
     protected function getFilters(): array
@@ -18,6 +21,11 @@ class InvoiceSelectData extends SelectDataSharedLogic
         return [
             'fs_transactions.trx_number'
         ];
+    }
+
+    public function take(): int
+    {
+        return 10;
     }
 
     protected function getSelectColumns(): array

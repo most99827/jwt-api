@@ -86,13 +86,18 @@ abstract class SelectDataSharedLogic
         $records = $this->buildReportQuery()
             ->select($this->getSelectColumns())
             ->orderBy($this->getOrderColumn(), 'DESC')
-            ->take(50)
+            ->take($this->take())
             ->get();
 
         return response()->json([
             'items' => $this->transformData($records),
             'success' => true,
         ], 200);
+    }
+
+    public function take(): int
+    {
+        return 50;
     }
 
 
