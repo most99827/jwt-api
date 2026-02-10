@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\DTOs\Visit\Order;
+
+readonly class CreateOrderDTO
+{
+    /**
+     * @param OrderItemDTO[] $items
+     */
+    public function __construct(
+        public int $siteId,
+        public int $customerId,
+        public string $invoiceType,
+        public float $orderValue,
+        public array $items,
+    ) {}
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            siteId: (int) $data['site_id'],
+            customerId: (int) $data['customer_id'],
+            invoiceType: (string) $data['invoice_type'],
+            orderValue: (float) $data['order_value'],
+            items: array_map(fn(array $item) => OrderItemDTO::fromArray($item), $data['order_items']),
+        );
+    }
+}
