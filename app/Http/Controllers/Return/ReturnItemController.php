@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Return;
 
+use App\Http\Requests\Return\ReturnReferencedRequest;
 use App\Actions\ReturnItemReferencedAction;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -14,9 +15,9 @@ class ReturnItemController extends Controller
     /**
      * @throws Throwable
      */
-    public function __invoke(ReturnItemReferencedAction $returnItemReferencedAction): JsonResponse
+    public function __invoke(ReturnReferencedRequest $returnReferencedRequest,ReturnItemReferencedAction $returnItemReferencedAction): JsonResponse
     {
-        $returnItemReferencedAction->handle(data: request()->all());
-        return $this->sendResponse(data: request()->all());
+        $returnItemReferencedAction->handle(data: $returnReferencedRequest->validated());
+        return $this->sendResponse(message: 'Return item referenced successfully');
     }
 }

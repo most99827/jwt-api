@@ -18,7 +18,6 @@ class LoadRequestStore extends FormRequest
 
     public function rules(): array
     {
-
         return [
             'products' => ['required', 'array', 'min:1'],
             'products.*.product_id' => ['required', Rule::exists('fs_i_lkp_products', 'product_id')],
@@ -28,6 +27,39 @@ class LoadRequestStore extends FormRequest
             'products.*.secondary_qty' => ['required', 'numeric', 'gt:0'],
             'products.*.piece_is_primary' => [Rule::requiredIf(fn() => $this->boolean('is_loaded')), 'boolean'],
             'products.*.reason' => ['nullable', 'integer']
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'products.required' => 'Please add at least one product.',
+            'products.*.product_id.required' => 'Product selection is required.',
+            'products.*.product_id.exists' => 'The selected product is invalid.',
+            'products.*.primary_uom_id.required' => 'Primary unit of measure is required.',
+            'products.*.primary_uom_id.exists' => 'The selected primary unit is invalid.',
+            'products.*.primary_qty.required' => 'Primary quantity is required.',
+            'products.*.primary_qty.numeric' => 'Primary quantity must be a number.',
+            'products.*.primary_qty.gt' => 'Primary quantity must be greater than 0.',
+            'products.*.secondary_uom_id.required' => 'Secondary unit of measure is required.',
+            'products.*.secondary_uom_id.exists' => 'The selected secondary unit is invalid.',
+            'products.*.secondary_qty.required' => 'Secondary quantity is required.',
+            'products.*.secondary_qty.numeric' => 'Secondary quantity must be a number.',
+            'products.*.secondary_qty.gt' => 'Secondary quantity must be greater than 0.',
+            'products.*.piece_is_primary.required' => 'Please specify the primary piece type.',
+            'products.*.piece_is_primary.boolean' => 'Primary piece type must be true or false.',
+            'products.*.reason.integer' => 'Reason must be a valid number.',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'products.*.primary_qty' => 'primary quantity',
+            'products.*.secondary_qty' => 'secondary quantity',
+            'products.*.product_id' => 'product',
+            'products.*.primary_uom_id' => 'primary unit',
+            'products.*.secondary_uom_id' => 'secondary unit',
         ];
     }
 

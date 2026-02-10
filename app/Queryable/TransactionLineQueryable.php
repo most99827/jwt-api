@@ -15,6 +15,7 @@ final readonly class TransactionLineQueryable
         return TransactionLine::distinct()
             ->select([
                 'fs_transaction_lines.trx_line_id',
+                'fs_transaction_lines.transaction_id',
                 'fs_transaction_lines.quantity',
                 'v_products.product_id',
                 'v_products.product_name',
