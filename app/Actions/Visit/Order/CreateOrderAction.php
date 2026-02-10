@@ -19,6 +19,7 @@ use App\Enums\InvoiceType;
 use App\Enums\StockSource;
 use App\Models\Collection\Collection;
 use App\Models\Collection\CollectInvoice;
+use App\Services\Visit\SaveVisitActivity;
 
 class CreateOrderAction
 {
@@ -37,7 +38,6 @@ class CreateOrderAction
     public function execute(array $data)
     {
         return DB::transaction(function () use ($data) {
-
             $this->setOrderData($data);
             $this->order = $this->createOrder();
             $this->createOrderLines();
@@ -47,6 +47,11 @@ class CreateOrderAction
             $this->transaction = $this->storeTransaction();
             $this->storeTransactionLines();
             $this->storeCollection();
+            SaveVisitActivity::execute(
+                siteId: (int) $this->orderData['site_id'],
+                activityCode: VisitActivityEnum::ORDER->value,
+                moduleId: (int) $this->order->order_id
+            );
 
             return  $this->transaction->trx_number;
         });
@@ -167,6 +172,7 @@ class CreateOrderAction
             'salesrep_id'   => $this->order->salesrep_id,
             'currency_code' => 'EGP',
             'total_amount'  => $this->order->total_amount,
+            'remain_amount' => $this->orderData['invoice_type'] == InvoiceType::CASH->value ? 0 : $this->order->total_amount,
             'created_by'    => $this->order->created_by,
             'updated_by'    => $this->order->updated_by,
             'created_at'    => $this->order->created_at,
