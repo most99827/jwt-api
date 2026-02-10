@@ -12,6 +12,7 @@ use App\Http\Controllers\Search\UnloadProductRequestSearchController;
 use App\Http\Controllers\SelectDataController;
 use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\TransactionLine\TransactionLineController;
+use App\Http\Controllers\Collection\CollectionController;
 use App\Http\Controllers\Visits\VisitController;
 use App\Http\Controllers\Visits\Order\OrderController;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt.refresh'])->name('g
 });
 
 
-Route::get('transactions/{transactionId}/lines',TransactionLineController::class);//->middleware(['auth:api', 'jwt.refresh']);
+Route::get('transactions/{transactionId}/lines', TransactionLineController::class);//->middleware(['auth:api', 'jwt.refresh']);
 Route::post('return/referenced', ReturnItemController::class);
 
 Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
@@ -88,4 +89,9 @@ Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function 
     Route::get('customer-info/{site_id}', [OrderController::class, 'getCustomerInfo'])->name('order.customer-info');
     Route::get('van-items', [OrderController::class, 'getVanItems'])->name('order.van-items');
     Route::post('create', [OrderController::class, 'create'])->name('order.create');
+});
+
+Route::prefix('collections')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+    Route::get('/{site_id}', [CollectionController::class, 'getCustomersSite'])->name('collections.site');
+    Route::post('collect-payments', [CollectionController::class, 'collectPayment'])->name('collections.payments');
 });
