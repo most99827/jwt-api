@@ -213,7 +213,6 @@ class CreateOrderAction
         $this->createCollectionInvoice($collection);
     }
 
-
     private function createCollection(): Collection
     {
         return  Collection::create([
@@ -244,7 +243,6 @@ class CreateOrderAction
             'updated_at'       => $collection->updated_at,
         ]);
     }
-
 
     private function generateTrxNumber(): string
     {
