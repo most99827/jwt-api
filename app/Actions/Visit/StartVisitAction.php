@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Visit;
 
-use App\Models\Visit;
+use App\Models\Visit\Visit;
 use App\Enums\VisitStatus;
 use App\Models\LkpCustomerSite;
 
@@ -12,16 +12,16 @@ class StartVisitAction
 {
     private array $data;
 
-    public function execute(array $data): string
+    public function execute(array $data)
     {
         $this->setData($data);
 
         if (!$existingVisit = $this->checkExistingVisit()) {
             $this->createVisit();
-            return now()->toDateTimeString();
+            return now();
         }
 
-        return $existingVisit->begin_date->toDateTimeString();
+        return $existingVisit->begin_date;
     }
 
     private function setData(array $data)

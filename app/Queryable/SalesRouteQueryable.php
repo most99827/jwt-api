@@ -18,7 +18,7 @@ class SalesRouteQueryable
             ->with([
                 'routes:id,route_id,customer_id,site_id',
                 'routes.site'  => function ($query) {
-                    $query->select('site_id', 'site_code', 'address', 'city', 'customer_id');
+                    $query->select('site_id', 'site_code', 'address', 'city', 'customer_id', 'latitude', 'longitude');
                 },
                 'routes.customer' => function ($query) {
                     $query->select('customer_id', 'customer_code', 'customer_name', 'class_code', 'phone')

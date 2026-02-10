@@ -15,6 +15,10 @@ use App\Enums\OrderStatus;
 use App\Enums\TDXClass;
 use App\Enums\VisitActivity as VisitActivityEnum;
 use Illuminate\Support\Facades\DB;
+use App\Enums\InvoiceType;
+use App\Enums\StockSource;
+use App\Models\Collection\Collection;
+use App\Models\Collection\CollectInvoice;
 
 class CreateOrderAction
 {
@@ -42,6 +46,7 @@ class CreateOrderAction
             $this->logVanStockTransactions();
             $this->transaction = $this->storeTransaction();
             $this->storeTransactionLines();
+            $this->storeCollection();
 
             return  $this->transaction->trx_number;
         });
@@ -56,6 +61,7 @@ class CreateOrderAction
     {
         return Order::create([
             'site_id'      => $this->orderData['site_id'],
+            'order_number' => $this->generateOrderNumber(),
             'customer_id'  => $this->orderData['customer_id'],
             'salesrep_id'  => auth('api')->user()->salesrep_id,
             'order_date'   => now(),
@@ -108,6 +114,7 @@ class CreateOrderAction
                 'product_id'   => $item->product_id,
                 'van_id'       => $this->van?->van_id,
                 'warehouse_id' => $this->van?->warehouse_id,
+                'source_code' => StockSource::WAREHOUSE->value
             ])
                 ->lockForUpdate()
                 ->update([
@@ -124,6 +131,7 @@ class CreateOrderAction
         $this->vanStock = VanStock::where([
             'van_id'       => $this->van?->van_id,
             'warehouse_id' => $this->van?->warehouse_id,
+            'source_code' => StockSource::WAREHOUSE->value
         ])
             ->whereIn('product_id', $this->orderLines->pluck('product_id'))
             ->pluck('stock_id', 'product_id')
@@ -163,12 +171,8 @@ class CreateOrderAction
             'updated_by'    => $this->order->updated_by,
             'created_at'    => $this->order->created_at,
             'updated_at'    => $this->order->updated_at,
+            'due_date'      => $this->orderData['invoice_type'] == InvoiceType::CASH->value ? $this->order->order_date : null,
         ]);
-    }
-
-    private function generateTrxNumber(): string
-    {
-        return 'INV-' . now()->format('YmdHis') . '-' . random_int(100, 999);
     }
 
     private function storeTransactionLines(): void
@@ -191,5 +195,63 @@ class CreateOrderAction
                 'updated_at'     => $item->updated_at,
             ]);
         }
+    }
+
+    private function storeCollection(): void
+    {
+        if ($this->orderData['invoice_type'] !== InvoiceType::CASH->value) {
+            return;
+        }
+
+        $collection = $this->createCollection();
+        $this->createCollectionInvoice($collection);
+    }
+
+
+    private function createCollection(): Collection
+    {
+        return  Collection::create([
+            'receipt_num'       => $this->generateReceiptNumber(),
+            'salesrep_id'       => $this->order->salesrep_id,
+            'customer_id'       => $this->order->customer_id,
+            'site_id'           => $this->order->site_id,
+            'receipt_date'      => $this->order->order_date,
+            'currency_code'     => 'EGP',
+            'amount'            => $this->order->total_amount,
+            'created_by'        => $this->order->created_by,
+            'updated_by'        => $this->order->updated_by,
+            'created_at'        => $this->order->created_at,
+            'updated_at'        => $this->order->updated_at,
+        ]);
+    }
+
+    private function createCollectionInvoice(Collection $collection): void
+    {
+        CollectInvoice::create([
+            'receipt_id'       => $collection->receipt_id,
+            'invoice_id'       => $this->transaction->transaction_id,
+            'currency_code'    => 'EGP',
+            'amount'           => $collection->amount,
+            'created_by'       => $collection->created_by,
+            'updated_by'       => $collection->updated_by,
+            'created_at'       => $collection->created_at,
+            'updated_at'       => $collection->updated_at,
+        ]);
+    }
+
+
+    private function generateTrxNumber(): string
+    {
+        return 'INV-' . now()->format('YmdHis') . random_int(100, 999);
+    }
+
+    private function generateOrderNumber(): string
+    {
+        return 'ORD-' . now()->format('YmdHis') . random_int(100, 999);
+    }
+
+    private function generateReceiptNumber(): string
+    {
+        return 'RCPT-' . now()->format('YmdHis') . random_int(100, 999);
     }
 }

@@ -24,7 +24,7 @@ class CustomerSiteQueryable
                         }]);
                 }
             ])
-            ->select('site_id', 'site_code', 'address', 'city', 'customer_id')
+            ->select('site_id', 'site_code', 'address', 'city', 'customer_id', 'latitude', 'longitude')
             ->first();
     }
 
@@ -35,10 +35,10 @@ class CustomerSiteQueryable
             ->whereHas('customer')
             ->with([
                 'customer' => function ($query) {
-                    $query->select('customer_id', 'customer_code', 'customer_name', 'class_code');
+                    $query->select('customer_id', 'customer_code', 'customer_name', 'class_code', 'cash_credit', 'credit_limit');
                 }
             ])
-            ->select('site_id', 'site_code', 'address', 'city', 'customer_id')
+            ->select('site_id', 'site_code', 'address', 'city', 'customer_id', 'latitude', 'longitude')
             ->first();
     }
 }

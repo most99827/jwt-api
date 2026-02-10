@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Order\Order;
+use App\Models\Visit\Visit;
 
 class LkpCustomer extends Model
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Visit;
 
-use App\Models\Visit;
+use App\Models\Visit\Visit;
 use App\Enums\VisitStatus;
 
 class EndVisitAction

@@ -2,8 +2,8 @@
 
 namespace App\Services\Visit;
 
-use App\Models\Visit;
-use App\Models\VisitActivity;
+use App\Models\Visit\Visit;
+use App\Models\Visit\VisitActivity;
 
 class SaveVisitActivity
 {

@@ -18,6 +18,7 @@ class CreateOrderRequest extends FormRequest
         return [
             'site_id'     => ['required', 'numeric'],
             'customer_id' => ['required', 'numeric'],
+            'invoice_type' => ['required', 'in:CREDIT,CASH'],
             'order_value' => ['required', 'numeric'],
             'order_items' => ['required', 'array', 'min:1'],
             'order_items.*.product_id'       => ['required', 'numeric'],
@@ -52,6 +53,19 @@ class CreateOrderRequest extends FormRequest
                     'This customer is not assigned to an active route.'
                 );
                 return;
+            }
+
+            if ($this->invoice_type === 'CREDIT') {
+                $creditLimit = DB::table('fs_i_lkp_customers')
+                    ->where('customer_id', $this->customer_id)
+                    ->value('credit_limit');
+
+                if ($this->order_value >= $creditLimit) {
+                    $validator->errors()->add(
+                        'order_value',
+                        "The order value ($this->order_value) must be less than the customer's credit limit ($creditLimit)."
+                    );
+                }
             }
 
             $orderItems = collect($this->order_items);
