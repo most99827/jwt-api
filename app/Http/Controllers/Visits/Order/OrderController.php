@@ -31,7 +31,7 @@ class OrderController extends Controller
     public function create(CreateOrderAction $createOrderAction, CreateOrderRequest $request): JsonResponse
     {
         try {
-            $trxNumber = $createOrderAction->execute($request->validated());
+            $trxNumber = $createOrderAction->execute(dto: $request->toDTO());
 
             return $this->sendResponse(
                 data: ['trx_number' => $trxNumber],

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Visit\Order;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Validator;
+use App\DTOs\Visit\Order\CreateOrderDTO;
 
 class CreateOrderRequest extends FormRequest
 {
@@ -29,6 +30,11 @@ class CreateOrderRequest extends FormRequest
             'order_items.*.uom_id'            => ['required', 'numeric'],
             'order_items.*.product_name'      => ['nullable', 'string'],
         ];
+    }
+
+    public function toDTO(): CreateOrderDTO
+    {
+        return CreateOrderDTO::fromArray($this->validated());
     }
 
     public function withValidator(Validator $validator)
