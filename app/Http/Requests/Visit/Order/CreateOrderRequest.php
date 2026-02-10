@@ -40,77 +40,77 @@ class CreateOrderRequest extends FormRequest
     public function withValidator(Validator $validator)
     {
         $validator->after(function ($validator) {
-
-            $validCustomer = DB::table('fs_route_customers')
-                ->join(
-                    'fs_sales_routes',
-                    'fs_route_customers.route_id',
-                    '=',
-                    'fs_sales_routes.route_id'
-                )
-                ->where('fs_sales_routes.status', 'Y')
-                ->where('fs_route_customers.site_id', $this->site_id)
-                ->where('fs_route_customers.customer_id', $this->customer_id)
-                ->exists();
-
-            if (! $validCustomer) {
-                $validator->errors()->add(
-                    'site_id',
-                    'This customer is not assigned to an active route.'
-                );
-                return;
-            }
-
-            if ($this->invoice_type === 'CREDIT') {
-                $creditLimit = DB::table('fs_i_lkp_customers')
-                    ->where('customer_id', $this->customer_id)
-                    ->value('credit_limit');
-
-                if ($this->order_value >= $creditLimit) {
-                    $validator->errors()->add(
-                        'order_value',
-                        "The order value ($this->order_value) must be less than the customer's credit limit ($creditLimit)."
-                    );
-                }
-            }
-
-            $orderItems = collect($this->order_items);
-            $productIds = $orderItems->pluck('product_id')->unique();
-            $uomIds     = $orderItems->pluck('uom_id')->unique();
-
-            $vanStock = DB::table('fs_van_stock')
-                ->whereIn('product_id', $productIds)
-                ->whereIn('prim_uom_id', $uomIds)
-                ->select('product_id', 'prim_uom_id', 'prim_quantity')
-                ->get();
-
-            foreach ($orderItems as $index => $item) {
-
-                $productName = isset($item['product_name'])
-                    ? '"' . $item['product_name'] . '"'
-                    : 'This product';
-
-                $stockRow = $vanStock->first(function ($row) use ($item) {
-                    return $row->product_id == $item['product_id']
-                        && $row->prim_uom_id == $item['uom_id'];
-                });
-
-                if (! $stockRow) {
-                    $validator->errors()->add(
-                        "order_items.$index.product_id",
-                        "$productName is not available in van stock."
-                    );
-                    continue;
-                }
-
-                if ($item['ordered_quantity'] > $stockRow->prim_quantity) {
-                    $validator->errors()->add(
-                        "order_items.$index.ordered_quantity",
-                        "Requested quantity for $productName ({$item['ordered_quantity']}) exceeds available stock ({$stockRow->prim_quantity})."
-                    );
-                }
+            if ($this->validateCustomerRoute($validator)) {
+                $this->validateCreditLimit($validator);
+                $this->validateStockAvailability($validator);
             }
         });
+    }
+
+    private function validateCustomerRoute(Validator $validator): bool
+    {
+        $validCustomer = DB::table('fs_route_customers')
+            ->join('fs_sales_routes', 'fs_route_customers.route_id', '=', 'fs_sales_routes.route_id')
+            ->where('fs_sales_routes.status', 'Y')
+            ->where('fs_route_customers.site_id', $this->site_id)
+            ->where('fs_route_customers.customer_id', $this->customer_id)
+            ->exists();
+
+        if (! $validCustomer) {
+            $validator->errors()->add('site_id', 'This customer is not assigned to an active route.');
+            return false;
+        }
+
+        return true;
+    }
+
+    private function validateCreditLimit(Validator $validator): void
+    {
+        if ($this->invoice_type !== 'CREDIT') {
+            return;
+        }
+
+        $creditLimit = DB::table('fs_i_lkp_customers')
+            ->where('customer_id', $this->customer_id)
+            ->value('credit_limit');
+
+        if ($this->order_value >= $creditLimit) {
+            $validator->errors()->add(
+                'order_value',
+                "The order value ($this->order_value) must be less than the customer's credit limit ($creditLimit)."
+            );
+        }
+    }
+
+    private function validateStockAvailability(Validator $validator): void
+    {
+        $orderItems = collect($this->order_items);
+        $productIds = $orderItems->pluck('product_id')->unique();
+        $uomIds     = $orderItems->pluck('uom_id')->unique();
+
+        $vanStock = DB::table('fs_van_stock')
+            ->whereIn('product_id', $productIds)
+            ->whereIn('prim_uom_id', $uomIds)
+            ->select('product_id', 'prim_uom_id', 'prim_quantity')
+            ->get();
+
+        foreach ($orderItems as $index => $item) {
+            $productName = isset($item['product_name']) ? '"' . $item['product_name'] . '"' : 'This product';
+
+            $stockRow = $vanStock->first(fn($row) => $row->product_id == $item['product_id'] && $row->prim_uom_id == $item['uom_id']);
+
+            if (! $stockRow) {
+                $validator->errors()->add("order_items.$index.product_id", "$productName is not available in van stock.");
+                continue;
+            }
+
+            if ($item['ordered_quantity'] > $stockRow->prim_quantity) {
+                $validator->errors()->add(
+                    "order_items.$index.ordered_quantity",
+                    "Requested quantity for $productName ({$item['ordered_quantity']}) exceeds available stock ({$stockRow->prim_quantity})."
+                );
+            }
+        }
     }
 
     public function messages(): array

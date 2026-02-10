@@ -9,18 +9,25 @@ use App\Models\Collection\Collection;
 use App\Models\Collection\CollectInvoice;
 use App\Enums\InvoiceType;
 use App\DTOs\Visit\Order\CreateOrderDTO;
+use App\Services\Visit\SaveVisitActivity;
+use App\Enums\VisitActivity;
 
 class HandlePaymentAction
 {
-    public function execute(Transaction $transaction, CreateOrderDTO $dto): void
+    public function execute(Transaction $transaction, CreateOrderDTO $dto, \App\Models\Visit\Visit $visit): void
     {
         if ($dto->invoiceType !== InvoiceType::CASH->value) {
             return;
         }
 
         $collection = $this->createCollection(transaction: $transaction);
-
         $this->createCollectionInvoice(collection: $collection, transaction: $transaction);
+
+        SaveVisitActivity::execute(
+            $visit,
+            VisitActivity::COLLECTION,
+            $collection->receipt_id
+        );
     }
 
     private function createCollection(Transaction $transaction): Collection

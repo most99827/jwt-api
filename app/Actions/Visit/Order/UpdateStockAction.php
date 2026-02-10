@@ -9,7 +9,7 @@ use App\Models\Order\OrderLine;
 use App\Models\VanStock;
 use App\Models\Transaction\VanStockTransaction;
 use App\Enums\StockSource;
-use App\Enums\VisitActivity as VisitActivityEnum;
+use App\Enums\VisitActivity;
 use Illuminate\Support\Facades\DB;
 
 class UpdateStockAction
@@ -60,7 +60,7 @@ class UpdateStockAction
 
         VanStockTransaction::create([
             'stock_id'       => $vanStock[$orderLine->product_id],
-            'module_name'    => VisitActivityEnum::ORDER->value,
+            'module_name'    => VisitActivity::ORDER->value,
             'module_id'      => $orderLine->order_id,
             'module_line_id' => $orderLine->line_id,
             'prim_uom_qty'   => $orderLine->shipped_quantity,

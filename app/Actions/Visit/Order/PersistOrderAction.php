@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Actions\Visit\Order;
 
 use App\Models\Order\Order;
-use App\Models\Order\OrderLine;
 use App\DTOs\Visit\Order\CreateOrderDTO;
 use App\DTOs\Visit\Order\OrderItemDTO;
 use App\Enums\OrderCategory;
@@ -16,13 +15,12 @@ class PersistOrderAction
     public function execute(CreateOrderDTO $dto, ?int $vanWarehouseId): Order
     {
         $order = $this->createOrder($dto);
+        $lineData = $this->getLineData(order: $order, dto: $dto, vanWarehouseId: $vanWarehouseId);
+        $lines = $order->orderLines()->createMany($lineData);
+        $itemsByProductId = collect($dto->items)->keyBy('productId');
 
-        $lines = collect();
-
-        foreach ($dto->items as $item) {
-            $line = $this->createOrderLine($order, $item, $vanWarehouseId);
-            $line->ordered_quantity_by_secondary = $item->orderedQuantityBySecondary;
-            $lines->push($line);
+        foreach ($lines as $line) {
+            $line->ordered_quantity_by_secondary = $itemsByProductId->get($line->product_id)->orderedQuantityBySecondary;
         }
 
         $order->setRelation('orderLines', $lines);
@@ -48,12 +46,11 @@ class PersistOrderAction
         ]);
     }
 
-    private function createOrderLine(Order $order, OrderItemDTO $item, ?int $warehouseId): OrderLine
+    private function getLineData(Order $order, CreateOrderDTO $dto, ?int $vanWarehouseId): array
     {
-        return OrderLine::create([
-            'order_id'          => $order->order_id,
+        return collect($dto->items)->map(fn(OrderItemDTO $item) => [
             'product_id'        => $item->productId,
-            'warehouse_id'      => $warehouseId,
+            'warehouse_id'      => $vanWarehouseId,
             'ordered_quantity'  => $item->orderedQuantity,
             'shipped_quantity'  => $item->orderedQuantity,
             'uom_id'            => $item->uomId,
@@ -65,7 +62,7 @@ class PersistOrderAction
             'updated_by'        => auth('api')->id(),
             'created_at'        => now(),
             'updated_at'        => now(),
-        ]);
+        ])->toArray();
     }
 
     private function generateOrderNumber(): string

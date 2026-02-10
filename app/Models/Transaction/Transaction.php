@@ -11,4 +11,9 @@ class Transaction extends Model
     protected $primaryKey = 'transaction_id';
 
     protected $guarded = [];
+
+    public function transactionLines()
+    {
+        return $this->hasMany(TransactionLine::class, 'transaction_id', 'transaction_id');
+    }
 }

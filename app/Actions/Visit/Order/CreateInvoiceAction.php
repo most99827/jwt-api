@@ -7,7 +7,6 @@ namespace App\Actions\Visit\Order;
 use App\Models\Order\Order;
 use App\Models\Order\OrderLine;
 use App\Models\Transaction\Transaction;
-use App\Models\Transaction\TransactionLine;
 use App\Enums\TDXClass;
 use App\Enums\InvoiceType;
 use App\DTOs\Visit\Order\CreateOrderDTO;
@@ -17,11 +16,8 @@ class CreateInvoiceAction
     public function execute(Order $order, CreateOrderDTO $dto): Transaction
     {
         $transaction = $this->createTransaction(order: $order, dto: $dto);
-
-        foreach ($order->orderLines as $item) {
-            $this->createTransactionLine(transaction: $transaction, orderLine: $item);
-        }
-
+        $lineData = $this->getLineData(order: $order);
+        $transaction->transactionLines()->createMany($lineData);
         return $transaction;
     }
 
@@ -47,10 +43,9 @@ class CreateInvoiceAction
         ]);
     }
 
-    private function createTransactionLine(Transaction $transaction, OrderLine $orderLine): void
+    private function getLineData(Order $order): array
     {
-        TransactionLine::create([
-            'transaction_id' => $transaction->transaction_id,
+        return $order->orderLines->map(fn(OrderLine $orderLine) => [
             'product_id'     => $orderLine->product_id,
             'warehouse_id'   => $orderLine->warehouse_id,
             'order_line_id'  => $orderLine->line_id,
@@ -64,7 +59,7 @@ class CreateInvoiceAction
             'updated_by'     => $orderLine->updated_by,
             'created_at'     => $orderLine->created_at,
             'updated_at'     => $orderLine->updated_at,
-        ]);
+        ])->toArray();
     }
 
     private function generateTrxNumber(): string

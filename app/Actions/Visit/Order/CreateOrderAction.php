@@ -12,7 +12,7 @@ use App\Models\Setup\User;
 
 class CreateOrderAction
 {
-    private readonly User $actor;
+    private readonly User $user;
 
     public function __construct(
         private readonly PersistOrderAction $persistOrder,
@@ -20,27 +20,25 @@ class CreateOrderAction
         private readonly CreateInvoiceAction $createInvoice,
         private readonly HandlePaymentAction $handlePayment
     ) {
-        $this->actor = auth('api')->user();
+        $this->user = auth('api')->user();
     }
 
     public function execute(CreateOrderDTO $dto): string
     {
-        $van = $this->actor->van()->first();
+        $van = $this->user->van()->first();
+        $visit = SaveVisitActivity::getVisit($dto->siteId);
 
-        return DB::transaction(function () use ($dto, $van) {
+        return DB::transaction(function () use ($dto, $van, $visit) {
 
             $order = $this->persistOrder->execute(dto: $dto, vanWarehouseId: (int) $van?->warehouse_id);
-
             $this->updateStock->execute(order: $order, van: $van);
-
             $transaction = $this->createInvoice->execute(order: $order, dto: $dto);
-
-            $this->handlePayment->execute(transaction: $transaction, dto: $dto);
+            $this->handlePayment->execute(transaction: $transaction, dto: $dto, visit: $visit);
 
             SaveVisitActivity::execute(
-                siteId: $dto->siteId,
-                activityCode: VisitActivity::ORDER->value,
-                moduleId: $order->order_id,
+                $visit,
+                VisitActivity::ORDER,
+                $order->order_id
             );
 
             return $transaction->trx_number;
