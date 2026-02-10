@@ -55,7 +55,7 @@ Route::get('transactions/{transactionId}/lines', TransactionLineController::clas
 Route::post('return/referenced', ReturnItemController::class)->middleware(['auth:api', 'jwt.refresh']);
 
 Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
-    Route::get('', [ProductUnloadRequestController::class, 'getReturnReasons']);
+    Route::get('/', [ProductUnloadRequestController::class, 'getReturnReasons']);
     Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class, 'getProductUoms']);
     Route::get('/get-van-products', UnloadProductRequestSearchController::class)->name('getVanProducts');
     Route::post('/submit-unload-request', [ProductUnloadRequestController::class, 'submitUnloadRequest']);
