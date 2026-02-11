@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace App\Actions;
+namespace App\Actions\Visit\Order;
 
-use App\Models\Transaction\VanstockTransaction;
-use App\Models\Transaction\TransactionLine;
+use App\Enums\OrderCategory;
+use App\Enums\OrderStatus;
+use App\Enums\StockSource;
+use App\Enums\TDXClass;
+use App\Enums\VisitActivity;
+use App\Models\Order\Order;
+use App\Models\Order\OrderLine;
 use App\Models\Transaction\Transaction;
+use App\Models\Transaction\TransactionLine;
+use App\Models\Transaction\VanstockTransaction;
+use App\Models\VanStock;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use App\Models\Order\OrderLine;
-use App\Enums\VisitActivity;
-use App\Enums\OrderCategory;
-use App\Models\Order\Order;
-use App\Enums\StockSource;
-use App\Enums\OrderStatus;
-use App\Models\VanStock;
-use App\Enums\TDXClass;
 use Throwable;
 
 final class ReturnItemReferencedAction
@@ -102,6 +102,7 @@ final class ReturnItemReferencedAction
             'customer_id' => $order->customer_id,
             'site_id' => $order->site_id,
             'order_id' => $order->order_id,
+            'remain_amount' => 0,
             'order_date' => $order->order_date,
             'salesrep_id' => $order->salesrep_id,
             'currency_code' => 'EGP',
