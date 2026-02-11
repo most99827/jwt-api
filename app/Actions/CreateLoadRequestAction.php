@@ -41,7 +41,7 @@ final class CreateLoadRequestAction
     private function createLoadRequest(bool $isUnLoadRequest): SalesRequest
     {
         $maxSequence = SalesRequest::max('request_id') + 1;
-        $suffix = $isUnLoadRequest ? 'UNL-' : 'REQ-';
+        $suffix = $isUnLoadRequest ? 'ULR-' : 'LR-';
         return SalesRequest::create([
             'request_num' => $suffix . $maxSequence,
             'version_num' => RequestVersion::V1,
