@@ -13,8 +13,6 @@ use App\Http\Requests\Visit\EndVisitRequest;
 use App\Actions\Visit\StartVisitAction;
 use App\Actions\Visit\EndVisitAction;
 
-use function Laravel\Prompts\info;
-
 class VisitController extends Controller
 {
     public function getSalesRoutes(SalesRouteQueryable $salesRouteQueryable): JsonResponse

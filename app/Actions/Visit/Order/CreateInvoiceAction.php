@@ -34,7 +34,7 @@ class CreateInvoiceAction
             'salesrep_id'   => $order->salesrep_id,
             'currency_code' => 'EGP',
             'total_amount'  => $order->total_amount,
-            'remain_amount' => $dto->invoiceType == InvoiceType::CASH->value ? 0 : $order->total_amount,
+            'remain_amount' => $order->total_amount,
             'created_by'    => $order->created_by,
             'updated_by'    => $order->updated_by,
             'created_at'    => $order->created_at,

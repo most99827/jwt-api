@@ -18,7 +18,6 @@ class CreateOrderAction
         private readonly PersistOrderAction $persistOrder,
         private readonly UpdateStockAction $updateStock,
         private readonly CreateInvoiceAction $createInvoice,
-        private readonly HandlePaymentAction $handlePayment
     ) {
         $this->user = auth('api')->user();
     }
@@ -33,7 +32,6 @@ class CreateOrderAction
             $order = $this->persistOrder->execute(dto: $dto, vanWarehouseId: (int) $van?->warehouse_id);
             $this->updateStock->execute(order: $order, van: $van);
             $transaction = $this->createInvoice->execute(order: $order, dto: $dto);
-            $this->handlePayment->execute(transaction: $transaction, dto: $dto, visit: $visit);
 
             SaveVisitActivity::execute(
                 $visit,
