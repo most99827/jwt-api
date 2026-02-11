@@ -11,7 +11,6 @@ class CollectionRepository
 {
     public function getCollectionsSite($site_id)
     {
-        $today = Carbon::now()->toDateString();
         return DB::table("fs_transactions as trx")
             ->join('fs_i_lkp_customer_sites as site', 'site.site_id', '=', 'trx.site_id')
             ->join('fs_i_lkp_customers', function ($join) {
@@ -35,11 +34,13 @@ class CollectionRepository
                 'trx.total_amount as amount',
                 'fs_i_lkp_customers.customer_name',
             )
-            ->where('trx.site_id', $site_id)
-            ->where('trx.trx_class', TDXClass::INV->value)
-            ->where('trx.remain_amount', '!=', 0)
-            ->where('trx.salesrep_id', auth('api')->user()->salesrep_id)
-            ->whereDate('trx.due_date', '<=', $today)
+            ->where([
+                'trx.site_id'       => $site_id,
+                'trx.trx_class'     => TDXClass::INV->value,
+                'trx.salesrep_id'   => auth('api')->user()->salesrep_id
+            ])
+            ->where('trx.remain_amount', '>', 0)
+            ->whereDate('trx.due_date', '<=', Carbon::now()->toDateString())
             ->get();
     }
 }

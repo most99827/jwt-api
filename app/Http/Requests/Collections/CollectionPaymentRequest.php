@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Collections;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -17,23 +18,22 @@ class CollectionPaymentRequest extends FormRequest
         return [
             'transaction_ids'   => ['required', 'array'],
             'remain_amounts'    => ['required', 'array'],
-            'site_ids'          => ['required', 'array'],
-            'customer_ids'      => ['required', 'array'],
-            'currency_code'     => ['required', 'array'],
+            'currency_code'     => ['required'],
             'trx_numbers'       => ['required', 'array'],
-            'due_date'          => ['required', 'array'],
+            'due_date'          => ['nullable', 'array'],
+            'total_amount'      => ['required','numeric','min:0.01'],
             'transaction_ids.*' => [
                 'required',
                 'numeric',
                 Rule::exists('fs_transactions', 'transaction_id')
                     ->whereNot('remain_amount', 0)
             ],
-            'site_ids.*' => [
+            'site_id' => [
                 'required',
                 'numeric',
                 'exists:fs_i_lkp_customer_sites,site_id'
             ],
-            'customer_ids.*' => [
+            'customer_id' => [
                 'required',
                 'numeric',
                 Rule::exists('fs_i_lkp_customers', 'customer_id')
@@ -56,7 +56,7 @@ class CollectionPaymentRequest extends FormRequest
             if (!is_array($transactionIds) || !is_array($amountsSent)) {
                 return;
             }
-            $transactions = \DB::table('fs_transactions')
+            $transactions = DB::table('fs_transactions')
                 ->whereIn('transaction_id', $transactionIds)
                 ->pluck('remain_amount', 'transaction_id');
 
@@ -77,13 +77,14 @@ class CollectionPaymentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'site_ids.*.required'           => 'Each invoice must have a site.',
-            'site_ids.*.exists'             => 'One of the selected sites is invalid.',
-            'customer_ids.*.required'       => 'Each invoice must have a customer.',
-            'transaction_ids.*.required'    => 'Transaction ID is missing for some items.',
-            'remain_amounts.*.required'      => 'Amount is missing for some items.',
-            'trx_numbers.*.required'        => 'Invoice number is missing for some items.',
-            'due_date.*.required'           => 'Due Date is missing for some items.',
+            'site_id.required'           => 'Site is required',
+            'site_id.exists'             => 'Site doesn\'t exist',
+            'customer_id.required'       => 'Customer is required',
+            'transaction_ids.*.required' => 'Transaction ID is missing for some items.',
+            'remain_amounts.*.required'  => 'Amount is missing for some items.',
+            'trx_numbers.*.required'     => 'Invoice number is missing for some items.',
+            'due_date.*.required'        => 'Due Date is missing for some items.',
+            'total_amount.required'      => 'Total amount is required',
         ];
     }
 }
