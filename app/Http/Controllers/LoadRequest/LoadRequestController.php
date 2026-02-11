@@ -19,7 +19,8 @@ class LoadRequestController extends Controller
         LoadRequestStore $loadRequestStore,
         CreateLoadRequestAction $createLoadRequestAction
     ): JsonResponse {
-        $createLoadRequestAction->handle(data: $loadRequestStore->validated());
-        return $this->sendResponse();
+        return $this->sendResponse(data: [
+            'requestId' => $createLoadRequestAction->handle(data: $loadRequestStore->validated())
+        ]);
     }
 }

@@ -76,8 +76,8 @@ final class ReturnItemReferencedAction
                 'warehouse_id' => auth()->user()->warehouse_id ?? $this->van?->warehouse_id,
                 'ordered_quantity' => $item['ordered_quantity'],
                 'shipped_quantity' => $item['ordered_quantity'],
-                'ref_invoice_id' => $item['transaction_id'],
-                'ref_invoice_line_id' => $item['transaction_line_id'],
+                'ref_invoice_id' => $item['transaction_id'],  // will set to 0 in case unrefrenced
+                'ref_invoice_line_id' => $item['transaction_line_id'], // will set to 0 in case unrefrenced
                 'return_reason' => $item['reason'],
                 'uom_id' => $item['uom_id'],
                 'unit_price' => $item['unit_price'],
