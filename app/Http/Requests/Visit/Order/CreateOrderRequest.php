@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Validator;
 use App\DTOs\Visit\Order\CreateOrderDTO;
+use App\Enums\StockSource;
 
 class CreateOrderRequest extends FormRequest
 {
@@ -88,9 +89,11 @@ class CreateOrderRequest extends FormRequest
         $productIds = $orderItems->pluck('product_id')->unique();
         $uomIds     = $orderItems->pluck('uom_id')->unique();
 
-        $vanStock = DB::table('fs_van_stock')
+        $vanStock = DB::table('v_van_stock')
             ->whereIn('product_id', $productIds)
             ->whereIn('prim_uom_id', $uomIds)
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('source_code', StockSource::WAREHOUSE->value)
             ->select('product_id', 'prim_uom_id', 'prim_quantity')
             ->get();
 
