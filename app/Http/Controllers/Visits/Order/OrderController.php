@@ -24,8 +24,10 @@ class OrderController extends Controller
     public function getVanItems(): JsonResponse
     {
         return $this->sendResponse(data: VantSockView::query()
-            ->where('prim_quantity', '>', 0)
-            ->where('salesrep_id', auth('api')->user()->salesrep_id)->get());
+            ->forSalesRep()
+            ->fromWarehouse()
+            ->available()
+            ->get());
     }
 
     public function create(CreateOrderAction $createOrderAction, CreateOrderRequest $request): JsonResponse

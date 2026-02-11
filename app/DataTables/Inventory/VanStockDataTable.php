@@ -14,6 +14,7 @@ class VanStockDataTable extends DataTables
     protected array $selectedColumns = [
         'product_code',
         'product_name',
+        'source_code',
         'prim_quantity',
         'sec_quantity',
         'prim_uom_code',
@@ -24,6 +25,7 @@ class VanStockDataTable extends DataTables
     protected array $orderColumns = [
         'product_code',
         'product_name',
+        'source_code',
         'prim_quantity',
         'sec_quantity',
         'prim_uom_code',
@@ -34,6 +36,7 @@ class VanStockDataTable extends DataTables
     protected array $searchColumns = [
         'product_code',
         'product_name',
+        'source_code',
         'prim_quantity',
         'sec_quantity',
         'prim_uom_code',
@@ -44,8 +47,8 @@ class VanStockDataTable extends DataTables
     protected function query()
     {
         return VantSockView::query()
-            ->where('prim_quantity', '>', 0)
-            ->where('salesrep_id', auth('api')->user()->salesrep_id);
+            ->forSalesRep()
+            ->available();
     }
 
     protected function getTotalRecords(): int
