@@ -53,7 +53,7 @@ Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt.refresh'])->name('g
 
 
 Route::get('transactions/lines/{transactionId?}', TransactionLineController::class)->middleware(['auth:api', 'jwt.refresh']);
-Route::post('return/referenced', ReturnItemController::class)->middleware(['auth:api', 'jwt.refresh']);
+Route::post('return/lines', ReturnItemController::class)->middleware(['auth:api', 'jwt.refresh']);
 
 Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('', [ProductUnloadRequestController::class, 'getReturnReasons']);
