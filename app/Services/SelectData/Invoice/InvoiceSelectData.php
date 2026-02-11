@@ -13,7 +13,7 @@ class InvoiceSelectData extends SelectDataSharedLogic
     {
         return DB::table('fs_transactions')
             ->where('fs_transactions.trx_class', TDXClass::INV->value)
-            ->where('fs_transactions.site_id', request('site_id'))
+            ->where('fs_transactions.site_id', request('data.site_id'))
             ->whereExists(function ($query) {
                 $query->select(DB::raw(1))
                     ->from('fs_transaction_lines tl')

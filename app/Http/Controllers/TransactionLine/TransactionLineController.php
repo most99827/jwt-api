@@ -11,7 +11,7 @@ use App\Models\Lookups;
 
 class TransactionLineController extends Controller
 {
-    public function __invoke(int $transactionId, TransactionLineQueryable $transactionLineQueryable): JsonResponse
+    public function __invoke(TransactionLineQueryable $transactionLineQueryable,?int $transactionId = null): JsonResponse
     {
         return $this->sendResponse(data: [
             'lines' => $transactionLineQueryable->transactionLines(transactionId: $transactionId),

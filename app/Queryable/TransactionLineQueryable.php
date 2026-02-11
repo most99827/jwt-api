@@ -10,7 +10,7 @@ use App\Models\TransactionLine;
 
 final readonly class TransactionLineQueryable
 {
-    public function transactionLines(int $transactionId): Collection
+    public function transactionLines(?int $transactionId = null): Collection
     {
         return TransactionLine::distinct()
             ->select([
@@ -40,7 +40,9 @@ final readonly class TransactionLineQueryable
                 $join->on('fs_transaction_lines.product_id', '=', 'v_products.product_id')
                     ->on('fs_transaction_lines.warehouse_id', '=', 'v_products.warehouse_id');
             })
-            ->where('fs_transaction_lines.transaction_id', $transactionId)
+            ->when($transactionId, function ($query, $transactionId) {
+                $query->where('fs_transaction_lines.transaction_id', $transactionId);
+            })
             ->whereRaw('fs_transaction_lines.quantity > COALESCE(returned_data.returned_qty, 0)')
             ->get();
     }
