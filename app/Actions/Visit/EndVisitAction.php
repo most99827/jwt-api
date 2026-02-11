@@ -33,7 +33,7 @@ class EndVisitAction
         $this->visit->lockForUpdate()
             ->update([
                 'end_date' => now(),
-                'status' => VisitStatus::WON->value,
+                'status' => VisitStatus::COMPLETED->value,
                 'updated_at' => now(),
                 'updated_by' => auth('api')->user()->user_id
             ]);
