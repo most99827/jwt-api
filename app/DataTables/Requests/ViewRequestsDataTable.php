@@ -1,6 +1,6 @@
 <?php
 
-namespace App\DataTables\LoadRequests;
+namespace App\DataTables\Requests;
 
 use App\DataTables\DataTables;
 use Illuminate\Support\Collection;
@@ -129,6 +129,9 @@ class ViewRequestsDataTable extends DataTables
             })
             ->when($this->request->filled('today'), function ($q) {
                 $q->whereDate('request_date', '=', DB::raw('TRUNC(SYSDATE)'));
+            })
+            ->when($this->request->filled('created_at'), function ($q) {
+                $q->whereDate('request_date', '=', $this->request->input('created_at'));
             })
             ->when($this->request->filled('latest_version'), function ($q) {
                 $q->where('is_latest', 'Yes');
