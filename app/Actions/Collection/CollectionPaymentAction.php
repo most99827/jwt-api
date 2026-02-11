@@ -39,7 +39,7 @@ class CollectionPaymentAction
             'receipt_num'   => $this->generateReceiptNumber(),
             'salesrep_id'   => $salesrepId,
             'customer_id'   => $data['customer_id'],
-            'site_id'       => $data['site_id'] ?? null,
+            'site_id'       => $data['site_id'],
             'receipt_date'  => now(),
             'currency_code' => $data['currency_code'],
             'amount'        => $data['total_amount'],
