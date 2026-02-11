@@ -19,13 +19,15 @@ class CollectionController extends Controller
         );
     }
 
+    /**
+     * @throws \Throwable
+     */
     public function collectPayment(CollectionPaymentAction $action, CollectionPaymentRequest $request)
     {
-        $count = $action->execute($request->validated());
-
+        $insertedRows = $action($request->validated());
         return ApiResponse::sendResponse(
-            data: ['inserted_rows' => $count],
-            message: "Successfully collected $count payments"
+            data: ['inserted_rows' => $insertedRows],
+            message: "Successfully collected $insertedRows payments"
         );
     }
 }
