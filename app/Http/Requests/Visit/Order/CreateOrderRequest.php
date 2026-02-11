@@ -41,7 +41,7 @@ class CreateOrderRequest extends FormRequest
     public function withValidator(Validator $validator)
     {
         $validator->after(function ($validator) {
-            if ($this->validateCustomerRoute($validator)) {
+            if ($this->validateCustomerRoute($validator) && $this->validateVisitExists($validator)) {
                 $this->validateCreditLimit($validator);
                 $this->validateStockAvailability($validator);
             }
@@ -59,6 +59,25 @@ class CreateOrderRequest extends FormRequest
 
         if (! $validCustomer) {
             $validator->errors()->add('site_id', 'This customer is not assigned to an active route.');
+            return false;
+        }
+
+        return true;
+    }
+
+    private function validateVisitExists(Validator $validator): bool
+    {
+        $visit = DB::table('fs_sales_visits')
+            ->where([
+                'site_id' => $this->site_id,
+                'customer_id' => $this->customer_id,
+                'salesrep_id' => auth('api')->user()->salesrep_id
+            ])
+            ->whereNull('end_date')
+            ->exists();
+
+        if (! $visit) {
+            $validator->errors()->add('site_id', 'Visit not found.');
             return false;
         }
 
