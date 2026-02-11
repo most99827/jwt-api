@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace App\Actions\Visit\Order;
 
-use App\Enums\OrderCategory;
-use App\Enums\OrderStatus;
-use App\Enums\StockSource;
-use App\Enums\TDXClass;
-use App\Enums\VisitActivity;
-use App\Models\Order\Order;
-use App\Models\Order\OrderLine;
-use App\Models\Transaction\Transaction;
-use App\Models\Transaction\TransactionLine;
 use App\Models\Transaction\VanstockTransaction;
-use App\Models\VanStock;
+use App\Models\Transaction\TransactionLine;
+use App\Services\Visit\SaveVisitActivity;
+use App\Models\Transaction\Transaction;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use App\Models\Order\OrderLine;
+use App\Enums\OrderCategory;
+use App\Enums\VisitActivity;
+use App\Models\Order\Order;
+use App\Enums\OrderStatus;
+use App\Enums\StockSource;
+use App\Models\VanStock;
+use App\Enums\TDXClass;
 use Throwable;
 
 final class ReturnItemReferencedAction
@@ -26,7 +27,7 @@ final class ReturnItemReferencedAction
         private mixed $van = null,
         private array $vanStock = []
     ) {
-        $this->van = auth('api')->user()?->van()?->first();
+        $this->van = auth()->user()?->van()?->first();
     }
 
     /**
@@ -42,6 +43,7 @@ final class ReturnItemReferencedAction
             $this->createVanStockTransactions();
             $transaction = $this->storeTransaction($orderCreated);
             $this->storeTransactionLines($transaction);
+            SaveVisitActivity::execute((int) $data['site_id'], VisitActivity::RETURN, $orderCreated->getKey());
         }, attempts: 5);
     }
 
@@ -74,8 +76,8 @@ final class ReturnItemReferencedAction
                 'warehouse_id' => auth()->user()->warehouse_id ?? $this->van?->warehouse_id,
                 'ordered_quantity' => $item['ordered_quantity'],
                 'shipped_quantity' => $item['ordered_quantity'],
-                'ref_invoice_id' => $item['transaction_id'],
-                'ref_invoice_line_id' => $item['transaction_line_id'],
+                'ref_invoice_id' => $item['transaction_id'],  // will set to 0 in case unrefrenced
+                'ref_invoice_line_id' => $item['transaction_line_id'], // will set to 0 in case unrefrenced
                 'return_reason' => $item['reason'],
                 'uom_id' => $item['uom_id'],
                 'unit_price' => $item['unit_price'],

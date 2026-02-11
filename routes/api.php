@@ -15,6 +15,7 @@ use App\Http\Controllers\TransactionLine\TransactionLineController;
 use App\Http\Controllers\Collection\CollectionController;
 use App\Http\Controllers\Visits\VisitController;
 use App\Http\Controllers\Visits\Order\OrderController;
+use App\Http\Controllers\Request\RequestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -51,15 +52,18 @@ Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt.refresh'])->name('g
 });
 
 
-Route::get('transactions/{transactionId}/lines', TransactionLineController::class)->middleware(['auth:api', 'jwt.refresh']);
-Route::post('return/referenced', ReturnItemController::class)->middleware(['auth:api', 'jwt.refresh']);
+Route::get('transactions/lines/{transactionId?}', TransactionLineController::class)->middleware(['auth:api', 'jwt.refresh']);
+Route::post('return/lines', ReturnItemController::class)->middleware(['auth:api', 'jwt.refresh']);
 
 Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('', [ProductUnloadRequestController::class, 'getReturnReasons']);
     Route::get('/{product_id}/get-available-uom', [ProductUnloadRequestController::class, 'getProductUoms']);
     Route::get('/get-van-products', UnloadProductRequestSearchController::class)->name('getVanProducts');
     Route::post('/submit-unload-request', [ProductUnloadRequestController::class, 'submitUnloadRequest']);
-    Route::get('/get-lines/{request_id}', [ProductUnloadRequestController::class, 'getLines']);
+});
+
+Route::prefix('request')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+    Route::get('/view-lines/{request_id}', [RequestController::class, 'viewLines']);
 });
 
 Route::prefix('get-select-data')

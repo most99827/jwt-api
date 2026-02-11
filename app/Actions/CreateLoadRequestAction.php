@@ -29,19 +29,20 @@ final class CreateLoadRequestAction
     /**
      * @throws Throwable
      */
-    public function handle(array $data, bool $isUnLoadRequest = false): void
+    public function handle(array $data, bool $isUnLoadRequest = false): int
     {
-        DB::transaction(callback: function () use ($data, $isUnLoadRequest) {
+       return DB::transaction(callback: function () use ($data, $isUnLoadRequest) {
             $salesRequest = $this->createLoadRequest($isUnLoadRequest);
             $this->createLoadRequestLines($salesRequest, $data);
             $this->sendSupervisorNotification($salesRequest);
+           return $salesRequest->getKey();
         }, attempts: 5);
     }
 
     private function createLoadRequest(bool $isUnLoadRequest): SalesRequest
     {
         $maxSequence = SalesRequest::max('request_id') + 1;
-        $suffix = $isUnLoadRequest ? 'UNL-' : 'REQ-';
+        $suffix = $isUnLoadRequest ? 'ULR-' : 'LR-';
         return SalesRequest::create([
             'request_num' => $suffix . $maxSequence,
             'version_num' => RequestVersion::V1,

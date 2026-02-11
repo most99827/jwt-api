@@ -10,61 +10,39 @@ use Illuminate\Http\Request;
 
 class ProductDataTable extends DataTables
 {
-    private array $warehouseMap = [];
-
-    protected string $table = 'v_products';
-
     protected array $selectedColumns = [
-        'v_products.warehouse_id',
         'v_products.product_id',
         'v_products.product_code',
-        'v_products.product_name'
+        'v_products.product_name',
+        'v_products.inv_category'
     ];
 
     protected array $orderColumns = [
+        'v_products.product_code',
         'v_products.product_name',
+        'v_products.inv_category'
     ];
 
     protected array $searchColumns = [
-        'v_products.product_name'
+        'v_products.product_code',
+        'v_products.product_name',
+        'v_products.inv_category'
     ];
 
     public function __construct(Request $request)
     {
         parent::__construct($request);
-        $this->setTable();
-    }
-
-    private function setTable(): void
-    {
-        if ($this->request->has('customer_id')) {
-            $this->table = 'fs_customer_prices_v';
-            $this->selectedColumns = [
-                'fs_customer_prices_v.warehouse_id',
-                'fs_customer_prices_v.product_id',
-                'fs_customer_prices_v.product_code',
-                'fs_customer_prices_v.product_name'
-            ];
-            $this->orderColumns = [
-                'fs_customer_prices_v.product_name',
-            ];
-            $this->searchColumns = [
-                'fs_customer_prices_v.product_name'
-            ];
-        }
     }
 
     protected function query(): Builder
     {
-        return DB::table($this->table);
+        return DB::table('v_products')->distinct()->where('warehouse_id',auth()->user()->warehouse_id);
     }
 
     protected function getTotalRecords(): int
     {
         $query = $this->query()->select(DB::raw('COUNT(DISTINCT product_id) as rows_count'));
-
         $this->handleSearchQuery($query);
-
         return (int) $query->first()->rows_count;
     }
 
@@ -99,10 +77,10 @@ class ProductDataTable extends DataTables
     protected function handleCustomSearchQuery($query)
     {
         return $query->when($this->request->integer('customer_id'), function ($query, $customerId) {
-            return $query->where('customer_id', $customerId);
+            return $query->where('v_products.customer_id', $customerId);
         })
             ->when($this->request->integer('product_id'), function ($query, $productId) {
-                return $query->where('product_id', $productId);
+                return $query->where('v_products.product_id', $productId);
             });
     }
 
@@ -113,29 +91,7 @@ class ProductDataTable extends DataTables
             'draw' => $this->getDraw(),
             'iTotalRecords' => $totalRecords,
             'iTotalDisplayRecords' => $totalRecords,
-            'aaData' => $this->decorateLines($this->getRecordsData())
+            'aaData' => $this->getRecordsData()
         ]);
-    }
-
-    protected function decorateLine(object $line): object
-    {
-//        if ($this->request->has('customer_id') && is_null($line->warehouse_id)) {
-//            $line->warehouse_id = $this->warehouseMap[$line->product_id] ?? null;
-//        }
-        return $line;
-    }
-
-    protected function decorateLines(Collection $records): Collection
-    {
-//        if ($this->request->has('customer_id')) {
-//            $productIds = $records->whereNull('warehouse_id')->pluck('product_id')->unique()->toArray();
-//            if (!empty($productIds)) {
-//                $this->warehouseMap = DB::table('v_products')
-//                    ->whereIn('product_id', $productIds)
-//                    ->pluck('warehouse_id', 'product_id')
-//                    ->toArray();
-//            }
-//        }
-        return $records->map(fn($line) => $this->decorateLine($line));
     }
 }
