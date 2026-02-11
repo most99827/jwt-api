@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\ProductUnloadRequest;
 
 use App\Http\Requests\LoadRequest\LoadRequestStore;
-use App\Repositories\Inventory\InventoryRepository;
 use App\Actions\CreateLoadRequestAction;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -38,13 +37,5 @@ class ProductUnloadRequestController extends Controller
     ): JsonResponse {
         $createLoadRequestAction->handle(data: $request->validated(), isUnLoadRequest: true);
         return $this->sendResponse(message: __('Requested Successfully'));
-    }
-
-    public function getLines($requestId): JsonResponse
-    {
-        return $this->sendResponse(
-            data: ['lines' => InventoryRepository::getRequestLines(requestId: (int)$requestId)],
-            message: 'Data found successfully'
-        );
     }
 }
