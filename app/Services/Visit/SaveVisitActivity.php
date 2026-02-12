@@ -10,9 +10,9 @@ use App\Enums\VisitActivity as VisitActivityEnum;
 
 class SaveVisitActivity
 {
-    public static function execute(Visit|int $visitOrSiteId, VisitActivityEnum $activityCode, int $moduleId): void
+    public static function execute(int $siteId, VisitActivityEnum $activityCode, int $moduleId): void
     {
-        $visit = $visitOrSiteId instanceof Visit ? $visitOrSiteId : self::getVisit($visitOrSiteId);
+        $visit = self::getVisit($siteId);
         self::storeActivity($visit, $activityCode, $moduleId);
     }
 
@@ -30,7 +30,7 @@ class SaveVisitActivity
         ]);
     }
 
-    public static function getVisit(int $siteId): Visit
+    private static function getVisit(int $siteId): Visit
     {
         return Visit::where('site_id', $siteId)
             ->where('salesrep_id', auth('api')->user()->salesrep_id)

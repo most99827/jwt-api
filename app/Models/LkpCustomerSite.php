@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Order\Order;
 use App\Models\Visit\Visit;
+use App\Models\Transaction\Transaction;
 
 class LkpCustomerSite extends Model
 {
@@ -27,5 +28,12 @@ class LkpCustomerSite extends Model
     public function lastVisit()
     {
         return $this->hasOne(Visit::class, 'site_id', 'site_id')->latestOfMany('visit_id');
+    }
+
+    public function outstanding()
+    {
+        return $this->hasMany(Transaction::class, 'site_id', 'site_id')
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('due_date', '<=', today());
     }
 }
