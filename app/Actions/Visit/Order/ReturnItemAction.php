@@ -20,7 +20,7 @@ use App\Models\VanStock;
 use App\Enums\TDXClass;
 use Throwable;
 
-final class ReturnItemReferencedAction
+final class ReturnItemAction
 {
     public function __construct(
         private ?Collection $orderLines = null,
@@ -182,7 +182,7 @@ final class ReturnItemReferencedAction
                 'sec_quantity' => $item->ordered_quantity_by_secondary,
                 'sec_uom_id' => $item->secondary_uom_id,
                 'receive_date' => now(),
-                'source_code' => StockSource::WAREHOUSE->value,
+                'source_code' => StockSource::CUSTOMER->value,
                 'created_by' => $item->created_by,
                 'updated_by' => $item->updated_by,
                 'created_at' => $item->created_at,
