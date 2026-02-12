@@ -78,6 +78,7 @@ class EndVisitRequest extends FormRequest
                     ->where([
                         'trx_class' => TDXClass::INV->value,
                         'site_id' => $siteId,
+                        'due_date' => today(),
                         'customer_id' => $site->customer_id,
                         'salesrep_id' => auth('api')->user()->salesrep_id
                     ])

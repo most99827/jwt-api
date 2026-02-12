@@ -23,11 +23,11 @@ class HandlePaymentAction
         $collection = $this->createCollection(transaction: $transaction);
         $this->createCollectionInvoice(collection: $collection, transaction: $transaction);
 
-        SaveVisitActivity::execute(
-            $visit,
-            VisitActivity::COLLECTION,
-            $collection->receipt_id
-        );
+        // SaveVisitActivity::execute(
+        //     $visit,
+        //     VisitActivity::COLLECTION,
+        //     $collection->receipt_id
+        // );
     }
 
     private function createCollection(Transaction $transaction): Collection
