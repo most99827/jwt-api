@@ -5,5 +5,5 @@ namespace App\Enums;
 enum OrderCategory: string
 {
     case ORDER     = 'ORDER';
-    case RETURN    = 'return';
+    case RETURN    = 'RETURN';
 }
