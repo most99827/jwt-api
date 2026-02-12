@@ -25,16 +25,15 @@ class CreateOrderAction
     public function execute(CreateOrderDTO $dto): string
     {
         $van = $this->user->van()->first();
-        $visit = SaveVisitActivity::getVisit($dto->siteId);
 
-        return DB::transaction(function () use ($dto, $van, $visit) {
+        return DB::transaction(function () use ($dto, $van) {
 
             $order = $this->persistOrder->execute(dto: $dto, vanWarehouseId: (int) $van?->warehouse_id);
             $this->updateStock->execute(order: $order, van: $van);
             $transaction = $this->createInvoice->execute(order: $order, dto: $dto);
 
             SaveVisitActivity::execute(
-                $visit,
+                $dto->siteId,
                 VisitActivity::ORDER,
                 $order->order_id
             );
