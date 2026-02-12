@@ -11,16 +11,16 @@ class VantSockView extends Model
 
     public function scopeForSalesRep($query)
     {
-        return $query->where('salesrep_id', auth('api')->user()->salesrep_id);
+        return $query->where('v_van_stock.salesrep_id', auth('api')->user()->salesrep_id);
     }
 
     public function scopeFromWarehouse($query)
     {
-        return $query->where('source_code', StockSource::WAREHOUSE->value);
+        return $query->where('v_van_stock.source_code', StockSource::WAREHOUSE->value);
     }
 
     public function scopeAvailable($query)
     {
-        return $query->where('prim_quantity', '>', 0);
+        return $query->where('v_van_stock.prim_quantity', '>', 0);
     }
 }

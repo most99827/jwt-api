@@ -8,9 +8,10 @@ use App\Models\Collection\Collection;
 use App\Models\LkpCustomerSite;
 use App\Models\Order\Order;
 use App\Models\Transaction\Transaction;
+use App\Models\Views\VantSockView;
+use Illuminate\Support\Facades\DB;
 use App\Models\Visit\Visit;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class CustomerSiteQueryable
 {
@@ -113,10 +114,26 @@ class CustomerSiteQueryable
             ->whereHas('customer')
             ->with([
                 'customer' => function ($query) {
-                    $query->select('customer_id', 'customer_code', 'customer_name', 'class_code', 'cash_credit', 'credit_limit');
+                    $query->select('customer_id', 'price_list_id','customer_code', 'customer_name', 'class_code', 'cash_credit', 'credit_limit');
                 }
             ])
             ->select('site_id', 'site_code', 'address', 'city', 'customer_id', 'latitude', 'longitude')
             ->first();
+    }
+
+    public function getVanItemsByCustomer(int $customerId): \Illuminate\Support\Collection
+    {
+        return VantSockView::query()
+            ->forSalesRep()
+            ->fromWarehouse()
+            ->available()
+            ->leftJoin('fs_customer_prices_v', function ($join) use ($customerId) {
+                $join->on('V_VAN_STOCK.product_id', '=', 'fs_customer_prices_v.product_id')
+                    ->on('V_VAN_STOCK.warehouse_id', '=', 'fs_customer_prices_v.warehouse_id')
+                    ->where('fs_customer_prices_v.customer_id', '=', $customerId);
+            })
+            ->select('V_VAN_STOCK.*', 'fs_customer_prices_v.unit_price', 'fs_customer_prices_v.currency_code')
+            ->distinct()
+            ->get();
     }
 }

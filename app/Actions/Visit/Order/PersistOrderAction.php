@@ -15,7 +15,7 @@ class PersistOrderAction
     public function execute(CreateOrderDTO $dto, ?int $vanWarehouseId): Order
     {
         $order = $this->createOrder($dto);
-        $lineData = $this->getLineData(order: $order, dto: $dto, vanWarehouseId: $vanWarehouseId);
+        $lineData = $this->getLineData(dto: $dto, vanWarehouseId: $vanWarehouseId);
         $lines = $order->orderLines()->createMany($lineData);
         $itemsByProductId = collect($dto->items)->keyBy('productId');
 
@@ -38,6 +38,7 @@ class PersistOrderAction
             'order_date'   => now(),
             'category'     => OrderCategory::ORDER->value,
             'total_amount' => $dto->orderValue,
+            'price_list_id'=> $dto->priceListId,
             'status'       => OrderStatus::SHIPPED->value,
             'created_by'   => auth('api')->id(),
             'updated_by'   => auth('api')->id(),
@@ -46,7 +47,7 @@ class PersistOrderAction
         ]);
     }
 
-    private function getLineData(Order $order, CreateOrderDTO $dto, ?int $vanWarehouseId): array
+    private function getLineData(CreateOrderDTO $dto, ?int $vanWarehouseId): array
     {
         return collect($dto->items)->map(fn(OrderItemDTO $item) => [
             'product_id'        => $item->productId,
@@ -56,6 +57,7 @@ class PersistOrderAction
             'uom_id'            => $item->uomId,
             'unit_price'        => $item->unitPrice,
             'sales_price'       => $item->salesPrice,
+            'price_list_id'     => $dto->priceListId,
             'line_amount'       => $item->salesPrice * $item->orderedQuantity,
             'status'            => OrderStatus::SHIPPED->value,
             'created_by'        => auth('api')->id(),

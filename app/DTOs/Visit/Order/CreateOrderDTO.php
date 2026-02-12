@@ -12,6 +12,7 @@ readonly class CreateOrderDTO
     public function __construct(
         public int $siteId,
         public int $customerId,
+        public int $priceListId,
         public string $invoiceType,
         public float $orderValue,
         public array $items,
@@ -22,6 +23,7 @@ readonly class CreateOrderDTO
         return new self(
             siteId: (int) $data['site_id'],
             customerId: (int) $data['customer_id'],
+            priceListId: (int) $data['price_list_id'],
             invoiceType: (string) $data['invoice_type'],
             orderValue: (float) $data['order_value'],
             items: array_map(fn(array $item) => OrderItemDTO::fromArray($item), $data['order_items']),

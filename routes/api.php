@@ -91,8 +91,7 @@ Route::prefix('visits')->middleware(['auth:api', 'jwt.refresh'])->group(function
 });
 
 Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
-    Route::get('customer-info/{site_id}', [OrderController::class, 'getCustomerInfo'])->name('order.customer-info');
-    Route::get('van-items', [OrderController::class, 'getVanItems'])->name('order.van-items');
+    Route::get('load-page/{site_id}', [OrderController::class, 'loadPageData'])->name('order.load-page-data');
     Route::post('create', [OrderController::class, 'create'])->name('order.create');
 });
 
