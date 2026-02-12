@@ -173,9 +173,9 @@ final class ReturnItemAction
     {
         $vanStockLines = [];
         foreach ($this->orderLines as $item) {
-            $existLine = VanStock::firstWhere([
-                'product_id' => $item->product_id, 'source_code' => StockSource::CUSTOMER->value
-            ])->first();
+
+            $existLine = VanStock::firstWhere(['product_id' => $item->product_id, 'source_code' => StockSource::CUSTOMER->value]);
+
             if ($existLine) {
                 $existLine->update([
                     'prim_quantity' => $existLine->prim_quantity + $item->ordered_quantity,
