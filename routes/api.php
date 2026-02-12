@@ -85,6 +85,7 @@ Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt.refresh
 Route::prefix('visits')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
     Route::get('sales-routes', [VisitController::class, 'getSalesRoutes'])->name('visits.sales-routes');
     Route::get('customer-info/{site_id}', [VisitController::class, 'getCustomerInfo'])->name('visits.customer-info');
+    Route::get('details/{site_id}', [VisitController::class, 'getDetails'])->name('visits.details');
     Route::post('start', [VisitController::class, 'start'])->name('visits.start');
     Route::post('end', [VisitController::class, 'end'])->name('visits.end');
 });

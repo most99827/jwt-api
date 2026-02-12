@@ -25,6 +25,14 @@ class VisitController extends Controller
         return $this->sendResponse(data: $customerSiteQueryable->getCustomerInfo(siteId: (int)$siteId));
     }
 
+    public function getDetails(CustomerSiteQueryable $customerSiteQueryable, $siteId): JsonResponse
+    {
+        return $this->sendResponse(data: [
+            'summary' => $customerSiteQueryable->getVisitSummary(siteId: (int)$siteId),
+            'history' => $customerSiteQueryable->getVisitHistory(siteId: (int)$siteId)
+        ]);
+    }
+
     public function start(StartVisitAction $startVisitAction, StartVisitRequest $request): JsonResponse
     {
         $startDate = $startVisitAction->execute(data: $request->validated());

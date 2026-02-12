@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace App\Queryable;
 
+use App\Models\Collection\Collection;
 use App\Models\LkpCustomerSite;
+use App\Models\Order\Order;
+use App\Models\Transaction\Transaction;
+use App\Models\Visit\Visit;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class CustomerSiteQueryable
 {
@@ -32,6 +38,72 @@ class CustomerSiteQueryable
         }
 
         return $customerSite;
+    }
+
+    public function getVisitSummary(int $siteId): array
+    {
+        $orders = Order::query()
+            ->where('site_id', $siteId)
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('order_date', now()->toDateString())
+            ->selectRaw('COUNT(*) as orders_count, SUM(total_amount) as collections_count')
+            ->first();
+
+        $returns = Collection::query()
+            ->where('site_id', $siteId)
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('receipt_date', now()->toDateString())
+            ->selectRaw('SUM(amount) as returns_count')
+            ->first();
+
+        return [
+            'orders_count' => $orders->orders_count ?? 0,
+            'collections_count' => $orders->collections_count ?? 0,
+            'returns_count' => $returns->returns_count ?? 0,
+        ];
+    }
+
+    public function getVisitHistory(int $siteId): array
+    {
+        $histories = Visit::query()
+            ->where('site_id', $siteId)
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->whereNotNull('end_date')
+            ->orderByDesc('created_at')
+            ->select([
+                'is_planned',
+                'created_at',
+                'begin_date',
+                'end_date',
+            ])
+            ->limit(5)
+            ->get()
+            ->map(function ($history) {
+                $history->duration =  Carbon::parse($history->begin_date)
+                    ->diff(Carbon::parse($history->end_date))
+                    ->format('%H:%I');
+                return $history;
+            });
+
+        $invoices = Transaction::query()
+            ->where('site_id', $siteId)
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->select('trx_number', 'trx_date', 'currency_code', 'total_amount', 'remain_amount')
+            ->limit(5)
+            ->get();
+
+        $payments = Collection::query()
+            ->where('site_id', $siteId)
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->select('receipt_num', 'receipt_date', 'currency_code', 'amount')
+            ->limit(5)
+            ->get();
+
+        return [
+            'histories' => $histories,
+            'invoices' => $invoices,
+            'payments' => $payments
+        ];
     }
 
     public function getOrderCustomerInfo(int $siteId): LkpCustomerSite
