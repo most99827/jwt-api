@@ -4,7 +4,6 @@ namespace App\Repositories\Collections;
 
 use Carbon\Carbon;
 use App\Enums\TDXClass;
-use App\Enums\InvoiceType;
 use Illuminate\Support\Facades\DB;
 
 class CollectionRepository

@@ -18,6 +18,7 @@ use App\Http\Controllers\Visits\Order\OrderController;
 use App\Http\Controllers\Request\RequestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Payment\PaymentController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -97,5 +98,6 @@ Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function 
 
 Route::prefix('collections')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
     Route::get('/{site_id}', [CollectionController::class, 'getCustomersSite'])->name('collections.site');
-    Route::post('collect-payments', [CollectionController::class, 'collectPayment'])->name('collections.payments');
+    Route::post('/pay', [PaymentController::class,'pay'])->name('payment.pay');
 });
+Route::get('get/payment-methods', [PaymentController::class,'getPaymentMethods'])->name('payment.methods');
