@@ -16,12 +16,17 @@ class CollectionPaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'transaction_ids'   => ['required', 'array'],
-            'remain_amounts'    => ['required', 'array'],
-            'currency_code'     => ['required'],
-            'trx_numbers'       => ['required', 'array'],
-            'due_date'          => ['nullable', 'array'],
-            'total_amount'      => ['required','numeric','min:0.01'],
+            'currency_code'                     => ['required'],
+            'transaction_ids'                   => ['required', 'array'],
+            'remain_amounts'                    => ['required','array'],
+            'trx_numbers'                       => ['required', 'array'],
+            'due_date'                          => ['nullable', 'array'],
+            'total_amount'                      => ['required','numeric','min:0.01'],
+            'methods'                           => ['required', 'array'],
+            'methods.*.amount'                  => ['required', 'numeric'],
+            'methods.*.reference_number'        => ['nullable', 'string'],
+            'methods.*.charge'                  => ['nullable'],
+            'methods.*.method_id'               => ['required'],
             'transaction_ids.*' => [
                 'required',
                 'numeric',
@@ -37,12 +42,7 @@ class CollectionPaymentRequest extends FormRequest
                 'required',
                 'numeric',
                 Rule::exists('fs_i_lkp_customers', 'customer_id')
-                    ->where('cash_credit', 'credit')
-            ],
-            'remain_amounts.*' => [
-                'required',
-                'numeric',
-                'min:0.01',
+//                    ->where('cash_credit', 'credit')
             ],
         ];
     }
@@ -52,24 +52,25 @@ class CollectionPaymentRequest extends FormRequest
         $validator->after(function ($validator) {
             $transactionIds = $this->input('transaction_ids');
             $amountsSent = $this->input('remain_amounts');
+            $methods = $this->input('methods');
 
             if (!is_array($transactionIds) || !is_array($amountsSent)) {
                 return;
             }
-            $transactions = DB::table('fs_transactions')
+
+            $totalInvoicesRemain = DB::table('fs_transactions')
                 ->whereIn('transaction_id', $transactionIds)
-                ->pluck('remain_amount', 'transaction_id');
-
-            foreach ($transactionIds as $index => $id) {
-                $userAmount = $amountsSent[$index] ?? 0;
-                $actualRemain = $transactions[$id] ?? 0;
-
-                if ($userAmount > $actualRemain) {
-                    $validator->errors()->add(
-                        "remain_amounts.$index",
-                        "$userAmount is more than the remain amount"
-                    );
-                }
+                ->sum('remain_amount');
+            $totalPaid = collect($methods)->reduce(function ($carry, $method) {
+                $amount = (float) ($method['amount'] ?? 0);
+                $charge = (float) ($method['charge'] ?? 0);
+                return $carry + ($amount - $charge);
+            }, 0);
+            if (round($totalPaid, 2) > round($totalInvoicesRemain, 2)) {
+                $validator->errors()->add(
+                    'total_paid',
+                    "The total paid amount ($totalPaid) exceeds the total remaining amount of invoices ($totalInvoicesRemain)."
+                );
             }
         });
     }
@@ -77,14 +78,16 @@ class CollectionPaymentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'site_id.required'           => 'Site is required',
-            'site_id.exists'             => 'Site doesn\'t exist',
-            'customer_id.required'       => 'Customer is required',
-            'transaction_ids.*.required' => 'Transaction ID is missing for some items.',
-            'remain_amounts.*.required'  => 'Amount is missing for some items.',
-            'trx_numbers.*.required'     => 'Invoice number is missing for some items.',
-            'due_date.*.required'        => 'Due Date is missing for some items.',
-            'total_amount.required'      => 'Total amount is required',
+            'site_id.required'              => 'Site is required',
+            'customer_id.required'          => 'Customer is required',
+            'transaction_ids.*.required'    => 'Transaction ID is missing for some items.',
+            'trx_numbers.*.required'        => 'Invoice number is missing for some items.',
+            'due_date.*.required'           => 'Due Date is missing for some items.',
+            'total_amount.required'         => 'Total amount is required',
+            'methods.required'              => 'Please provide payment details.',
+            'methods.*.amount.required'     => 'Amount is missing for some payment methods.',
+            'methods.*.amount.min'          => 'Amount must be at least 0.',
+            'methods.*.method_id.required' => 'Payment method type is missing.',
         ];
     }
 }

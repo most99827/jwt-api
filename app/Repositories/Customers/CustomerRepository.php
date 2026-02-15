@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repositories\Customers;
 
+use App\Models\LkpCustomerSite;
+use App\Models\SalesRoute;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
 use App\Models\Views\VantSockView;
@@ -12,25 +14,76 @@ class CustomerRepository
 {
     public static function getCustomers(): Collection
     {
-        return DB::table('FS_REP_CUSTOMERS')
-            ->select(
-                'FS_I_LKP_CUSTOMER_SITES.ADDRESS',
-                'FS_I_LKP_CUSTOMER_SITES.CITY',
-                'FS_I_LKP_CUSTOMERS.CUSTOMER_NAME',
-                'FS_I_LKP_CUSTOMERS.CUSTOMER_CODE',
-                'FS_I_LKP_CUSTOMERS.CLASS_CODE',
-                'FS_I_LKP_CUSTOMERS.PHONE',
-                'FS_I_LKP_CUSTOMERS.CUSTOMER_ID',
-                'FS_SALES_VISITS.BEGIN_DATE',
+
+        $today = now()->format('l');
+        $salesrepId = auth('api')->user()->salesrep_id;
+
+        return DB::table('fs_i_lkp_customer_sites as site')
+            ->join('fs_i_lkp_customers as customer', 'customer.customer_id', '=', 'site.customer_id')
+            ->join('fs_route_customers as route', 'route.site_id', '=', 'site.site_id')
+            ->leftJoin(
+                DB::raw(' (
+                    SELECT *
+                    FROM (
+                        SELECT
+                            v.site_id,
+                            v.created_at,
+                            ROW_NUMBER() OVER (
+                                PARTITION BY v.site_id
+                                ORDER BY v.created_at DESC
+                            ) rn
+                        FROM fs_sales_visits v
+                        WHERE v.end_date IS NOT NULL
+                    )
+                    WHERE rn = 1
+                ) v'),
+                function ($join) {
+                    $join->on('v.site_id', '=', 'site.site_id');
+                }
             )
-            ->join('FS_I_LKP_CUSTOMER_SITES', 'FS_REP_CUSTOMERS.SITE_ID', '=', 'FS_I_LKP_CUSTOMER_SITES.SITE_ID')
-            ->join('FS_I_LKP_CUSTOMERS', 'FS_REP_CUSTOMERS.CUSTOMER_ID', '=', 'FS_I_LKP_CUSTOMERS.CUSTOMER_ID')
-            // ->join('FS_ROUTE_CUSTOMERS', 'FS_REP_CUSTOMERS.CUSTOMER_ID', '=', 'FS_ROUTE_CUSTOMERS.CUSTOMER_ID')
-            // ->join('FS_ROUTE_TERRITORIES', 'FS_ROUTE_CUSTOMERS.TERRITORY_ID', '=', 'FS_ROUTE_TERRITORIES.TERRITORY_ID')
-            ->leftJoin('FS_SALES_VISITS', 'FS_REP_CUSTOMERS.CUSTOMER_ID', '=', 'FS_SALES_VISITS.CUSTOMER_ID')
-            ->where('FS_REP_CUSTOMERS.SALESREP_ID', auth('api')->user()->salesrep_id)
-            ->where('FS_REP_CUSTOMERS.IS_ACTIVE', 'Y')
-            ->get();
+            ->join('fs_sales_routes as sales_route', 'sales_route.route_id', '=', 'route.route_id')
+            ->leftJoin('fs_rep_territories as rep_t', 'rep_t.salesrep_id', '=', 'sales_route.salesrep_id')
+            ->leftJoin('fs_i_lkp_territories as territory', 'territory.territory_id', '=', 'rep_t.territory_id')
+
+            ->where('route.status', 'Y')
+            ->where('sales_route.salesrep_id', $salesrepId)
+
+            ->orderByRaw("CASE WHEN sales_route.route_name = ? THEN 0 ELSE 1 END", [$today])
+            ->orderBy('site.site_id')
+
+            ->select(
+                'sales_route.route_id',
+                'sales_route.route_name',
+
+                'route.route_id as route_route_id',
+                'route.site_id as route_site_id',
+
+                'site.site_id',
+                'site.customer_id',
+                'site.site_code',
+                'site.address',
+                'site.city',
+                'site.latitude',
+                'site.longitude',
+
+                'v.created_at as last_visit_created_at',
+
+                'customer.customer_id as customer_id',
+                'customer.cash_credit',
+                'customer.customer_code',
+                'customer.customer_name',
+                'customer.class_code',
+                'customer.phone',
+
+                'territory.territory_id',
+                'territory.territory_name'
+            )
+            ->get()
+            ->groupBy('site_id')
+            ->map(function ($group) {
+                return $group->first();
+            })
+            ->values();
     }
 
     public static function getCustomerInfo($customerId): ?object

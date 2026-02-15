@@ -16,6 +16,7 @@ use App\Repositories\Visit\VisitRepository;
 use App\Http\Requests\Visit\SaveActivityRequest;
 use App\Services\Visit\SaveVisitActivity;
 use App\Enums\VisitActivity;
+use Illuminate\Http\Request;
 
 class VisitController extends Controller
 {
@@ -32,8 +33,14 @@ class VisitController extends Controller
         ]);
     }
 
-    public function getDetails(CustomerSiteQueryable $customerSiteQueryable, $siteId): JsonResponse
+    public function getDetails(CustomerSiteQueryable $customerSiteQueryable, $siteId, Request $request): JsonResponse
     {
+        if ($request->tab === 'summary') {
+            return $this->sendResponse(data: $customerSiteQueryable->getVisitSummary(siteId: (int)$siteId));
+        } else if ($request->tab === 'history') {
+            return $this->sendResponse(data: $customerSiteQueryable->getVisitHistory(siteId: (int)$siteId));
+        }
+
         return $this->sendResponse(data: [
             'summary' => $customerSiteQueryable->getVisitSummary(siteId: (int)$siteId),
             'history' => $customerSiteQueryable->getVisitHistory(siteId: (int)$siteId)
