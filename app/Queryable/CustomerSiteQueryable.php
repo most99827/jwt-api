@@ -38,11 +38,27 @@ class CustomerSiteQueryable
 
     public function getActiveVisit()
     {
-        return Visit::query()
-            ->where('salesrep_id', auth('api')->user()->salesrep_id)
-            ->where('status', 'IN_PROGRESS')
-            ->whereNull('end_date')
+        $activeVisit = Visit::query()
+            ->select([
+                'fs_sales_visits.*',
+                'site.address',
+                'customer.customer_name',
+                'site.city',
+            ])
+            ->join('fs_i_lkp_customer_sites as site', 'site.site_id', '=', 'fs_sales_visits.site_id')
+            ->join('fs_i_lkp_customers as customer', 'customer.customer_id', '=', 'site.customer_id')
+            ->where('fs_sales_visits.salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('fs_sales_visits.status', 'IN_PROGRESS')
+            ->whereNull('fs_sales_visits.end_date')
             ->first();
+
+        if ($activeVisit) {
+            $activeVisit->duration = Carbon::parse($activeVisit->begin_date)
+                ->diff(Carbon::now())
+                ->format('%H:%I');
+        }
+
+        return $activeVisit;
     }
 
     public function getVisitSummary(int $siteId): array
