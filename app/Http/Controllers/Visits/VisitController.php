@@ -35,12 +35,6 @@ class VisitController extends Controller
 
     public function getDetails(CustomerSiteQueryable $customerSiteQueryable, $siteId, Request $request): JsonResponse
     {
-        if ($request->tab === 'summary') {
-            return $this->sendResponse(data: $customerSiteQueryable->getVisitSummary(siteId: (int)$siteId));
-        } else if ($request->tab === 'history') {
-            return $this->sendResponse(data: $customerSiteQueryable->getVisitHistory(siteId: (int)$siteId));
-        }
-
         return $this->sendResponse(data: [
             'summary' => $customerSiteQueryable->getVisitSummary(siteId: (int)$siteId),
             'history' => $customerSiteQueryable->getVisitHistory(siteId: (int)$siteId)
