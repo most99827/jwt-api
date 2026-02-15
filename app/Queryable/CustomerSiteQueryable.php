@@ -17,7 +17,7 @@ class CustomerSiteQueryable
 {
     public function getCustomerInfo(int $siteId): LkpCustomerSite
     {
-        $customerSite = LkpCustomerSite::query()
+        return LkpCustomerSite::query()
             ->where('site_id', $siteId)
             ->whereHas('customer')
             ->with([
@@ -32,13 +32,8 @@ class CustomerSiteQueryable
                 }
             ])
             ->select('site_id', 'site_code', 'address', 'city', 'customer_id', 'latitude', 'longitude')
+            ->withSum('outstanding as outstanding_amount', 'remain_amount')
             ->first();
-
-        if ($customerSite) {
-            $customerSite->loadSum('outstanding as outstanding_amount', 'remain_amount');
-        }
-
-        return $customerSite;
     }
 
     public function getVisitSummary(int $siteId): array
@@ -114,7 +109,7 @@ class CustomerSiteQueryable
             ->whereHas('customer')
             ->with([
                 'customer' => function ($query) {
-                    $query->select('customer_id', 'price_list_id','customer_code', 'customer_name', 'class_code', 'cash_credit', 'credit_limit');
+                    $query->select('customer_id', 'price_list_id', 'customer_code', 'customer_name', 'class_code', 'cash_credit', 'credit_limit');
                 }
             ])
             ->select('site_id', 'site_code', 'address', 'city', 'customer_id', 'latitude', 'longitude')
