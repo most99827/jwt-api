@@ -20,7 +20,14 @@ class CollectionPaymentAction
             throw new \RuntimeException('User is not a sales representative');
         }
         return DB::transaction(function () use ($data, $salesrepId) {
+
             $collection = $this->createCollection($data, $salesrepId);
+            $this->insertCollectionPayment(
+                $collection->receipt_id,
+                $data['methods'],
+                $data['total_amount'],
+                $salesrepId
+            );
             $insertedCount = $this->attachInvoicesAndUpdateInvoices(
                 $collection->receipt_id,
                 $data['transaction_ids'],
@@ -28,23 +35,24 @@ class CollectionPaymentAction
                 $data['currency_code'],
                 $salesrepId
             );
-//            SaveVisitActivity::execute($data['site_id'], VisitActivity::COLLECTION);
+            SaveVisitActivity::execute($data['site_id'], VisitActivity::COLLECTION, $collection->receipt_id);
             return $insertedCount;
         });
     }
 
+
     private function createCollection(array $data, int $salesrepId)
     {
         return Collection::create([
-            'receipt_num'   => $this->generateReceiptNumber(),
-            'salesrep_id'   => $salesrepId,
-            'customer_id'   => $data['customer_id'],
-            'site_id'       => $data['site_id'] ?? null,
-            'receipt_date'  => now(),
-            'currency_code' => $data['currency_code'],
-            'amount'        => $data['total_amount'],
-            'created_by'    => $salesrepId,
-            'updated_by'    => $salesrepId,
+            'receipt_num'           => $this->generateReceiptNumber(),
+            'salesrep_id'           => $salesrepId,
+            'customer_id'           => $data['customer_id'],
+            'site_id'               => $data['site_id'],
+            'receipt_date'          => now(),
+            'currency_code'         => $data['currency_code'],
+            'amount'                => $data['total_amount'],
+            'created_by'            => $salesrepId,
+            'updated_by'            => $salesrepId,
         ]);
     }
     private function attachInvoicesAndUpdateInvoices(
@@ -75,11 +83,33 @@ class CollectionPaymentAction
             ];
             $this->updateRemainAmount($trxId, $amount);
             $totalInserted++;
-            if ($records !== []) {
-                DB::table('fs_collect_invoices')->insert($records);
-            }
+        }
+        if ($records !== []) {
+            DB::table('fs_collect_invoices')->insert($records);
         }
             return $totalInserted;
+    }
+    private function insertCollectionPayment($collectionId, array $payments, $totalAmount, int $salesrepId)
+    {
+        $dataToInsert = [];
+        foreach ($payments as $payment) {
+            $dataToInsert[] = [
+                'collection_id'     => $collectionId,
+                'collection_amount' => $totalAmount,
+                'reference_no'      => $payment['reference_number'] ?? null,
+                'paid_amount'       => (float) ($payment['amount'] ?? null),
+                'payment_method_id' => $payment['method_id'],
+                'charge'            => $payment['charge'] ?? null,
+                'reference_date'    => now(),
+                'created_by'        => $salesrepId,
+                'updated_by'        => $salesrepId,
+                'created_at'        => now(),
+                'updated_at'        => now()
+            ];
+        }
+        if (!empty($dataToInsert)) {
+            DB::table('fs_collection_payment')->insert($dataToInsert);
+        }
     }
 
     private function updateRemainAmount($trxId, $amount): void
