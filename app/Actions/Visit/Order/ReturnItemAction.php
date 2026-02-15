@@ -52,7 +52,7 @@ final class ReturnItemAction
         return Order::create([
             'site_id' => $data['site_id'],
             'order_number' => 'RTN-'.time(),
-            'price_list_id' => $data['price_list_id'],
+            'price_list_id' => $data['items'][0]['price_list_id'],
             'customer_id' => DB::table('fs_i_lkp_customer_sites')->where('site_id',
                 $data['site_id'])->first()->customer_id,
             'salesrep_id' => auth()->user()->salesrep_id,
