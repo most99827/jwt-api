@@ -41,6 +41,15 @@ class CustomerSiteQueryable
         return $customerSite;
     }
 
+    public function getActiveVisit()
+    {
+        return Visit::query()
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('status', 'IN_PROGRESS')
+            ->whereNull('end_date')
+            ->first();
+    }
+
     public function getVisitSummary(int $siteId): array
     {
         $orders = Order::query()
@@ -114,7 +123,7 @@ class CustomerSiteQueryable
             ->whereHas('customer')
             ->with([
                 'customer' => function ($query) {
-                    $query->select('customer_id', 'price_list_id','customer_code', 'customer_name', 'class_code', 'cash_credit', 'credit_limit');
+                    $query->select('customer_id', 'price_list_id', 'customer_code', 'customer_name', 'class_code', 'cash_credit', 'credit_limit');
                 }
             ])
             ->select('site_id', 'site_code', 'address', 'city', 'customer_id', 'latitude', 'longitude')
