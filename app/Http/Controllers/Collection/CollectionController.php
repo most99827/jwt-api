@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Collection;
 
 use App\Http\Controllers\Controller;
 use App\Services\HelperClasses\ApiResponse;
-use App\Actions\Collection\CollectionPaymentAction;
 use App\Repositories\Collections\CollectionRepository;
-use App\Http\Requests\Collections\CollectionPaymentRequest;
 
 class CollectionController extends Controller
 {
