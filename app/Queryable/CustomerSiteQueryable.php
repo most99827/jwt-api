@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Queryable;
 
+use App\Enums\VisitStatus;
 use App\Models\Collection\Collection;
 use App\Models\LkpCustomerSite;
 use App\Models\Order\Order;
@@ -48,7 +49,7 @@ class CustomerSiteQueryable
             ->join('fs_i_lkp_customer_sites as site', 'site.site_id', '=', 'fs_sales_visits.site_id')
             ->join('fs_i_lkp_customers as customer', 'customer.customer_id', '=', 'site.customer_id')
             ->where('fs_sales_visits.salesrep_id', auth('api')->user()->salesrep_id)
-            ->where('fs_sales_visits.status', 'IN_PROGRESS')
+            ->where('fs_sales_visits.status', VisitStatus::IN_PROGRESS->value)
             ->whereNull('fs_sales_visits.end_date')
             ->first();
 
@@ -155,5 +156,30 @@ class CustomerSiteQueryable
             ->select('V_VAN_STOCK.*', 'fs_customer_prices_v.unit_price', 'fs_customer_prices_v.currency_code')
             ->distinct()
             ->get();
+    }
+
+    public function counter(): array
+    {
+        $progress_visits = Visit::query()
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('status', VisitStatus::IN_PROGRESS->value)
+            ->whereNull('end_date')
+            ->count();
+
+        $completed_visits = Visit::query()
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('status', VisitStatus::COMPLETED->value)
+            ->whereNotNull('end_date')
+            ->count();
+
+        $scheduled_visits = Visit::query()
+            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+            ->count();
+
+        return [
+            'progress_visits' => $progress_visits,
+            'completed_visits' => $completed_visits,
+            'scheduled_visits' => $scheduled_visits,
+        ];
     }
 }
