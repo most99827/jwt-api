@@ -51,7 +51,7 @@ final class ReturnItemAction
     {
         return Order::create([
             'site_id' => $data['site_id'],
-            'order_number' => 'R-'.time(),
+            'order_number' => 'RTN-'.time(),
             'customer_id' => DB::table('fs_i_lkp_customer_sites')->where('site_id',
                 $data['site_id'])->first()->customer_id,
             'salesrep_id' => auth()->user()->salesrep_id,
@@ -98,9 +98,9 @@ final class ReturnItemAction
     private function storeTransaction(Order $order): Transaction
     {
         return Transaction::create([
-            'trx_number' => 'INV-'.time(),
+            'trx_number' => 'CM-'.time(),
             'trx_date' => $order->order_date,
-            'trx_class' => TDXClass::INV->value,
+            'trx_class' => TDXClass::CM->value,
             'customer_id' => $order->customer_id,
             'site_id' => $order->site_id,
             'order_id' => $order->order_id,
