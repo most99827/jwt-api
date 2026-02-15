@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Order\Order;
 use App\Models\Visit\Visit;
 use App\Models\Views\CustomerPriceView;
+use App\Models\Views\SegmentPriceView;
 
 class LkpCustomer extends Model
 {
@@ -25,8 +26,16 @@ class LkpCustomer extends Model
         return $this->hasOne(Visit::class, 'customer_id', 'customer_id')->latestOfMany('visit_id');
     }
 
-    public function prices()
+    public function customerPrices()
     {
         return $this->hasOne(CustomerPriceView::class, 'customer_id', 'customer_id');
+    }
+    public function segmentPrices()
+    {
+        return $this->hasOne(SegmentPriceView::class, 'segment_code', 'class_code');
+    }
+    public function segment()
+    {
+        return $this->belongsTo(Segment::class, 'class_code', 'segment_code');
     }
 }
