@@ -12,6 +12,7 @@ use App\Http\Requests\Visit\StartVisitRequest;
 use App\Http\Requests\Visit\EndVisitRequest;
 use App\Actions\Visit\StartVisitAction;
 use App\Actions\Visit\EndVisitAction;
+use Illuminate\Http\Request;
 
 class VisitController extends Controller
 {
@@ -25,8 +26,14 @@ class VisitController extends Controller
         return $this->sendResponse(data: $customerSiteQueryable->getCustomerInfo(siteId: (int)$siteId));
     }
 
-    public function getDetails(CustomerSiteQueryable $customerSiteQueryable, $siteId): JsonResponse
+    public function getDetails(CustomerSiteQueryable $customerSiteQueryable, $siteId, Request $request): JsonResponse
     {
+        if ($request->tab === 'summary') {
+            return $this->sendResponse(data: $customerSiteQueryable->getVisitSummary(siteId: (int)$siteId));
+        } else if ($request->tab === 'history') {
+            return $this->sendResponse(data: $customerSiteQueryable->getVisitHistory(siteId: (int)$siteId));
+        }
+
         return $this->sendResponse(data: [
             'summary' => $customerSiteQueryable->getVisitSummary(siteId: (int)$siteId),
             'history' => $customerSiteQueryable->getVisitHistory(siteId: (int)$siteId)
