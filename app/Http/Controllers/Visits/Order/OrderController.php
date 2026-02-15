@@ -6,28 +6,21 @@ namespace App\Http\Controllers\Visits\Order;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use App\Models\Views\VantSockView;
 use App\Http\Requests\Visit\Order\CreateOrderRequest;
 use App\Actions\Visit\Order\CreateOrderAction;
 use App\Queryable\CustomerSiteQueryable;
 
 class OrderController extends Controller
 {
-    public function getCustomerInfo(CustomerSiteQueryable $customerSiteQueryable, int $siteId): JsonResponse
+    public function loadPageData(CustomerSiteQueryable $customerSiteQueryable, int $siteId): JsonResponse
     {
-        return $this->sendResponse(data: [
-            'site_info' => $customerSiteQueryable->getOrderCustomerInfo(siteId: $siteId),
-            'sales_rep_name' => auth('api')->user()->first_name . ' ' . auth('api')->user()->last_name
-        ]);
-    }
+        $siteInfo = $customerSiteQueryable->getOrderCustomerInfo(siteId: $siteId);
 
-    public function getVanItems(): JsonResponse
-    {
-        return $this->sendResponse(data: VantSockView::query()
-            ->forSalesRep()
-            ->fromWarehouse()
-            ->available()
-            ->get());
+        return $this->sendResponse(data: [
+            'site_info' => $siteInfo,
+            'sales_rep_name' => auth('api')->user()->first_name . ' ' . auth('api')->user()->last_name,
+            'van_items' => $customerSiteQueryable->getVanItemsByCustomer(customerId: (int)$siteInfo->customer_id)
+        ]);
     }
 
     public function create(CreateOrderAction $createOrderAction, CreateOrderRequest $request): JsonResponse

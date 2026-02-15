@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\DataTables;
 
-use App\DataTables\LoadRequests\ViewRequestsDataTable;
+use App\DataTables\Requests\ViewRequestsDataTable;
 use App\DataTables\Inventory\VanStockDataTable;
 use Exception;
 

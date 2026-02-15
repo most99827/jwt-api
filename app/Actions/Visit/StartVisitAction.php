@@ -52,6 +52,7 @@ class StartVisitAction
             'updated_by' => auth('api')->user()->user_id,
             'created_at' => now(),
             'updated_at' => now(),
+            'is_planned' => $this->data['is_planned'],
         ]);
     }
 }

@@ -13,8 +13,6 @@ use App\Http\Requests\Visit\EndVisitRequest;
 use App\Actions\Visit\StartVisitAction;
 use App\Actions\Visit\EndVisitAction;
 
-use function Laravel\Prompts\info;
-
 class VisitController extends Controller
 {
     public function getSalesRoutes(SalesRouteQueryable $salesRouteQueryable): JsonResponse
@@ -25,6 +23,14 @@ class VisitController extends Controller
     public function getCustomerInfo(CustomerSiteQueryable $customerSiteQueryable, $siteId): JsonResponse
     {
         return $this->sendResponse(data: $customerSiteQueryable->getCustomerInfo(siteId: (int)$siteId));
+    }
+
+    public function getDetails(CustomerSiteQueryable $customerSiteQueryable, $siteId): JsonResponse
+    {
+        return $this->sendResponse(data: [
+            'summary' => $customerSiteQueryable->getVisitSummary(siteId: (int)$siteId),
+            'history' => $customerSiteQueryable->getVisitHistory(siteId: (int)$siteId)
+        ]);
     }
 
     public function start(StartVisitAction $startVisitAction, StartVisitRequest $request): JsonResponse

@@ -3,9 +3,11 @@
 namespace App\Http\Requests\Return;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 use Illuminate\Validation\Rule;
+use App\Models\Visit\Visit;
 
-class ReturnReferencedRequest extends FormRequest
+class ReturnItemRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -29,6 +31,26 @@ class ReturnReferencedRequest extends FormRequest
             'items.*.transaction_id' => ['required', 'integer'],
             'items.*.product_name' => ['required', 'string', 'min:1', 'max:200'],
             'items.*.reason' => ['required', 'string', 'min:1', 'max:200'],
+        ];
+    }
+
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                $activeVisit = Visit::where('site_id', $this->input('site_id'))
+                    ->where('salesrep_id', auth()->user()->salesrep_id)
+                    ->whereNull('end_date')
+                    ->first();
+
+                if (!$activeVisit) {
+                    $validator->errors()->add(
+                        'site_id',
+                        'No active visit found for this site. Please start a visit before processing returns.'
+                    );
+                }
+            }
         ];
     }
 

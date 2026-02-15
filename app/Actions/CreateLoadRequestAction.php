@@ -53,7 +53,7 @@ final class CreateLoadRequestAction
             'request_date' => now(),
             'request_type' => $isUnLoadRequest ? RequestType::RETURNS->value : RequestType::REGULAR->value,
             'direction' => $isUnLoadRequest ? RequestDirection::UNLOAD->value : RequestDirection::LOAD->value,
-            'subinventory_id' => 300000002532044,
+            'subinventory_id' => $this->van?->mainInventory?->subinventory_id,
             'is_latest' => 1,
             'status' => RequestStatus::PENDING_APPROVAL->value
         ]);

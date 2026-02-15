@@ -20,7 +20,7 @@ use App\Models\VanStock;
 use App\Enums\TDXClass;
 use Throwable;
 
-final class ReturnItemReferencedAction
+final class ReturnItemAction
 {
     public function __construct(
         private ?Collection $orderLines = null,
@@ -76,8 +76,8 @@ final class ReturnItemReferencedAction
                 'warehouse_id' => auth()->user()->warehouse_id ?? $this->van?->warehouse_id,
                 'ordered_quantity' => $item['ordered_quantity'],
                 'shipped_quantity' => $item['ordered_quantity'],
-                'ref_invoice_id' => $item['transaction_id'],  // will set to 0 in case unrefrenced
-                'ref_invoice_line_id' => $item['transaction_line_id'], // will set to 0 in case unrefrenced
+                'ref_invoice_id' => $item['transaction_id'],
+                'ref_invoice_line_id' => $item['transaction_line_id'],
                 'return_reason' => $item['reason'],
                 'uom_id' => $item['uom_id'],
                 'unit_price' => $item['unit_price'],
@@ -173,23 +173,37 @@ final class ReturnItemReferencedAction
     {
         $vanStockLines = [];
         foreach ($this->orderLines as $item) {
-            $vanStockLines[] = [
-                'van_id' => $this->van?->van_id,
-                'product_id' => $item->product_id,
-                'warehouse_id' => $item->warehouse_id,
-                'prim_quantity' => $item->ordered_quantity,
-                'prim_uom_id' => $item->uom_id,
-                'sec_quantity' => $item->ordered_quantity_by_secondary,
-                'sec_uom_id' => $item->secondary_uom_id,
-                'receive_date' => now(),
-                'source_code' => StockSource::WAREHOUSE->value,
-                'created_by' => $item->created_by,
-                'updated_by' => $item->updated_by,
-                'created_at' => $item->created_at,
-                'updated_at' => $item->updated_at,
-            ];
+
+            $existLine = VanStock::firstWhere(['product_id' => $item->product_id, 'source_code' => StockSource::CUSTOMER->value]);
+
+            if ($existLine) {
+                $existLine->update([
+                    'prim_quantity' => $existLine->prim_quantity + $item->ordered_quantity,
+                    'sec_quantity' => $existLine->sec_quantity + $item->ordered_quantity_by_secondary,
+                    'updated_by' => $item->updated_by,
+                    'updated_at' => now()
+                ]);
+            } else {
+                $vanStockLines[] = [
+                    'van_id' => $this->van?->van_id,
+                    'product_id' => $item->product_id,
+                    'warehouse_id' => $item->warehouse_id,
+                    'prim_quantity' => $item->ordered_quantity,
+                    'prim_uom_id' => $item->uom_id,
+                    'sec_quantity' => $item->ordered_quantity_by_secondary,
+                    'sec_uom_id' => $item->secondary_uom_id,
+                    'receive_date' => now(),
+                    'source_code' => StockSource::CUSTOMER->value,
+                    'created_by' => $item->created_by,
+                    'updated_by' => $item->updated_by,
+                    'created_at' => $item->created_at,
+                    'updated_at' => $item->updated_at,
+                ];
+            }
         }
 
-        DB::table('fs_van_stock')->insert($vanStockLines);
+        if ($vanStockLines) {
+            VanStock::insert($vanStockLines);
+        }
     }
 }
