@@ -6,12 +6,13 @@ namespace App\Queryable;
 
 use App\Models\Collection\Collection;
 use App\Models\LkpCustomerSite;
+use App\Models\LkpCustomer;
 use App\Models\Order\Order;
 use App\Models\Transaction\Transaction;
 use App\Models\Views\VantSockView;
-use Illuminate\Support\Facades\DB;
 use App\Models\Visit\Visit;
 use Carbon\Carbon;
+
 
 class CustomerSiteQueryable
 {
@@ -109,25 +110,42 @@ class CustomerSiteQueryable
             ->whereHas('customer')
             ->with([
                 'customer' => function ($query) {
-                    $query->select('customer_id', 'price_list_id', 'customer_code', 'customer_name', 'class_code', 'cash_credit', 'credit_limit');
+                    $query->select('customer_id', 'price_list_id', 'customer_code', 'customer_name', 'class_code', 'cash_credit', 'credit_limit')
+                        ->with([
+                            'segment' => function ($q) {
+                                $q->select('segment_code', 'price_list_id');
+                            }
+                        ]);
                 }
             ])
             ->select('site_id', 'site_code', 'address', 'city', 'customer_id', 'latitude', 'longitude')
             ->first();
     }
 
-    public function getVanItemsByCustomer(int $customerId): \Illuminate\Support\Collection
+    public function getVanItemsByCustomer(LkpCustomer $customer): \Illuminate\Support\Collection
     {
-        return VantSockView::query()
+        $vanStock = VantSockView::query()
             ->forSalesRep()
             ->fromWarehouse()
-            ->available()
-            ->leftJoin('fs_customer_prices_v', function ($join) use ($customerId) {
-                $join->on('V_VAN_STOCK.product_id', '=', 'fs_customer_prices_v.product_id')
-                    ->on('V_VAN_STOCK.warehouse_id', '=', 'fs_customer_prices_v.warehouse_id')
-                    ->where('fs_customer_prices_v.customer_id', '=', $customerId);
+            ->available();
+
+        if ($customer->price_list_id) {
+            return $vanStock->join('fs_customer_prices_v', function ($join) use ($customer) {
+                $join->on('v_van_stock.product_id', '=', 'fs_customer_prices_v.product_id')
+                    ->on('v_van_stock.warehouse_id', '=', 'fs_customer_prices_v.warehouse_id')
+                    ->where('fs_customer_prices_v.customer_id', '=', $customer->customer_id);
             })
-            ->select('V_VAN_STOCK.*', 'fs_customer_prices_v.unit_price', 'fs_customer_prices_v.currency_code')
+                ->select('v_van_stock.*', 'fs_customer_prices_v.unit_price', 'fs_customer_prices_v.currency_code')
+                ->distinct()
+                ->get();
+        }
+
+        return $vanStock->join('fs_segment_prices_v', function ($join) use ($customer) {
+            $join->on('v_van_stock.product_id', '=', 'fs_segment_prices_v.product_id')
+                ->on('v_van_stock.warehouse_id', '=', 'fs_segment_prices_v.warehouse_id')
+                ->where('fs_segment_prices_v.segment_code', '=', $customer->class_code);
+        })
+            ->select('v_van_stock.*', 'fs_segment_prices_v.unit_price', 'fs_segment_prices_v.currency_code')
             ->distinct()
             ->get();
     }

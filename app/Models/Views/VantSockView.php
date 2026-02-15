@@ -7,7 +7,7 @@ use App\Enums\StockSource;
 
 class VantSockView extends Model
 {
-    protected $table = 'V_VAN_STOCK';
+    protected $table = 'v_van_stock';
 
     public function scopeForSalesRep($query)
     {
