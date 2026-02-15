@@ -62,4 +62,10 @@ class VisitController extends Controller
         );
         return $this->sendResponse(message: 'Activity saved successfully');
     }
+
+    public function checkActive(CustomerSiteQueryable $customerSiteQueryable): JsonResponse
+    {
+        $activeVisit = $customerSiteQueryable->getActiveVisit();
+        return $this->sendResponse(data: ['active_visit' => $activeVisit]);
+    }
 }
