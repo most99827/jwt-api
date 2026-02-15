@@ -12,6 +12,11 @@ use App\Http\Requests\Visit\StartVisitRequest;
 use App\Http\Requests\Visit\EndVisitRequest;
 use App\Actions\Visit\StartVisitAction;
 use App\Actions\Visit\EndVisitAction;
+use App\Repositories\Visit\VisitRepository;
+use App\Http\Requests\Visit\SaveActivityRequest;
+use App\Services\Visit\SaveVisitActivity;
+use App\Enums\VisitActivity;
+use Illuminate\Http\Request;
 
 class VisitController extends Controller
 {
@@ -20,12 +25,15 @@ class VisitController extends Controller
         return $this->sendResponse(data: $salesRouteQueryable->salesRouteActiveForSalesRep());
     }
 
-    public function getCustomerInfo(CustomerSiteQueryable $customerSiteQueryable, $siteId): JsonResponse
+    public function loadStartPage(CustomerSiteQueryable $customerSiteQueryable, VisitRepository $visitRepository, $siteId): JsonResponse
     {
-        return $this->sendResponse(data: $customerSiteQueryable->getCustomerInfo(siteId: (int)$siteId));
+        return $this->sendResponse(data: [
+            'customer_info' => $customerSiteQueryable->getCustomerInfo(siteId: (int)$siteId),
+            'sales_activities' => $visitRepository->getSalesActivities()
+        ]);
     }
 
-    public function getDetails(CustomerSiteQueryable $customerSiteQueryable, $siteId): JsonResponse
+    public function getDetails(CustomerSiteQueryable $customerSiteQueryable, $siteId, Request $request): JsonResponse
     {
         return $this->sendResponse(data: [
             'summary' => $customerSiteQueryable->getVisitSummary(siteId: (int)$siteId),
@@ -43,5 +51,15 @@ class VisitController extends Controller
     {
         $startVisitAction->execute(siteId: (int)$request->validated()['site_id']);
         return $this->sendResponse();
+    }
+
+    public function saveActivity(SaveActivityRequest $request): JsonResponse
+    {
+        SaveVisitActivity::execute(
+            siteId: (int)$request->validated()['site_id'],
+            activityCode: VisitActivity::from($request->validated()['activity_code']),
+            moduleId: null
+        );
+        return $this->sendResponse(message: 'Activity saved successfully');
     }
 }

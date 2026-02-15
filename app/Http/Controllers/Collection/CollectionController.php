@@ -4,13 +4,11 @@ namespace App\Http\Controllers\Collection;
 
 use App\Http\Controllers\Controller;
 use App\Services\HelperClasses\ApiResponse;
-use App\Actions\Collection\CollectionPaymentAction;
 use App\Repositories\Collections\CollectionRepository;
-use App\Http\Requests\Collections\CollectionPaymentRequest;
 
 class CollectionController extends Controller
 {
-    public function getCustomersSite($site_id, CollectionRepository $collectionRepository)
+    public function __invoke($site_id, CollectionRepository $collectionRepository)
     {
         return ApiResponse::sendResponse(
             data: $collectionRepository->getCollectionsSite($site_id),

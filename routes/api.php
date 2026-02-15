@@ -85,10 +85,11 @@ Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt.refresh
 
 Route::prefix('visits')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
     Route::get('sales-routes', [VisitController::class, 'getSalesRoutes'])->name('visits.sales-routes');
-    Route::get('customer-info/{site_id}', [VisitController::class, 'getCustomerInfo'])->name('visits.customer-info');
+    Route::get('load-start-page/{site_id}', [VisitController::class, 'loadStartPage'])->name('visits.load-start-page');
     Route::get('details/{site_id}', [VisitController::class, 'getDetails'])->name('visits.details');
     Route::post('start', [VisitController::class, 'start'])->name('visits.start');
     Route::post('end', [VisitController::class, 'end'])->name('visits.end');
+    Route::post('save-activity', [VisitController::class, 'saveActivity'])->name('visits.save-activity');
 });
 
 Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
@@ -96,8 +97,8 @@ Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function 
     Route::post('create', [OrderController::class, 'create'])->name('order.create');
 });
 
-Route::prefix('collections')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
-    Route::get('/{site_id}', [CollectionController::class, 'getCustomersSite'])->name('collections.site');
-    Route::post('/pay', [PaymentController::class,'pay'])->name('payment.pay');
+Route::prefix('collections')->middleware(['auth:api'])->group(function () {
+    Route::get('/payment-methods', [PaymentController::class,'getPaymentMethods'])->name('collections.payment.methods');
+    Route::post('/pay', [PaymentController::class,'pay'])->name('collection.payment.pay');
+    Route::get('/{site_id}',CollectionController::class)->whereNumber('site_id')->name('collections.site');
 });
-Route::get('get/payment-methods', [PaymentController::class,'getPaymentMethods'])->name('payment.methods');
