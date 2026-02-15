@@ -10,19 +10,19 @@ use App\Enums\VisitActivity as VisitActivityEnum;
 
 class SaveVisitActivity
 {
-    public static function execute(int $siteId, VisitActivityEnum $activityCode, int $moduleId): void
+    public static function execute(int $siteId, VisitActivityEnum $activityCode, int|null $moduleId): void
     {
         $visit = self::getVisit($siteId);
         self::storeActivity($visit, $activityCode, $moduleId);
     }
 
-    private static function storeActivity(Visit $visit, VisitActivityEnum $activityCode, int $moduleId)
+    private static function storeActivity(Visit $visit, VisitActivityEnum $activityCode, int|null $moduleId)
     {
         VisitActivity::create([
             'visit_id' => $visit->visit_id,
             'activity_id' => $activityCode->id(),
             'module_code' => $activityCode->value,
-            'module_id' => $moduleId,
+            'module_id' => $moduleId ?? null,
             'created_at' => now(),
             'updated_at' => now(),
             'created_by' => auth('api')->id(),
