@@ -35,7 +35,7 @@ class CollectionPaymentAction
                 $data['currency_code'],
                 $salesrepId
             );
-            SaveVisitActivity::execute($data['site_id'], VisitActivity::COLLECTION, $collection->receipt_id);
+            SaveVisitActivity::execute($data['site_id'], VisitActivity::COLLECTION->value, $collection->receipt_id);
             return $insertedCount;
         });
     }
