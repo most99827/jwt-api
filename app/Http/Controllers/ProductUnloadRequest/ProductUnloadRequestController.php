@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\ProductUnloadRequest;
 
+use App\Enums\SourceCode;
 use App\Http\Requests\LoadRequest\LoadRequestStore;
 use App\Actions\CreateLoadRequestAction;
 use App\Http\Controllers\Controller;
+use App\Models\Views\VantSockView;
 use Illuminate\Http\JsonResponse;
 use App\Models\UomConversion;
 use App\Models\Lookups;
@@ -14,18 +16,13 @@ use Throwable;
 
 class ProductUnloadRequestController extends Controller
 {
-    public function getReturnReasons(): JsonResponse
+    public function getUnloadRequestsData(): JsonResponse
     {
         return $this->sendResponse(data: [
             'return_reason' => Lookups::lookupType('ORDER_RETURN_REASON')->get(),
+            'products' => VantSockView::forSalesRep()->available()->get(),
+            'source_code' => SourceCode::cases(),
         ]);
-    }
-
-    public function getProductUoms($productId): JsonResponse
-    {
-        return $this->sendResponse(data: [
-            'available_uom' => UomConversion::getUniqueUomsForProduct($productId),
-        ], message: 'success');
     }
 
     /**

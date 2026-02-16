@@ -31,15 +31,16 @@ final class CreateLoadRequestAction
      */
     public function handle(array $data, bool $isUnLoadRequest = false): int
     {
-       return DB::transaction(callback: function () use ($data, $isUnLoadRequest) {
-            $salesRequest = $this->createLoadRequest($isUnLoadRequest);
+        return DB::transaction(callback: function () use ($data, $isUnLoadRequest) {
+            $sourceCode = $data['products'][0]['source_code'] ?? null;
+            $salesRequest = $this->createLoadRequest($isUnLoadRequest, $sourceCode);
             $this->createLoadRequestLines($salesRequest, $data);
             $this->sendSupervisorNotification($salesRequest);
-           return $salesRequest->getKey();
+            return $salesRequest->getKey();
         }, attempts: 5);
     }
 
-    private function createLoadRequest(bool $isUnLoadRequest): SalesRequest
+    private function createLoadRequest(bool $isUnLoadRequest, $sourceCode): SalesRequest
     {
         $maxSequence = SalesRequest::max('request_id') + 1;
         $suffix = $isUnLoadRequest ? 'ULR-' : 'LR-';
@@ -51,11 +52,12 @@ final class CreateLoadRequestAction
             'van_id' => $this->van?->van_id,
             'warehouse_id' => $this->van?->warehouse_id,
             'request_date' => now(),
-            'request_type' => $isUnLoadRequest ? RequestType::RETURNS->value : RequestType::REGULAR->value,
+            'request_type' => RequestType::REGULAR->value,
             'direction' => $isUnLoadRequest ? RequestDirection::UNLOAD->value : RequestDirection::LOAD->value,
-            'subinventory_id' => $this->van?->mainInventory?->subinventory_id,
+            'subinventory_id' => $this->van?->mainInventory?->subinventory_id ?? 300000004734186,
             'is_latest' => 1,
-            'status' => RequestStatus::PENDING_APPROVAL->value
+            'status' => RequestStatus::PENDING_APPROVAL->value,
+            'source_code' => $isUnLoadRequest ? $sourceCode : null,
         ]);
     }
 
@@ -64,6 +66,7 @@ final class CreateLoadRequestAction
         $maxSequence = 1;
         $bulkProducts = [];
         $warehouseId = $this->van?->warehouse_id;
+        $this->source_code = $data['products'][0]['source_code'] ?? null;
         foreach ($data['products'] as $dataProduct) {
             $bulkProducts[] = [
                 'request_id' => $loadRequest->request_id,
