@@ -10,38 +10,66 @@ use Illuminate\Http\Request;
 
 class ProductDataTable extends DataTables
 {
-    protected array $selectedColumns = [
-        'v_products.product_id',
-        'v_products.product_code',
-        'v_products.product_name',
-        'v_products.inv_category'
+    public array $selectedColumns = [
+        'fs_i_lkp_products.product_id',
+        'fs_i_lkp_products.product_code',
+        'fs_i_lkp_products.product_name',
+        'fs_i_lkp_products.inv_category'
     ];
 
-    protected array $orderColumns = [
-        'v_products.product_code',
-        'v_products.product_name',
-        'v_products.inv_category'
+    public array $orderColumns = [
+        'fs_i_lkp_products.product_code',
+        'fs_i_lkp_products.product_name',
+        'fs_i_lkp_products.inv_category'
     ];
 
-    protected array $searchColumns = [
-        'v_products.product_code',
-        'v_products.product_name',
-        'v_products.inv_category'
+    public array $searchColumns = [
+        'fs_i_lkp_products.product_code',
+        'fs_i_lkp_products.product_name',
+        'fs_i_lkp_products.inv_category'
     ];
 
     public function __construct(Request $request)
     {
         parent::__construct($request);
+        $this->setSelectedColumns();
+    }
+
+    private function setSelectedColumns(): void
+    {
+        $priceListId = $this->request->integer('price_list_id');
+        if ($priceListId > 0) {
+            $this->selectedColumns = array_merge(
+                $this->selectedColumns,
+                [
+                    'fs_customer_prices_v.uom_code',
+                    'fs_customer_prices_v.unit_price',
+                    'fs_customer_prices_v.list_name',
+                    'fs_customer_prices_v.currency_code',
+                ]
+            );
+
+        } elseif ($priceListId === 0) {
+            $this->selectedColumns = array_merge(
+                $this->selectedColumns,
+                [
+                    'fs_segment_prices_v.uom_code',
+                    'fs_segment_prices_v.unit_price',
+                    'fs_segment_prices_v.list_name',
+                    DB::raw('NULL as currency_code'),
+                ]
+            );
+        }
     }
 
     protected function query(): Builder
     {
-        return DB::table('v_products')->distinct()->where('warehouse_id',auth()->user()->warehouse_id);
+        return DB::table('fs_i_lkp_products')->distinct()->where('fs_i_lkp_products.warehouse_id', auth()->user()->warehouse_id);
     }
 
     protected function getTotalRecords(): int
     {
-        $query = $this->query()->select(DB::raw('COUNT(DISTINCT product_id) as rows_count'));
+        $query = $this->query()->select(DB::raw('COUNT(DISTINCT fs_i_lkp_products.product_id) as rows_count'));
         $this->handleSearchQuery($query);
         return (int) $query->first()->rows_count;
     }
@@ -76,11 +104,19 @@ class ProductDataTable extends DataTables
 
     protected function handleCustomSearchQuery($query)
     {
-        return $query->when($this->request->integer('customer_id'), function ($query, $customerId) {
-            return $query->where('v_products.customer_id', $customerId);
-        })
-            ->when($this->request->integer('product_id'), function ($query, $productId) {
-                return $query->where('v_products.product_id', $productId);
+        return $query
+            ->when($this->request->integer('price_list_id') > 0, function ($query, $priceListId) {
+                $query->join('fs_customer_prices_v', function ($join) use ($priceListId) {
+                    $join->on('fs_i_lkp_products.product_id', '=', 'fs_customer_prices_v.product_id')
+                        ->on('fs_i_lkp_products.warehouse_id', '=', 'fs_customer_prices_v.warehouse_id');
+                });
+            })
+            ->when($this->request->integer('price_list_id') === 0, function ($query) {
+                $query->join('fs_segment_prices_v', function ($join) {
+                    $join->on('fs_i_lkp_products.product_id', '=', 'fs_segment_prices_v.product_id')
+                        ->on('fs_i_lkp_products.warehouse_id', '=', 'fs_segment_prices_v.warehouse_id')
+                        ->where('fs_segment_prices_v.segment_code','=',$this->request->string('class_code')->value());
+                });
             });
     }
 
