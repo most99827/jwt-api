@@ -29,7 +29,9 @@ class CustomerSelectData extends SelectDataSharedLogic
         return [
             'fs_i_lkp_customers.customer_id',
             'fs_i_lkp_customers.customer_code',
-            'fs_i_lkp_customers.customer_name'
+            'fs_i_lkp_customers.customer_name',
+            'fs_i_lkp_customers.price_list_id',
+            'fs_i_lkp_customers.class_code'
         ];
     }
 
@@ -39,6 +41,8 @@ class CustomerSelectData extends SelectDataSharedLogic
             return [
                 'id'    => $record->customer_id,
                 'text'  => $record->customer_name .'-'. $record->customer_code,
+                'price' => $record->price_list_id,
+                'class' => $record->class_code
             ];
         })->toArray();
     }
