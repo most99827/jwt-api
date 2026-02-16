@@ -91,7 +91,6 @@ Route::prefix('visits')->middleware(['auth:api', 'jwt.refresh'])->group(function
     Route::post('end', [VisitController::class, 'end'])->name('visits.end');
     Route::post('save-activity', [VisitController::class, 'saveActivity'])->name('visits.save-activity');
     Route::post('check-active', [VisitController::class, 'checkActive'])->name('visits.check-active');
-    Route::post('counter', [VisitController::class, 'counter'])->name('visits.counter');
 });
 
 Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
