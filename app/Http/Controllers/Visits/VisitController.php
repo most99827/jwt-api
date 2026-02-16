@@ -20,9 +20,13 @@ use Illuminate\Http\Request;
 
 class VisitController extends Controller
 {
-    public function getSalesRoutes(SalesRouteQueryable $salesRouteQueryable): JsonResponse
+    public function getSalesRoutes(SalesRouteQueryable $salesRouteQueryable, CustomerSiteQueryable $customerSiteQueryable): JsonResponse
     {
-        return $this->sendResponse(data: $salesRouteQueryable->salesRouteActiveForSalesRep());
+        return $this->sendResponse(data: [
+            'sales_routes' => $salesRouteQueryable->salesRouteActiveForSalesRep(),
+            'active_visit' => $customerSiteQueryable->getActiveVisit(),
+            'counter_data' => $customerSiteQueryable->counter()
+        ]);
     }
 
     public function loadStartPage(CustomerSiteQueryable $customerSiteQueryable, VisitRepository $visitRepository, $siteId): JsonResponse
@@ -61,5 +65,18 @@ class VisitController extends Controller
             moduleId: null
         );
         return $this->sendResponse(message: 'Activity saved successfully');
+    }
+
+    public function checkActive(CustomerSiteQueryable $customerSiteQueryable): JsonResponse
+    {
+        $activeVisit = $customerSiteQueryable->getActiveVisit();
+        return $this->sendResponse(data: ['active_visit' => $activeVisit]);
+    }
+
+
+    public function counter(CustomerSiteQueryable $customerSiteQueryable): JsonResponse
+    {
+        $data = $customerSiteQueryable->counter();
+        return $this->sendResponse(data: $data);
     }
 }
