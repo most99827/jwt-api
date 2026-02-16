@@ -20,9 +20,13 @@ use Illuminate\Http\Request;
 
 class VisitController extends Controller
 {
-    public function getSalesRoutes(SalesRouteQueryable $salesRouteQueryable): JsonResponse
+    public function getSalesRoutes(SalesRouteQueryable $salesRouteQueryable, CustomerSiteQueryable $customerSiteQueryable): JsonResponse
     {
-        return $this->sendResponse(data: $salesRouteQueryable->salesRouteActiveForSalesRep());
+        return $this->sendResponse(data: [
+            'sales_routes' => $salesRouteQueryable->salesRouteActiveForSalesRep(),
+            'active_visit' => $customerSiteQueryable->getActiveVisit(),
+            'counter_data' => $customerSiteQueryable->counter()
+        ]);
     }
 
     public function loadStartPage(CustomerSiteQueryable $customerSiteQueryable, VisitRepository $visitRepository, $siteId): JsonResponse

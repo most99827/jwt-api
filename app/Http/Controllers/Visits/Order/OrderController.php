@@ -16,10 +16,14 @@ class OrderController extends Controller
     {
         $siteInfo = $customerSiteQueryable->getOrderCustomerInfo(siteId: $siteId);
 
+        if (!$siteInfo) {
+            return $this->sendResponse(message: 'Site not found', code: 404);
+        }
+
         return $this->sendResponse(data: [
             'site_info' => $siteInfo,
             'sales_rep_name' => auth('api')->user()->first_name . ' ' . auth('api')->user()->last_name,
-            'van_items' => $customerSiteQueryable->getVanItemsByCustomer(customerId: (int)$siteInfo->customer_id)
+            'van_items' => $customerSiteQueryable->getVanItemsByCustomer(customer: $siteInfo->customer)
         ]);
     }
 
