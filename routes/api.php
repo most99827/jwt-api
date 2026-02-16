@@ -8,7 +8,6 @@ use App\Http\Controllers\LoadRequest\ManageLoadRequestController;
 use App\Http\Controllers\ProductUnloadRequest\ProductUnloadRequestController;
 use App\Http\Controllers\Return\ReturnItemController;
 use App\Http\Controllers\Search\ProductLoadRequestSearchController;
-use App\Http\Controllers\Search\UnloadProductRequestSearchController;
 use App\Http\Controllers\SelectDataController;
 use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\TransactionLine\TransactionLineController;
@@ -56,8 +55,8 @@ Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt.refresh'])->name('g
 Route::get('transactions/lines/{transactionId?}', TransactionLineController::class)->middleware(['auth:api', 'jwt.refresh']);
 Route::post('return/lines', ReturnItemController::class)->middleware(['auth:api', 'jwt.refresh']);
 
-Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api']], function () {
-    Route::get('', [ProductUnloadRequestController::class, 'getUnloadRequestsData']);
+Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
+    Route::get('/', [ProductUnloadRequestController::class, 'getUnloadRequestsData']);
     Route::post('/submit-unload-request', [ProductUnloadRequestController::class, 'submitUnloadRequest']);
 });
 
@@ -97,7 +96,7 @@ Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function 
 });
 
 Route::prefix('collections')->middleware(['auth:api'])->group(function () {
-    Route::get('/payment-methods', [PaymentController::class,'getPaymentMethods'])->name('collections.payment.methods');
-    Route::post('/pay', [PaymentController::class,'pay'])->name('collection.payment.pay');
+    Route::get('/payment-methods', [PaymentController::class, 'getPaymentMethods'])->name('collections.payment.methods');
+    Route::post('/pay', [PaymentController::class, 'pay'])->name('collection.payment.pay');
     Route::get('/{site_id}', CollectionController::class)->whereNumber('site_id')->name('collections.site');
 });
