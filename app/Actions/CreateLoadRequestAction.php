@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
+use App\Enums\SourceCode;
 use App\Notifications\RequestCreatedNotification;
 use App\Constants\RequestLineVersion;
 use Illuminate\Support\Facades\Auth;
@@ -52,12 +53,11 @@ final class CreateLoadRequestAction
             'van_id' => $this->van?->van_id,
             'warehouse_id' => $this->van?->warehouse_id,
             'request_date' => now(),
-            'request_type' => RequestType::REGULAR->value,
+            'request_type' => $this->getRequestType($isUnLoadRequest, $sourceCode),
             'direction' => $isUnLoadRequest ? RequestDirection::UNLOAD->value : RequestDirection::LOAD->value,
             'subinventory_id' => $this->van?->mainInventory?->subinventory_id ?? 300000004734186,
             'is_latest' => 1,
             'status' => RequestStatus::PENDING_APPROVAL->value,
-            'source_code' => $isUnLoadRequest ? $sourceCode : null,
         ]);
     }
 
@@ -96,5 +96,17 @@ final class CreateLoadRequestAction
     {
         $supervisor = User::firstWhere('user_id', auth()->user()->supervisor_id);
         $supervisor?->notify(new RequestCreatedNotification($salesRequest));
+    }
+
+    private function getRequestType(bool $isUnLoadRequest, ?string $sourceCode): string
+    {
+        if (!$isUnLoadRequest) {
+            return RequestType::REGULAR->value;
+        }
+
+        return match ($sourceCode) {
+            SourceCode::WAREHOUSE->value => RequestType::REGULAR->value,
+            SourceCode::CUSTOMER->value  => RequestType::RETURNS->value,
+        };
     }
 }
