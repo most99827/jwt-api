@@ -197,7 +197,8 @@ class CustomerSiteQueryable
             ->whereNotNull('fs_sales_visits.end_date')
             ->whereDate('fs_sales_visits.created_at', Carbon::now()->toDateString())
             ->where('fs_sales_visits.is_planned', 'Y')
-            ->count();
+            ->distinct('fs_sales_visits.site_id')
+            ->count('fs_sales_visits.site_id');
 
         $scheduled_visits = SalesRoute::query()
             ->where('fs_sales_routes.salesrep_id', auth('api')->user()->salesrep_id)
