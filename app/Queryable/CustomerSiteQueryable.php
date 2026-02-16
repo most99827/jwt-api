@@ -9,6 +9,7 @@ use App\Models\Collection\Collection;
 use App\Models\LkpCustomerSite;
 use App\Models\LkpCustomer;
 use App\Models\Order\Order;
+use App\Models\SalesRoute;
 use App\Models\Transaction\Transaction;
 use App\Models\Views\VantSockView;
 use App\Models\Visit\Visit;
@@ -185,13 +186,28 @@ class CustomerSiteQueryable
             ->count();
 
         $completed_visits = Visit::query()
-            ->where('salesrep_id', auth('api')->user()->salesrep_id)
-            ->where('status', VisitStatus::COMPLETED->value)
-            ->whereNotNull('end_date')
+            ->where('fs_sales_visits.salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('fs_sales_visits.status', VisitStatus::COMPLETED->value)
+            ->join('fs_sales_routes as sales_route', function ($join) {
+                $join->on('sales_route.route_id', '=', 'fs_sales_visits.route_id')
+                    ->where('sales_route.salesrep_id', '=', auth('api')->user()->salesrep_id)
+                    ->where('sales_route.route_name', now()->format('l'))
+                    ->where('sales_route.status', 'Y');
+            })
+            ->whereNotNull('fs_sales_visits.end_date')
+            ->whereDate('fs_sales_visits.created_at', Carbon::now()->toDateString())
+            ->where('fs_sales_visits.is_planned', 'Y')
             ->count();
 
-        $scheduled_visits = Visit::query()
-            ->where('salesrep_id', auth('api')->user()->salesrep_id)
+        $scheduled_visits = SalesRoute::query()
+            ->where('fs_sales_routes.salesrep_id', auth('api')->user()->salesrep_id)
+            ->where('fs_sales_routes.route_name', now()->format('l'))
+            ->where('fs_sales_routes.status', 'Y')
+            ->join('fs_route_customers as route', function ($join) {
+                $join->on('route.route_id', '=', 'fs_sales_routes.route_id')
+                    ->where('route.status', 'Y');
+            })
+            ->select('route.site_id')
             ->count();
 
         return [
