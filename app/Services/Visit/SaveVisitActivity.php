@@ -7,22 +7,21 @@ namespace App\Services\Visit;
 use App\Models\Visit\Visit;
 use App\Models\Visit\VisitActivity;
 use App\Models\Activity;
-use App\Enums\VisitActivity as VisitActivityEnum;
 
 class SaveVisitActivity
 {
-    public static function execute(int $siteId, VisitActivityEnum $activityCode, int|null $moduleId): void
+    public static function execute(int $siteId, string $activityCode, int|null $moduleId): void
     {
         $visit = self::getVisit($siteId);
         self::storeActivity($visit, $activityCode, $moduleId);
     }
 
-    private static function storeActivity(Visit $visit, VisitActivityEnum $activityCode, int|null $moduleId)
+    private static function storeActivity(Visit $visit, string $activityCode, int|null $moduleId)
     {
         VisitActivity::create([
             'visit_id' => $visit->visit_id,
-            'activity_id' => self::getActivity($activityCode->value)->activity_id,
-            'module_code' => $activityCode->value,
+            'activity_id' => self::getActivity($activityCode)->activity_id,
+            'module_code' => $activityCode,
             'module_id' => $moduleId ?? null,
             'created_at' => now(),
             'updated_at' => now(),

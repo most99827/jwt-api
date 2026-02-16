@@ -34,7 +34,7 @@ class CreateOrderAction
 
             SaveVisitActivity::execute(
                 $dto->siteId,
-                VisitActivity::ORDER,
+                VisitActivity::ORDER->value,
                 $order->order_id
             );
 

@@ -162,7 +162,7 @@ class CustomerSiteQueryable
                     ->on('v_van_stock.warehouse_id', '=', 'fs_customer_prices_v.warehouse_id')
                     ->where('fs_customer_prices_v.customer_id', '=', $customer->customer_id);
             })
-                ->select('v_van_stock.*', 'fs_customer_prices_v.unit_price', 'fs_customer_prices_v.currency_code')
+                ->select('v_van_stock.*', 'fs_customer_prices_v.unit_price', 'fs_customer_prices_v.currency_code', 'fs_customer_prices_v.price_uom_code', 'fs_customer_prices_v.price_uom_id')
                 ->distinct()
                 ->get();
         }
@@ -172,7 +172,7 @@ class CustomerSiteQueryable
                 ->on('v_van_stock.warehouse_id', '=', 'fs_segment_prices_v.warehouse_id')
                 ->where('fs_segment_prices_v.segment_code', '=', $customer->class_code);
         })
-            ->select('v_van_stock.*', 'fs_segment_prices_v.unit_price', 'fs_segment_prices_v.currency_code')
+            ->select('v_van_stock.*', 'fs_segment_prices_v.unit_price', 'fs_segment_prices_v.currency_code', 'fs_segment_prices_v.price_uom_code', 'fs_segment_prices_v.price_uom_id')
             ->distinct()
             ->get();
     }

@@ -43,7 +43,7 @@ final class ReturnItemAction
             $this->createVanStockTransactions();
             $transaction = $this->storeTransaction($orderCreated);
             $this->storeTransactionLines($transaction);
-            SaveVisitActivity::execute((int) $data['site_id'], VisitActivity::RETURN, $orderCreated->getKey());
+            SaveVisitActivity::execute((int) $data['site_id'], VisitActivity::RETURN->value, $orderCreated->getKey());
         }, attempts: 5);
     }
 
