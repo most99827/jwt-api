@@ -6,6 +6,7 @@ namespace App\Services\Visit;
 
 use App\Models\Visit\Visit;
 use App\Models\Visit\VisitActivity;
+use App\Models\Activity;
 use App\Enums\VisitActivity as VisitActivityEnum;
 
 class SaveVisitActivity
@@ -20,7 +21,7 @@ class SaveVisitActivity
     {
         VisitActivity::create([
             'visit_id' => $visit->visit_id,
-            'activity_id' => $activityCode->id(),
+            'activity_id' => self::getActivity($activityCode->value)->activity_id,
             'module_code' => $activityCode->value,
             'module_id' => $moduleId ?? null,
             'created_at' => now(),
@@ -36,5 +37,10 @@ class SaveVisitActivity
             ->where('salesrep_id', auth('api')->user()->salesrep_id)
             ->whereNull('end_date')
             ->firstOrFail();
+    }
+
+    private static function getActivity(string $activityCode)
+    {
+        return Activity::where('activity_code', $activityCode)->firstOrFail();
     }
 }
