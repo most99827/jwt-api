@@ -61,7 +61,7 @@ class VisitController extends Controller
     {
         SaveVisitActivity::execute(
             siteId: (int)$request->validated()['site_id'],
-            activityCode: VisitActivity::from($request->validated()['activity_code']),
+            activityCode: $request->validated()['activity_code'],
             moduleId: null
         );
         return $this->sendResponse(message: 'Activity saved successfully');
