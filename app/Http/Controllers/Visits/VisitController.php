@@ -72,11 +72,4 @@ class VisitController extends Controller
         $activeVisit = $customerSiteQueryable->getActiveVisit();
         return $this->sendResponse(data: ['active_visit' => $activeVisit]);
     }
-
-
-    public function counter(CustomerSiteQueryable $customerSiteQueryable): JsonResponse
-    {
-        $data = $customerSiteQueryable->counter();
-        return $this->sendResponse(data: $data);
-    }
 }
