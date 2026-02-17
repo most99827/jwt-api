@@ -22,7 +22,7 @@ class SelectDataTableService
 
         $services = [
             'van-stock' => VanStockDataTable::class,
-            'get-load-requests' => ViewRequestsDataTable::class,
+            'view-requests' => ViewRequestsDataTable::class,
             'products' => ProductDataTable::class,
         ];
 
