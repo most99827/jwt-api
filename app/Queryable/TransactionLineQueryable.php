@@ -9,52 +9,12 @@ use Illuminate\Support\Facades\DB;
 
 final readonly class TransactionLineQueryable
 {
-    public function transactionLines(?int $transactionId = null): Collection
+    public function transactionLines(int $siteId,?int $transactionId = null): Collection
     {
-        return DB::table('v_fs_transaction_lines')
-            ->select([
-                DB::raw($transactionId ? 'trx_line_id' : '0 as trx_line_id'),
-                'transaction_id',
-                'quantity',
-                'product_id',
-                'unit_price',
-                'price_list_id',
-                'product_name',
-                'product_code',
-                'conversion_rate',
-                'inv_category',
-                'prim_uom_id',
-                'to_uom_id',
-                'to_uom_code',
-                'from_uom_id',
-                'from_uom_code',
-                'uom_id',
-                'uom_code',
-                DB::raw('SUM(available_to_return) as available_to_return')
-            ])
+        return DB::table($transactionId ? 'v_available_product_ref_return' : 'v_available_product_unref_return')
+            ->where('site_id',$siteId)
             ->when($transactionId, function ($query, $transactionId) {
                 $query->where('transaction_id', $transactionId);
-            })
-            ->groupBy([
-                'trx_line_id',
-                'transaction_id',
-                'quantity',
-                'product_id',
-                'unit_price',
-                'price_list_id',
-                'product_name',
-                'product_code',
-                'conversion_rate',
-                'inv_category',
-                'prim_uom_id',
-                'to_uom_id',
-                'to_uom_code',
-                'from_uom_id',
-                'from_uom_code',
-                'uom_id',
-                'uom_code'
-            ])
-            ->having(DB::raw('SUM(available_to_return)'), '>', 0)
-            ->get();
+            })->get();
     }
 }
