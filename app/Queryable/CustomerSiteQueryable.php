@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Queryable;
 
+use App\Enums\OrderCategory;
 use App\Enums\VisitStatus;
 use App\Models\Collection\Collection;
 use App\Models\LkpCustomerSite;
@@ -14,7 +15,7 @@ use App\Models\Transaction\Transaction;
 use App\Models\Views\VantSockView;
 use App\Models\Visit\Visit;
 use Carbon\Carbon;
-
+use App\Enums\TDXClass;
 
 class CustomerSiteQueryable
 {
@@ -69,21 +70,27 @@ class CustomerSiteQueryable
         $orders = Order::query()
             ->where('site_id', $siteId)
             ->where('salesrep_id', auth('api')->user()->salesrep_id)
-            ->where('order_date', now()->toDateString())
-            ->selectRaw('COUNT(*) as orders_count, SUM(total_amount) as collections_count')
+            ->whereDate('order_date', now()->toDateString())
+            ->selectRaw("
+                        SUM(CASE WHEN category = ? THEN 1 ELSE 0 END) as orders_count,
+                        SUM(CASE WHEN category = ? THEN 1 ELSE 0 END) as returns_count
+                    ", [
+                OrderCategory::ORDER->value,
+                OrderCategory::RETURN->value
+            ])
             ->first();
 
-        $returns = Collection::query()
+        $collectionsAmount = Collection::query()
             ->where('site_id', $siteId)
             ->where('salesrep_id', auth('api')->user()->salesrep_id)
-            ->where('receipt_date', now()->toDateString())
-            ->selectRaw('SUM(amount) as returns_count')
-            ->first();
+            ->whereDate('created_at', now())
+            ->sum('amount');
+
 
         return [
             'orders_count' => $orders->orders_count ?? 0,
-            'collections_count' => $orders->collections_count ?? 0,
-            'returns_count' => $returns->returns_count ?? 0,
+            'collections_count' => $collectionsAmount,
+            'returns_count' => $orders->returns_count ?? 0,
         ];
     }
 
@@ -100,6 +107,7 @@ class CustomerSiteQueryable
                 'begin_date',
                 'end_date',
             ])
+            ->latest('created_at')
             ->limit(5)
             ->get()
             ->map(function ($history) {
@@ -111,8 +119,10 @@ class CustomerSiteQueryable
 
         $invoices = Transaction::query()
             ->where('site_id', $siteId)
+            ->where('trx_class', TDXClass::INV->value)
             ->where('salesrep_id', auth('api')->user()->salesrep_id)
             ->select('trx_number', 'trx_date', 'currency_code', 'total_amount', 'remain_amount')
+            ->latest('created_at')
             ->limit(5)
             ->get();
 
@@ -120,6 +130,7 @@ class CustomerSiteQueryable
             ->where('site_id', $siteId)
             ->where('salesrep_id', auth('api')->user()->salesrep_id)
             ->select('receipt_num', 'receipt_date', 'currency_code', 'amount')
+            ->latest('created_at')
             ->limit(5)
             ->get();
 
