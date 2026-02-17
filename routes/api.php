@@ -95,8 +95,9 @@ Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function 
     Route::post('create', [OrderController::class, 'create'])->name('order.create');
 });
 
-Route::prefix('collections')->middleware(['auth:api'])->group(function () {
-    Route::get('/payment-methods', [PaymentController::class, 'getPaymentMethods'])->name('collections.payment.methods');
-    Route::post('/pay', [PaymentController::class, 'pay'])->name('collection.payment.pay');
-    Route::get('/{site_id}', CollectionController::class)->whereNumber('site_id')->name('collections.site');
+Route::prefix('collections')->middleware(['auth:api','jwt.refresh'])->group(function () {
+    Route::controller(CollectionController::class)->group(function () {
+        Route::get('{site_id}', 'getCollectionData')->whereNumber('site_id')->name('collections.site');
+        Route::post('pay', 'pay')->name('collection.pay');
+    });
 });
