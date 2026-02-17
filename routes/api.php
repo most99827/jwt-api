@@ -97,7 +97,7 @@ Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function 
 
 Route::prefix('collections')->middleware(['auth:api','jwt.refresh'])->group(function () {
     Route::controller(CollectionController::class)->group(function () {
-        Route::get('{site_id}', 'getCollectionData')->whereNumber('site_id')->name('collections.site');
+        Route::get('load-collection-data/{site_id}', 'getCollectionData')->whereNumber('site_id')->name('collections.site');
         Route::post('pay', 'pay')->name('collection.pay');
     });
 });
