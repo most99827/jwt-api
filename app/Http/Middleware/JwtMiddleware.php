@@ -12,6 +12,10 @@ class JwtMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
+        // Allow preflight requests
+        if ($request->isMethod('OPTIONS')) {
+            return response()->json([], 200);
+        }
         try {
             JWTAuth::parseToken()->authenticate();
         } catch (Exception $e) {
