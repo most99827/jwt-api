@@ -11,10 +11,10 @@ use App\Models\Lookups;
 
 class TransactionLineController extends Controller
 {
-    public function __invoke(TransactionLineQueryable $transactionLineQueryable,?int $transactionId = null): JsonResponse
+    public function __invoke(TransactionLineQueryable $transactionLineQueryable,int $siteId,?int $transactionId = null): JsonResponse
     {
         return $this->sendResponse(data: [
-            'lines' => $transactionLineQueryable->transactionLines(transactionId: $transactionId),
+            'lines' => $transactionLineQueryable->transactionLines(siteId: $siteId,transactionId: $transactionId),
             'reasons' => Lookups::lookupType(lookupType: 'ORDER_RETURN_REASON')->get(),
         ]);
     }

@@ -45,7 +45,6 @@ class ProductDataTable extends DataTables
         parent::__construct($request);
     }
 
-
     protected function query(): Builder
     {
         return DB::table('fs_i_lkp_products')->distinct()->where('fs_i_lkp_products.warehouse_id',
