@@ -30,7 +30,7 @@ class PersistOrderAction
 
     private function createOrder(CreateOrderDTO $dto): Order
     {
-        return Order::create([
+        $order = Order::create([
             'site_id'      => $dto->siteId,
             'order_number' => $this->generateOrderNumber(),
             'customer_id'  => $dto->customerId,
@@ -38,13 +38,17 @@ class PersistOrderAction
             'order_date'   => now(),
             'category'     => OrderCategory::ORDER->value,
             'total_amount' => $dto->orderValue,
-            'price_list_id'=> $dto->priceListId,
+            'price_list_id' => $dto->priceListId,
             'status'       => OrderStatus::SHIPPED->value,
             'created_by'   => auth('api')->id(),
             'updated_by'   => auth('api')->id(),
             'created_at'   => now(),
             'updated_at'   => now(),
         ]);
+
+        $order->currency_code = $dto->currencyCode;
+
+        return $order;
     }
 
     private function getLineData(CreateOrderDTO $dto, ?int $vanWarehouseId): array

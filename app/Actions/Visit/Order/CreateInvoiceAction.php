@@ -32,7 +32,7 @@ class CreateInvoiceAction
             'order_id'      => $order->order_id,
             'order_date'    => $order->order_date,
             'salesrep_id'   => $order->salesrep_id,
-            'currency_code' => 'EGP',
+            'currency_code' => $order->currency_code,
             'total_amount'  => $order->total_amount,
             'remain_amount' => $order->total_amount,
             'created_by'    => $order->created_by,
