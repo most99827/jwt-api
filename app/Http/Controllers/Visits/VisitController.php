@@ -20,7 +20,7 @@ use Illuminate\Http\Request;
 
 class VisitController extends Controller
 {
-    public function getSalesRoutes(SalesRouteQueryable $salesRouteQueryable, CustomerSiteQueryable $customerSiteQueryable): JsonResponse
+    public function loadPageData(SalesRouteQueryable $salesRouteQueryable, CustomerSiteQueryable $customerSiteQueryable): JsonResponse
     {
         return $this->sendResponse(data: [
             'sales_routes' => $salesRouteQueryable->salesRouteActiveForSalesRep(),

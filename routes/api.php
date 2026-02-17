@@ -81,7 +81,7 @@ Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt.refresh
 });
 
 Route::prefix('visits')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
-    Route::get('sales-routes', [VisitController::class, 'getSalesRoutes'])->name('visits.sales-routes');
+    Route::get('load-page-data', [VisitController::class, 'loadPageData'])->name('visits.load-page-data');
     Route::get('load-start-page/{site_id}', [VisitController::class, 'loadStartPage'])->name('visits.load-start-page');
     Route::get('details/{site_id}', [VisitController::class, 'getDetails'])->name('visits.details');
     Route::post('start', [VisitController::class, 'start'])->name('visits.start');
