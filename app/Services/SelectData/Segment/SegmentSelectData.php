@@ -10,9 +10,10 @@ class SegmentSelectData extends SelectDataSharedLogic
     protected function getQuery(): object
     {
         return DB::table('fs_i_lkp_sales_segments')
-            ->join('fs_rep_segments',function ($join) {
+            ->join('fs_rep_segments', function ($join) {
                 $join->on('fs_rep_segments.segment_id', '=', 'fs_i_lkp_sales_segments.segment_id')
-                    ->where('fs_rep_segments.salesrep_id', '=', auth()->user()->salesrep_id);
+                    ->where('fs_rep_segments.salesrep_id', auth()->user()->salesrep_id)
+                    ->where('fs_rep_segments.is_active', 'Y');
             });
     }
 
@@ -36,8 +37,8 @@ class SegmentSelectData extends SelectDataSharedLogic
     {
         return $records->map(function ($record) {
             return [
-                'id'    => $record->segment_code,
-                'text'  => $record->segment_code .'-'. $record->segment_name
+                'id' => $record->segment_code,
+                'text' => $record->segment_code.'-'.$record->segment_name
             ];
         })->toArray();
     }
