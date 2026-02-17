@@ -21,6 +21,7 @@ class CreateOrderRequest extends FormRequest
             'site_id'     => ['required', 'numeric'],
             'customer_id' => ['required', 'numeric'],
             'invoice_type' => ['required', 'in:CREDIT,CASH'],
+            'currency_code' => ['required', 'string', 'exists:fs_lookups,lookup_code,lookup_type,CURRENCY_CODE'],
             'order_value' => ['required', 'numeric'],
             'price_list_id' => ['required', 'numeric', 'exists:fs_i_lkp_price_lists,price_list_id'],
             'order_items' => ['required', 'array', 'min:1'],

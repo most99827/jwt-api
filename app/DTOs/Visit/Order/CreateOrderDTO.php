@@ -14,6 +14,7 @@ readonly class CreateOrderDTO
         public int $customerId,
         public int $priceListId,
         public string $invoiceType,
+        public string $currencyCode,
         public float $orderValue,
         public array $items,
     ) {}
@@ -25,6 +26,7 @@ readonly class CreateOrderDTO
             customerId: (int) $data['customer_id'],
             priceListId: (int) $data['price_list_id'],
             invoiceType: (string) $data['invoice_type'],
+            currencyCode: (string) $data['currency_code'],
             orderValue: (float) $data['order_value'],
             items: array_map(fn(array $item) => OrderItemDTO::fromArray($item), $data['order_items']),
         );
