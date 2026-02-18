@@ -19,7 +19,7 @@ use App\Http\Controllers\Reports\Collections\CollectionsReportController;
 use App\Http\Controllers\Reports\ReportDataTableController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Payment\PaymentController;
+use App\Http\Controllers\Visits\VisitTempController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -120,3 +120,11 @@ Route::prefix('reports')->name('reports.')->group(function () {
     });
 
 })->middleware(['auth:api', 'jwt.refresh']);
+
+
+Route::prefix('visits-temp')->name('visits-temp.')->group(function () {
+    Route::get('/show/{id}', [VisitTempController::class, 'showVisit'])->name('show');
+    Route::get('/show-order/{id}', [VisitTempController::class, 'showOrder'])->name('show-order');
+    Route::get('/show-return-order/{id}', [VisitTempController::class, 'showReturnOrder'])->name('show-return-order');
+    Route::get('/show-collection-order/{id}', [VisitTempController::class, 'showCollection'])->name('show-collection-order');
+});
