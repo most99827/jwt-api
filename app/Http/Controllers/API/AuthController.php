@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use App\Http\Requests\Auth\ChangePasswordRequest;
+//use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -36,7 +37,7 @@ class AuthController extends Controller
         if (! $user->active_flag) {
             return $this->sendResponse([], __('Your account is not active please call to the administrator.'), 403);
         }
-
+//        Log::info('Authenticated user:', ['user' => $user]);
         return $this->sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: __('Logged In successfully'), code: 200);
     }
 
