@@ -103,12 +103,12 @@ Route::prefix('collections')->middleware(['auth:api','jwt.refresh'])->group(func
     });
 });
 
-Route::prefix('data-table')->name('data-table.')->group(function () {
+Route::prefix('data-table')->middleware(['auth:api', 'jwt.refresh'])->name('data-table.')->group(function () {
     Route::prefix('{prefix}')->group(function () {
         Route::get('/report_count', [ReportDataTableController::class, 'getReportCount'])->name('getReportCount');
         Route::get('/report_data/{limit?}/{offset?}', [ReportDataTableController::class, 'getReportData'])->name('getReportData');
     });
-})->middleware(['auth:api', 'jwt.refresh']);
+});
 
 
 //Reports

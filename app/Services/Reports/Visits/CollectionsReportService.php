@@ -5,8 +5,10 @@ namespace App\Services\Reports\Visits;
 use App\Enums\OrderCategory;
 use App\Services\Reports\ReportDataTableSharedLogic;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class CollectionsReportService extends ReportDataTableSharedLogic
 {
@@ -43,6 +45,11 @@ class CollectionsReportService extends ReportDataTableSharedLogic
 
         if ($this->hasInvoiceData()) {
             $this->addInvoiceJoins($query);
+        }
+//        Log::info('auth user:', ['user' => auth('api')->user()]);
+        $salesrepId = auth('api')->user()?->salesrep_id;
+        if ($salesrepId) {
+            $query->where('v.salesrep_id', $salesrepId);
         }
 
         return $query->select($this->getSelectColumns());
