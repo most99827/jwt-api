@@ -2,9 +2,11 @@
 
 namespace App\Services\SelectData;
 
-use App\Services\SelectData\{Customer\CustomerSelectData,
+use App\Services\SelectData\{Customer\AllCustomerSitesSelectData,
+    Customer\CustomerSelectData,
     Product\ProductSelectData,
     Invoice\InvoiceSelectData,
+    SalesPerson\SalesPersonRequestSelectData,
     Segment\SegmentSelectData};
 use Exception;
 
@@ -24,6 +26,9 @@ class SelectDataService
             'customers' => CustomerSelectData::class,
             'segments' => SegmentSelectData::class,
             'invoices' => InvoiceSelectData::class,
+            'salesperson_report' => SalesPersonRequestSelectData::class,
+            'customer-sites' => AllCustomerSitesSelectData::class,
+
         ];
 
         if (array_key_exists($prefixLower, $services)) {

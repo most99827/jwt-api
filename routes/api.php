@@ -15,6 +15,8 @@ use App\Http\Controllers\Collection\CollectionController;
 use App\Http\Controllers\Visits\VisitController;
 use App\Http\Controllers\Visits\Order\OrderController;
 use App\Http\Controllers\Request\RequestController;
+use App\Http\Controllers\Reports\Collections\CollectionsReportController;
+use App\Http\Controllers\Reports\ReportDataTableController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Payment\PaymentController;
@@ -100,3 +102,21 @@ Route::prefix('collections')->middleware(['auth:api','jwt.refresh'])->group(func
         Route::post('pay', 'pay')->name('collection.pay');
     });
 });
+
+Route::prefix('data-table')->name('data-table.')->group(function () {
+    Route::prefix('{prefix}')->group(function () {
+        Route::get('/report_count', [ReportDataTableController::class, 'getReportCount'])->name('getReportCount');
+        Route::get('/report_data/{limit?}/{offset?}', [ReportDataTableController::class, 'getReportData'])->name('getReportData');
+    });
+})->middleware(['auth:api', 'jwt.refresh']);
+
+
+//Reports
+Route::prefix('reports')->name('reports.')->group(function () {
+
+
+    Route::prefix('collections-report')->name('collections-report.')->group(function () {
+        Route::get('/{type?}', CollectionsReportController::class)->name('index');
+    });
+
+})->middleware(['auth:api', 'jwt.refresh']);
