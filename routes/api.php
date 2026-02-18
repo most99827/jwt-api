@@ -110,13 +110,3 @@ Route::prefix('data-table')->middleware(['auth:api', 'jwt.refresh'])->name('data
     });
 });
 
-
-//Reports
-Route::prefix('reports')->name('reports.')->group(function () {
-
-
-    Route::prefix('collections-report')->name('collections-report.')->group(function () {
-        Route::get('/{type?}', CollectionsReportController::class)->name('index');
-    });
-
-})->middleware(['auth:api', 'jwt.refresh']);
