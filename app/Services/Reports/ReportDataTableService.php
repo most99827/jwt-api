@@ -9,6 +9,7 @@ use App\Services\Reports\VanStock\VanStockOnHandReportService;
 use App\Services\Reports\Visits\CollectionsReportService;
 use App\Services\Reports\Visits\VisitsReportService;
 use App\Services\Reports\Vans\VansReportService;
+use App\Services\Reports\Collection\CollectionsReport;
 use Exception;
 
 class ReportDataTableService
@@ -42,6 +43,7 @@ class ReportDataTableService
             'vans-report'                   => new VansReportService('vans-report'),
             'van-assignment-history'        => new VansReportService('van-assignment-history'),
             'van-status-history'            => new VansReportService('van-status-history'),
+            'collections'                    => CollectionsReport::class,
             default                         => throw new Exception('Service not found'),
         };
     }
