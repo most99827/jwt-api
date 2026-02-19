@@ -65,7 +65,7 @@ Route::prefix('request')->middleware(['auth:api', 'jwt.refresh'])->group(functio
     Route::get('/view-lines/{request_id}', [RequestController::class, 'viewLines']);
 });
 
-Route::group(['prefix' => 'get-select-data','as' => 'get-select-data.','middleware' => ['auth:api', 'jwt.refresh']],function (){
+Route::group(['prefix' => 'get-select-data', 'as' => 'get-select-data.', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::prefix('{prefix}')->group(function () {
         Route::get('/', [SelectDataController::class, 'getData'])->name('getData');
     });
@@ -95,7 +95,7 @@ Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function 
     Route::post('create', [OrderController::class, 'create'])->name('order.create');
 });
 
-Route::prefix('collections')->middleware(['auth:api','jwt.refresh'])->group(function () {
+Route::prefix('collections')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
     Route::controller(CollectionController::class)->group(function () {
         Route::get('load-collection-data/{site_id}', 'getCollectionData')->whereNumber('site_id')->name('collections.site');
         Route::post('pay', 'pay')->name('collection.pay');
@@ -104,10 +104,10 @@ Route::prefix('collections')->middleware(['auth:api','jwt.refresh'])->group(func
 
 Route::prefix('reports-data-table')->middleware(['auth:api', 'jwt.refresh'])->name('data-table.')->group(function () {
     Route::prefix('{prefix}')->group(function () {
+        Route::get('/report_count', [ReportDataTableController::class, 'getReportCount'])->name('getReportCount');
         Route::get('/report_data/{limit?}/{offset?}', [ReportDataTableController::class, 'getReportData'])->name('getReportData');
     });
 });
-
 
 
 Route::prefix('visits-temp')->name('visits-temp.')->group(function () {

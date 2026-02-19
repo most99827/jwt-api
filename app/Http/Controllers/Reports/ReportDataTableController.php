@@ -12,19 +12,22 @@ class ReportDataTableController extends Controller
 {
     private ReportDataTableSharedLogic $serviceReport;
 
-    public function __construct(Request $request)
+    private function setService(string $prefix)
     {
-        $type = $request->input('type');
-        $this->serviceReport = ReportDataTableService::setServiceReport($request->prefix, $type);
+        $type = request()->input('type');
+        $this->serviceReport = ReportDataTableService::setServiceReport($prefix, $type);
     }
 
-    public function getReportCount(): JsonResponse
+    public function getReportCount(string $prefix): JsonResponse
     {
+        $this->setService($prefix);
         return $this->serviceReport->getReportCount();
     }
 
     public function getReportData(Request $request, string $prefix, int $limit = 10, int $offset = 0): JsonResponse
     {
+        $this->setService($prefix);
+
         $limit  = (int) $request->input('limit', $limit);
         $offset = (int) $request->input('offset', $offset);
 

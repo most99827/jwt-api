@@ -70,47 +70,33 @@ abstract class ReportDataTableSharedLogic
      *
      * @return JsonResponse
      */
+// Inside your ReportDataTableSharedLogic class:
+
     public function getReportCount(): JsonResponse
     {
-        $rowCount = $this->buildReportQuery()
-            ->select(DB::raw('COUNT(*) as count_rows'))
-            ->value('count_rows') ?? 0;
+        $query = $this->getQuery();
+        $query = $this->applyFilters($this->getFilters(), $query);
 
         return response()->json([
-            'count_rows' => $rowCount,
-            'success' => true,
-        ], 200);
+            'count_rows' => $query->count()
+        ]);
     }
 
     /**
-     * Get the report data with pagination.
-     *
      * @param int $limit
      * @param int $offset
      * @return JsonResponse
      */
     public function getReportData(int $limit, int $offset): JsonResponse
     {
-        $baseQuery = $this->buildReportQuery();
+        $query = $this->getQuery();
+        $query = $this->applyFilters($this->getFilters(), $query);
 
-        $totalRecords = (clone $baseQuery)->count();
-
-        $query = (clone $baseQuery)
-            ->select($this->getSelectColumns())
-            ->orderBy($this->getOrderColumn(), 'DESC');
-
-        if ($limit > 0) {
-            $query->limit($limit)->offset($offset);
-        }
-
-        $records = $query->get();
+        $records = $query->limit($limit)->offset($offset)->get();
 
         return response()->json([
-            'data'            => $this->transformData($records),
-            'recordsTotal'    => $totalRecords,
-            'recordsFiltered' => $totalRecords,
-            'success'         => true,
-        ], 200);
+            'data' => $this->transformData($records)
+        ]);
     }
 
     /**
