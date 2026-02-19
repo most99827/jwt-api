@@ -91,23 +91,25 @@ abstract class ReportDataTableSharedLogic
      */
     public function getReportData(int $limit, int $offset): JsonResponse
     {
+        $baseQuery = $this->buildReportQuery();
 
-        $records = $this->buildReportQuery();
-        if ($this->getSelectColumns()) {
-            $records =  $records->select($this->getSelectColumns());
+        $totalRecords = (clone $baseQuery)->count();
+
+        $query = (clone $baseQuery)
+            ->select($this->getSelectColumns())
+            ->orderBy($this->getOrderColumn(), 'DESC');
+
+        if ($limit > 0) {
+            $query->limit($limit)->offset($offset);
         }
-        if ($this->getOrderColumn()) {
-            $records = $records->orderBy($this->getOrderColumn(), 'DESC');
-        }
-        //->select($this->getSelectColumns() ?? ['*'])
-        //->orderBy($this->getOrderColumn(), 'DESC')
-        $records =  $records->limit($limit)
-            ->offset($offset)
-            ->get();
+
+        $records = $query->get();
 
         return response()->json([
-            'data' => $this->transformData($records),
-            'success' => true,
+            'data'            => $this->transformData($records),
+            'recordsTotal'    => $totalRecords,
+            'recordsFiltered' => $totalRecords,
+            'success'         => true,
         ], 200);
     }
 

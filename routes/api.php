@@ -6,6 +6,7 @@ use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\LoadRequest\LoadRequestController;
 use App\Http\Controllers\LoadRequest\ManageLoadRequestController;
 use App\Http\Controllers\ProductUnloadRequest\ProductUnloadRequestController;
+use App\Http\Controllers\Reports\ReportDataTableController;
 use App\Http\Controllers\Return\ReturnItemController;
 use App\Http\Controllers\Search\ProductLoadRequestSearchController;
 use App\Http\Controllers\SelectDataController;
@@ -15,8 +16,6 @@ use App\Http\Controllers\Collection\CollectionController;
 use App\Http\Controllers\Visits\VisitController;
 use App\Http\Controllers\Visits\Order\OrderController;
 use App\Http\Controllers\Request\RequestController;
-use App\Http\Controllers\Reports\Collections\CollectionsReportController;
-use App\Http\Controllers\Reports\ReportDataTableController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Visits\VisitTempController;
@@ -103,9 +102,8 @@ Route::prefix('collections')->middleware(['auth:api','jwt.refresh'])->group(func
     });
 });
 
-Route::prefix('data-table')->middleware(['auth:api', 'jwt.refresh'])->name('data-table.')->group(function () {
+Route::prefix('reports-data-table')->middleware(['auth:api', 'jwt.refresh'])->name('data-table.')->group(function () {
     Route::prefix('{prefix}')->group(function () {
-        Route::get('/report_count', [ReportDataTableController::class, 'getReportCount'])->name('getReportCount');
         Route::get('/report_data/{limit?}/{offset?}', [ReportDataTableController::class, 'getReportData'])->name('getReportData');
     });
 });

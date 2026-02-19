@@ -12,7 +12,7 @@ class CustomerSelectData extends SelectDataSharedLogic
         return DB::table('fs_i_lkp_customers')
             ->join('fs_rep_customers',function ($join) {
                 $join->on('fs_i_lkp_customers.customer_id', '=', 'fs_rep_customers.customer_id')
-                    ->where('fs_rep_customers.salesrep_id', '=', auth()->user()->salesrep_id);
+                    ->where('fs_rep_customers.salesrep_id', '=', auth('api')->user()->salesrep_id);
             });
     }
 
