@@ -14,7 +14,8 @@ class ReportDataTableController extends Controller
 
     public function __construct(Request $request)
     {
-        $this->serviceReport = ReportDataTableService::setServiceReport($request->prefix);
+        $type = $request->input('type');
+        $this->serviceReport = ReportDataTableService::setServiceReport($request->prefix, $type);
     }
 
     public function getReportCount(): JsonResponse
