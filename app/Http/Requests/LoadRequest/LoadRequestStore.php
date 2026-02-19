@@ -71,7 +71,7 @@ class LoadRequestStore extends FormRequest
 
     public function withValidator($validator): void
     {
-        if (!$this->boolean('is_loaded')) {
+        if ($this->boolean('is_loaded')) {
             return;
         }
         $vanId = Auth::user()->van()->first()?->van_id;
@@ -98,21 +98,29 @@ class LoadRequestStore extends FormRequest
                     continue;
                 }
 
-                $requestedTotalPieces = 0;
-                $availableTotalPieces = 0;
+                $uomRate = (float)$vanStock->conversion_rate;
+                $toUomId = (int)$vanStock->to_uom_id;
 
-                if ($item['primary_uom_id'] == $vanStock->prim_uom_id) {
-                    $requestedTotalPieces = $item['primary_qty'];
-                    $availableTotalPieces = $vanStock->prim_quantity;
-                } elseif ($item['secondary_uom_id'] == $vanStock->sec_uom_id) {
-                    $requestedTotalPieces = $item['secondary_qty'];
-                    $availableTotalPieces = $vanStock->sec_quantity;
+                $availableInSmallestUom = ((int)$vanStock->prim_uom_id === $toUomId)
+                    ? (float)$vanStock->prim_quantity
+                    : (float)$vanStock->prim_quantity * $uomRate;
+
+                $requestedInSmallestUom = 0;
+                if (isset($item['primary-qty']) && (float)$item['primary-qty'] > 0) {
+                    $requestedInSmallestUom = ((int)$item['uom_id'] === $toUomId)
+                        ? (float)$item['primary-qty']
+                        : (float)$item['primary-qty'] * $uomRate;
+                }
+                elseif (isset($item['secondary-qty']) && (float)$item['secondary-qty'] > 0) {
+                    $requestedInSmallestUom = ((int)$item['uom_id'] === $toUomId)
+                        ? (float)$item['secondary-qty']
+                        : (float)$item['secondary-qty'] * $uomRate;
                 }
 
-                if ($requestedTotalPieces > $availableTotalPieces) {
+                if ($requestedInSmallestUom > ($availableInSmallestUom + 0.01)) {
                     $validator->errors()->add(
                         "products.$index.primary_qty",
-                        "The requested quantity for {$vanStock->product_code} exceeds the available van stock (Max: $availableTotalPieces Cartons/pieces)."
+                        "The requested quantity for {$vanStock->product_code} exceeds the available van stock"
                     );
                 }
             }
