@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\ProductUnloadRequest;
 
-use App\Enums\SourceCode;
-use App\Http\Requests\LoadRequest\LoadRequestStore;
-use App\Actions\CreateLoadRequestAction;
-use App\Http\Controllers\Controller;
-use App\Models\Views\VantSockView;
-use Illuminate\Http\JsonResponse;
-use App\Models\UomConversion;
-use App\Models\Lookups;
 use Throwable;
+use App\Models\Lookups;
+use App\Enums\SourceCode;
+use Illuminate\Http\JsonResponse;
+use App\Models\Views\VantSockView;
+use App\Http\Controllers\Controller;
+use App\Actions\CreateLoadRequestAction;
+use App\Http\Requests\LoadRequest\LoadRequestStore;
 
 class ProductUnloadRequestController extends Controller
 {
@@ -32,7 +31,8 @@ class ProductUnloadRequestController extends Controller
         LoadRequestStore $request,
         CreateLoadRequestAction $createLoadRequestAction
     ): JsonResponse {
-        $createLoadRequestAction->handle(data: $request->validated(), isUnLoadRequest: true);
-        return $this->sendResponse(message: __('Requested Successfully'));
+        return $this->sendResponse(data: [
+            'requestId' => $createLoadRequestAction->handle(data: $request->validated(), isUnLoadRequest: true),
+        ]);
     }
 }

@@ -18,6 +18,6 @@ class ReturnItemController extends Controller
     public function __invoke(ReturnItemRequest $returnItemRequest,ReturnItemAction $returnItemAction): JsonResponse
     {
         $returnItemAction->handle(data: $returnItemRequest->validated());
-        return $this->sendResponse(message: 'Return item referenced successfully');
+        return $this->sendResponse(message: 'Items Returned Successfully');
     }
 }
