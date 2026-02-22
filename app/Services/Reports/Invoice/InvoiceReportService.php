@@ -14,7 +14,7 @@ class InvoiceReportService extends ReportDataTableSharedLogic
         $query = DB::table('v_invoices_report')
             ->select($this->getSelectColumns());
 
-        $query->where('trx_class', TDXClass::INV->value);
+//        $query->where('trx_class', TDXClass::INV->value);
 
         $salesrepId = auth('api')->user()->salesrep_id;
 
