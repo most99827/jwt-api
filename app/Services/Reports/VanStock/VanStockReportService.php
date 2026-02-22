@@ -27,19 +27,9 @@ class VanStockReportService extends ReportDataTableSharedLogic
     protected function getFilters(): array
     {
         return [
-            'van_code_search' => function ($query, $vanId) {
-                return $query->where('v_van_stock.van_id', $vanId);
-            },
-            'source_code_search' => function ($query, $sourceCode) {
-                return $query->where('v_van_stock.source_code', $sourceCode);
-            },
-
-            'product_search' => function ($query, $productId) {
-                return $query->where('v_van_stock.product_id', $productId);
-            },
-            'warehouse_search' => function ($query, $warehouseId) {
-                return $query->where('v_van_stock.warehouse_id', $warehouseId);
-            },
+            'inv_category' => function ($query, $invCategory) {
+                return $query->where('v_van_stock.inv_category', $invCategory);
+            }
         ];
     }
 
@@ -74,7 +64,7 @@ class VanStockReportService extends ReportDataTableSharedLogic
 
     private function existInputVal($value): bool
     {
-        return !in_array($value, ["0", "all"]) && $value != null;
+        return !in_array($value, ['0','all']) && $value != null;
     }
 
     public function getReportCount(): JsonResponse
@@ -84,7 +74,7 @@ class VanStockReportService extends ReportDataTableSharedLogic
 
         return response()->json([
             'count_rows' => $rowCount,
-            'success' => true,
+            'success' => true
         ]);
     }
 
