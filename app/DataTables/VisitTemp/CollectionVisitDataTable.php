@@ -22,7 +22,6 @@ class CollectionVisitDataTable extends DataTables
         'fs_collections.amount',
         'fs_collections.created_at as collection_created_at',
         'fs_collections.updated_at as collection_updated_at',
-        't_lkp_payment_methods.payment_method_name',
         'creator_salesrep.salesrep_name as collection_created_by',
         'updater_salesrep.salesrep_name as collection_updated_by',
     ];
@@ -72,8 +71,6 @@ class CollectionVisitDataTable extends DataTables
                 $join->on('fs_visit_activities.module_id', '=', 'fs_collections.receipt_id')
                     ->where('fs_visit_activities.module_code', '=', 'COLLECTION');
             })
-            ->join('fs_collection_payment', 'fs_collections.receipt_id', '=', 'fs_collection_payment.collection_id')
-            ->join('t_lkp_payment_methods', 'fs_collection_payment.payment_method_id', '=', 't_lkp_payment_methods.payment_method_id')
             ->join('fs_i_lkp_salesreps', 'fs_collections.salesrep_id', '=', 'fs_i_lkp_salesreps.salesrep_id')
             ->join('fs_i_lkp_customers', 'fs_collections.customer_id', '=', 'fs_i_lkp_customers.customer_id')
             ->leftJoin('fs_i_lkp_customer_sites', 'fs_collections.site_id', '=', 'fs_i_lkp_customer_sites.site_id')
@@ -162,7 +159,6 @@ class CollectionVisitDataTable extends DataTables
                 'collection_created_at' => $record->collection_created_at,
                 'collection_updated_by' => $record->collection_updated_by,
                 'collection_updated_at' => $record->collection_updated_at,
-                'payment_method_name' => $record->payment_method_name,
             ];
         }
         return $data;
