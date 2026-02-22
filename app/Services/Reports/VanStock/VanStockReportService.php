@@ -15,13 +15,10 @@ class VanStockReportService extends ReportDataTableSharedLogic
     protected function getQuery(): Builder
     {
         return DB::table('v_van_stock')
+            ->select($this->getSelectColumns())
             ->where('v_van_stock.warehouse_id', auth()->user()->van->warehouse_id)
             ->where('v_van_stock.salesrep_id', auth()->user()->salesrep_id)
-            ->where('v_van_stock.source_code', SourceCode::WAREHOUSE->value)
-            ->join('fs_i_lkp_products', function ($join) {
-                $join->on('fs_i_lkp_products.product_id', '=', 'v_van_stock.product_id')
-                    ->on('fs_i_lkp_products.warehouse_id', '=', 'v_van_stock.warehouse_id');
-            });
+            ->where('v_van_stock.source_code', SourceCode::WAREHOUSE->value);
     }
 
     protected function getFilters(): array
@@ -29,6 +26,9 @@ class VanStockReportService extends ReportDataTableSharedLogic
         return [
             'inv_category' => function ($query, $invCategory) {
                 return $query->where('v_van_stock.inv_category', $invCategory);
+            },
+            'status' => function ($query, $status) {
+                return $query->where('v_van_stock.status',$status);
             }
         ];
     }
@@ -57,14 +57,15 @@ class VanStockReportService extends ReportDataTableSharedLogic
             'v_van_stock.sec_quantity',
             'v_van_stock.prim_uom_code',
             'v_van_stock.sec_uom_code',
-            'fs_i_lkp_products.min_sec_qnty',
-            'fs_i_lkp_products.min_quantity',
+            'v_van_stock.status',
+            'v_van_stock.min_sec_qnty',
+            'v_van_stock.min_quantity',
         ];
     }
 
     private function existInputVal($value): bool
     {
-        return !in_array($value, ['0','all']) && $value != null;
+        return !in_array($value, ['0', 'all']) && $value != null;
     }
 
     public function getReportCount(): JsonResponse
@@ -91,6 +92,7 @@ class VanStockReportService extends ReportDataTableSharedLogic
                 'sec_uom_code' => $record->sec_uom_code,
                 'min_sec_qnty' => $record->min_sec_qnty,
                 'min_quantity' => $record->min_quantity,
+                'status' => $record->status
             ];
         });
     }
