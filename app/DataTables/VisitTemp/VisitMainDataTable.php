@@ -99,15 +99,6 @@ class VisitMainDataTable extends DataTables
                 }
             });
         }
-
-        if ($this->request->filled('search_visit_salesperson')) {
-            $query->where('fs_sales_visits.salesrep_id', $this->request->search_visit_salesperson);
-        }
-
-        if ($this->request->filled('search_visit_van')) {
-            $query->where('fs_van_salesreps.van_id', $this->request->search_visit_van);
-        }
-
         if ($this->request->filled('search_visit_customers')) {
             $query->where('fs_sales_visits.customer_id', $this->request->search_visit_customers);
         }
