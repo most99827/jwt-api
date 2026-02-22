@@ -15,7 +15,6 @@ use App\Actions\Visit\EndVisitAction;
 use App\Repositories\Visit\VisitRepository;
 use App\Http\Requests\Visit\SaveActivityRequest;
 use App\Services\Visit\SaveVisitActivity;
-use App\Enums\VisitActivity;
 use Illuminate\Http\Request;
 
 class VisitController extends Controller
@@ -47,14 +46,14 @@ class VisitController extends Controller
 
     public function start(StartVisitAction $startVisitAction, StartVisitRequest $request): JsonResponse
     {
-        $startDate = $startVisitAction->execute(data: $request->validated());
-        return $this->sendResponse(data: ['begin_date' => $startDate]);
+        $visit = $startVisitAction->execute(data: $request->validated());
+        return $this->sendResponse(data: ['visit' => $visit]);
     }
 
-    public function end(EndVisitAction $startVisitAction, EndVisitRequest $request): JsonResponse
+    public function end(EndVisitAction $endVisitAction, EndVisitRequest $request): JsonResponse
     {
-        $startVisitAction->execute(siteId: (int)$request->validated()['site_id']);
-        return $this->sendResponse();
+        $endVisitAction->execute(data: $request->validated());
+        return $this->sendResponse(message: 'Visit ' . strtolower($request->validated()['status']) . ' successfully');
     }
 
     public function saveActivity(SaveActivityRequest $request): JsonResponse

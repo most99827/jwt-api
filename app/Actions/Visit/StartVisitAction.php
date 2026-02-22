@@ -17,11 +17,10 @@ class StartVisitAction
         $this->setData($data);
 
         if (!$existingVisit = $this->checkExistingVisit()) {
-            $this->createVisit();
-            return now();
+            return $this->createVisit();
         }
 
-        return $existingVisit->begin_date;
+        return $existingVisit;
     }
 
     private function setData(array $data)
@@ -41,7 +40,7 @@ class StartVisitAction
 
     private function createVisit()
     {
-        Visit::create([
+        return Visit::create([
             'site_id' => $this->data['site_id'],
             'customer_id' => LkpCustomerSite::where('site_id', $this->data['site_id'])->first()->customer_id,
             'route_id' => $this->data['route_id'],

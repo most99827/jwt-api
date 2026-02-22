@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace App\Actions\Visit;
 
 use App\Models\Visit\Visit;
-use App\Enums\VisitStatus;
 
 class EndVisitAction
 {
     private Visit $visit;
 
-    public function execute(int $siteId)
+    public function execute(array $data)
     {
-        $this->setVisit(siteId: $siteId);
-        $this->endVisit();
+        $this->setVisit(siteId: (int)$data['site_id'], visitId: (int)$data['visit_id']);
+        $this->endVisit($data);
     }
 
-    private function setVisit(int $siteId)
+    private function setVisit(int $siteId, int $visitId)
     {
         $this->visit = Visit::query()
             ->where([
+                'visit_id' => $visitId,
                 'site_id' => $siteId,
                 'salesrep_id' => auth('api')->user()->salesrep_id
             ])
@@ -28,14 +28,14 @@ class EndVisitAction
             ->firstOrFail();
     }
 
-    private function endVisit()
+    private function endVisit(array $data)
     {
-        $this->visit->lockForUpdate()
-            ->update([
-                'end_date' => now(),
-                'status' => VisitStatus::COMPLETED->value,
-                'updated_at' => now(),
-                'updated_by' => auth('api')->user()->user_id
-            ]);
+        $this->visit->update([
+            'end_date' => now(),
+            'notes' => $data['note'],
+            'status' => $data['status'],
+            'updated_at' => now(),
+            'updated_by' => auth('api')->user()->user_id
+        ]);
     }
 }
