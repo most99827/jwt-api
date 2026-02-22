@@ -54,7 +54,9 @@ class VisitMainDataTable extends DataTables
     protected function baseQuery()
     {
         return DB::table('fs_sales_visits')
-            ->join('fs_i_lkp_salesreps', 'fs_sales_visits.salesrep_id', '=', 'fs_i_lkp_salesreps.salesrep_id')
+            ->where('fs_sales_visits.salesrep_id', auth()->user()->salesrep_id)
+
+        ->join('fs_i_lkp_salesreps', 'fs_sales_visits.salesrep_id', '=', 'fs_i_lkp_salesreps.salesrep_id')
 
             ->leftJoin('fs_van_salesreps', function ($join) {
                 $join->on('fs_van_salesreps.salesrep_id', '=', 'fs_sales_visits.salesrep_id')
@@ -102,18 +104,17 @@ class VisitMainDataTable extends DataTables
         if ($this->request->filled('search_visit_customers')) {
             $query->where('fs_sales_visits.customer_id', $this->request->search_visit_customers);
         }
-
+        if ($this->request->filled('search_visit_customers_sites')) {
+            $query->where('fs_sales_visits.site_id', $this->request->search_visit_customers_sites);
+        }
         if ($this->request->filled('search_visit_begin_date') && $this->request->filled('search_visit_end_date')) {
-            // If both begin and end dates are provided, filter records between those dates (inclusive) with time range for the entire day
             $query->whereBetween('fs_sales_visits.begin_date', [
                 $this->request->search_visit_begin_date . ' 00:00:00',
                 $this->request->search_visit_end_date . ' 23:59:59'
             ]);
         } elseif ($this->request->filled('search_visit_begin_date')) {
-            // If only the begin date is provided, filter records from that date today onwards
             $query->whereDate('fs_sales_visits.begin_date', '>=', $this->request->search_visit_begin_date);
         } elseif ($this->request->filled('search_visit_end_date')) {
-            // If only the end date is provided, filter records up to that date
             $query->whereDate('fs_sales_visits.begin_date', '<=', $this->request->search_visit_end_date);
         }
 
