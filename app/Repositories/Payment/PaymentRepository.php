@@ -9,6 +9,6 @@ class PaymentRepository implements PaymentRepositoryInterface
 {
     public function loadPaymentMethods()
     {
-        return PaymentMethod::query()->with('details.childMethod')->get();
+        return PaymentMethod::query()->with('details.childMethod')->where('active_flag',1)->get();
     }
 }
