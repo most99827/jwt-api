@@ -5,6 +5,7 @@ namespace App\Services\Reports;
 use App\Services\Reports\Invoice\InvoiceReportService;
 use App\Services\Reports\SalesOrder\SalesOrderReportService;
 use App\Services\Reports\SalesRequest\SalesRequestLinesReportService;
+use App\Services\Reports\VanStock\VanStockReportService;
 use App\Services\Reports\VanStock\VanStockTransactionReportService;
 use App\Services\Reports\SalesRequest\SalesRequestReportService;
 use App\Services\Reports\VanStock\VanStockOnHandReportService;
@@ -46,6 +47,7 @@ class ReportDataTableService
             'van-status-history'            => new VansReportService('van-status-history'),
             'collections'                   => new CollectionsReportService(),
             'invoice'                       => new InvoiceReportService(),
+            'van-stock'                     => new VanStockReportService(),
             'sales-order'                   => new SalesOrderReportService($type),
             default                         => throw new Exception('Service not found'),
         };
