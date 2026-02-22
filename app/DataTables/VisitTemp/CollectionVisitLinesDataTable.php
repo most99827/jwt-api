@@ -37,6 +37,11 @@ class CollectionVisitLinesDataTable extends DataTables
 
         'creator_salesrep.salesrep_name as collection_line_visit_created_by',
         'updater_salesrep.salesrep_name as collection_line_visit_updated_by',
+
+        'fs_collection_payment.paid_amount',
+        'fs_collection_payment.charge',
+        'fs_collection_payment.reference_no',
+        't_lkp_payment_methods.payment_method_name',
     ];
 
     protected array $orderColumns = [
@@ -93,6 +98,8 @@ class CollectionVisitLinesDataTable extends DataTables
             $join->on('fs_collect_invoices.invoice_id', '=', 'fs_transactions.transaction_id')
                 ->where('fs_transactions.trx_class', '=', 'INV');
         })
+        ->join('fs_collection_payment','fs_collect_invoices.receipt_id','=','fs_collection_payment.collection_id')
+        ->join('t_lkp_payment_methods', 'fs_collection_payment.payment_method_id', '=', 't_lkp_payment_methods.payment_method_id')
         ->join('fs_sales_orders', 'fs_transactions.order_id', '=', 'fs_sales_orders.order_id')
         ->leftJoin('fs_i_lkp_salesreps', 'fs_transactions.salesrep_id', '=', 'fs_i_lkp_salesreps.salesrep_id')
         ->leftJoin('fs_i_lkp_customers', 'fs_transactions.customer_id', '=', 'fs_i_lkp_customers.customer_id')
@@ -186,6 +193,10 @@ class CollectionVisitLinesDataTable extends DataTables
                 'collection_line_visit_created_at' => $record->collection_line_visit_created_at,
                 'collection_line_visit_updated_by' => $record->collection_line_visit_updated_by,
                 'collection_line_visit_updated_at' => $record->collection_line_visit_updated_at,
+                'payment_method_name' => $record->payment_method_name,
+                'paid_amount' => $record->paid_amount,
+                'charge' => $record->charge,
+                'reference_no' => $record->reference_no,
             ];
         }
         return $data;
