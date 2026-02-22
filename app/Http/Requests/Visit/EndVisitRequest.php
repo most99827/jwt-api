@@ -19,6 +19,9 @@ class EndVisitRequest extends FormRequest
     {
         return [
             'site_id' => ['required', 'numeric'],
+            'status' => ['required', 'string', 'in:COMPLETED,CANCELLED'],
+            'visit_id' => ['required', 'numeric', 'exists:fs_sales_visits,visit_id'],
+            'note' => ['nullable', 'string'],
         ];
     }
 
