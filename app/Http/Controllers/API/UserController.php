@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserInfoResource;
@@ -27,5 +27,10 @@ class UserController extends Controller
     {
 //        dd(\Auth::user());
         return $this->sendResponse(new UserInfoResource($this->userService->show($id)), 'Retrieve user', 200);
+    }
+
+    public function me()
+    {
+        return $this->sendResponse(new UserInfoResource($this->userService->me()));
     }
 }

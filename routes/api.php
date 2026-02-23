@@ -37,6 +37,7 @@ Route::prefix('auth')->middleware(['auth:api', 'jwt.refresh'])->group(function (
 
 Route::prefix('users')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
     Route::get('', [UserController::class, 'index']);
+    Route::get('/me', [UserController::class, 'me']);
     Route::get('/{id}', [UserController::class, 'show']);
 });
 
@@ -49,6 +50,8 @@ Route::apiResource('load-requests', LoadRequestController::class)->middleware(['
 Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt.refresh'])->name('get-dataTable.')->group(function () {
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
+
+Route::get('/categories',\App\Http\Controllers\CategoryController::class)->middleware(['auth:api', 'jwt.refresh']);
 
 
 Route::get('transactions/lines/{siteId}/{transactionId?}', TransactionLineController::class)->middleware(['auth:api', 'jwt.refresh']);
