@@ -8,6 +8,7 @@ use App\Enums\VisitActivity;
 use Illuminate\Support\Facades\DB;
 use App\Services\Visit\SaveVisitActivity;
 use App\DTOs\Visit\Order\CreateOrderDTO;
+use App\DTOs\Visit\VisitActivityData;
 use App\Models\Setup\User;
 
 class CreateOrderAction
@@ -18,6 +19,7 @@ class CreateOrderAction
         private readonly PersistOrderAction $persistOrder,
         private readonly UpdateStockAction $updateStock,
         private readonly CreateInvoiceAction $createInvoice,
+        private readonly SaveVisitActivity $saveVisitActivity,
     ) {
         $this->user = auth('api')->user();
     }
@@ -32,11 +34,13 @@ class CreateOrderAction
             $this->updateStock->execute(order: $order, van: $van);
             $transaction = $this->createInvoice->execute(order: $order, dto: $dto);
 
-            SaveVisitActivity::execute(
-                $dto->siteId,
-                VisitActivity::ORDER->value,
-                $order->order_id
+            $visitActivityData = new VisitActivityData(
+                siteId: (int) $dto->siteId,
+                activityCode: VisitActivity::ORDER->value,
+                moduleId: $order->order_id,
             );
+
+            $this->saveVisitActivity->execute($visitActivityData);
 
             return $transaction->trx_number;
         });

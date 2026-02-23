@@ -7,6 +7,7 @@ use App\Enums\VisitActivity;
 use Illuminate\Support\Facades\DB;
 use App\Models\Collection\Collection;
 use App\Services\Visit\SaveVisitActivity;
+use App\DTOs\Visit\VisitActivityData;
 
 class CollectionPaymentAction
 {
@@ -35,7 +36,15 @@ class CollectionPaymentAction
                 $data['currency_code'],
                 $salesrepId
             );
-            SaveVisitActivity::execute($data['site_id'], VisitActivity::COLLECTION->value, $collection->receipt_id);
+
+            $visitActivityData = new VisitActivityData(
+                siteId: (int) $data['site_id'],
+                activityCode: VisitActivity::COLLECTION->value,
+                moduleId: $collection->receipt_id,
+            );
+
+            (new SaveVisitActivity())->execute($visitActivityData);
+
             return $insertedCount;
         });
     }

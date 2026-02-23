@@ -7,39 +7,44 @@ namespace App\Services\Visit;
 use App\Models\Visit\Visit;
 use App\Models\Visit\VisitActivity;
 use App\Models\Activity;
+use App\DTOs\Visit\VisitActivityData;
 
 class SaveVisitActivity
 {
-    public static function execute(int $siteId, string $activityCode, int|null $moduleId): void
+    public function execute(VisitActivityData $data): void
     {
-        $visit = self::getVisit($siteId);
-        self::storeActivity($visit, $activityCode, $moduleId);
+        $visit = $this->getActiveVisit($data->siteId);
+        $activity = $this->getActivity($data->activityCode);
+
+        $this->store($visit, $activity, $data);
     }
 
-    private static function storeActivity(Visit $visit, string $activityCode, int|null $moduleId)
+    private function store(Visit $visit, Activity $activity, VisitActivityData $data): void
     {
         VisitActivity::create([
-            'visit_id' => $visit->visit_id,
-            'activity_id' => self::getActivity($activityCode)->activity_id,
-            'module_code' => $activityCode,
-            'module_id' => $moduleId ?? null,
-            'created_at' => now(),
-            'updated_at' => now(),
-            'created_by' => auth('api')->id(),
-            'updated_by' => auth('api')->id(),
+            'visit_id'     => $visit->visit_id,
+            'activity_id'  => $activity->activity_id,
+            'module_code'  => $data->activityCode,
+            'module_id'    => $data->moduleId,
+            'notes'         => $data->note,
+            'created_by'   => auth('api')->user()->user_id,
+            'updated_by'   => auth('api')->user()->user_id,
         ]);
     }
 
-    private static function getVisit(int $siteId): Visit
+    private function getActiveVisit(int $siteId): Visit
     {
-        return Visit::where('site_id', $siteId)
+        return Visit::query()
+            ->where('site_id', $siteId)
             ->where('salesrep_id', auth('api')->user()->salesrep_id)
             ->whereNull('end_date')
             ->firstOrFail();
     }
 
-    private static function getActivity(string $activityCode)
+    private function getActivity(string $code): Activity
     {
-        return Activity::where('activity_code', $activityCode)->firstOrFail();
+        return Activity::query()
+            ->where('activity_code', $code)
+            ->firstOrFail();
     }
 }

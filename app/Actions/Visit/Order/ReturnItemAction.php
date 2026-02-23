@@ -18,11 +18,13 @@ use App\Enums\OrderStatus;
 use App\Enums\StockSource;
 use App\Models\VanStock;
 use App\Enums\TDXClass;
+use App\DTOs\Visit\VisitActivityData;
 use Throwable;
 
 final class ReturnItemAction
 {
     public function __construct(
+        private readonly SaveVisitActivity $saveVisitActivity,
         private ?Collection $orderLines = null,
         private mixed $van = null,
         private array $vanStock = []
@@ -43,7 +45,15 @@ final class ReturnItemAction
             $this->createVanStockTransactions();
             $transaction = $this->storeTransaction($orderCreated);
             $this->storeTransactionLines($transaction);
-            SaveVisitActivity::execute((int) $data['site_id'], VisitActivity::RETURN->value, $orderCreated->getKey());
+
+            $visitActivityData = new VisitActivityData(
+                siteId: (int) $data['site_id'],
+                activityCode: VisitActivity::RETURN->value,
+                moduleId: $orderCreated->order_id,
+            );
+
+            $this->saveVisitActivity->execute($visitActivityData);
+
         }, attempts: 5);
     }
 

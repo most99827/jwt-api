@@ -4,6 +4,7 @@ namespace App\Http\Requests\Visit;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
+use App\DTOs\Visit\VisitActivityData;
 
 class SaveActivityRequest extends FormRequest
 {
@@ -37,6 +38,16 @@ class SaveActivityRequest extends FormRequest
             }
         });
     }
+
+    public function toDto(): VisitActivityData
+    {
+        return new VisitActivityData(
+            siteId: (int) $this->site_id,
+            activityCode: $this->activity_code,
+            note: $this->note ?? null
+        );
+    }
+
     public function messages(): array
     {
         return [

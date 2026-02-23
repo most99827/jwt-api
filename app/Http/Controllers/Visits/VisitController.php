@@ -56,13 +56,9 @@ class VisitController extends Controller
         return $this->sendResponse(message: 'Visit ' . strtolower($request->validated()['status']) . ' successfully');
     }
 
-    public function saveActivity(SaveActivityRequest $request): JsonResponse
+    public function saveActivity(SaveActivityRequest $request, SaveVisitActivity $saveVisitActivity): JsonResponse
     {
-        SaveVisitActivity::execute(
-            siteId: (int)$request->validated()['site_id'],
-            activityCode: $request->validated()['activity_code'],
-            moduleId: null
-        );
+        $saveVisitActivity->execute(data: $request->toDto());
         return $this->sendResponse(message: 'Activity saved successfully');
     }
 
