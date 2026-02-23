@@ -1,12 +1,12 @@
 <?php
 
-namespace App\DataTables\VisitTemp;
+namespace App\DataTables\Visits;
 
 use Illuminate\Http\Request;
 use App\DataTables\DataTables;
 use Illuminate\Support\Facades\DB;
 
-class OrderVisitDataTable extends DataTables
+class OrderReturnVisitDataDataTable extends DataTables
 {
     protected array $selectedColumns = [
         'v.visit_id',
@@ -253,6 +253,7 @@ class OrderVisitDataTable extends DataTables
                 'ordered_quantity' => $record->ordered_quantity,
                 'shipped_quantity' => $record->shipped_quantity,
                 'unit_price'       => $record->unit_price,
+                'sales_price'       => $record->sales_price,
                 'line_amount'      => $record->line_amount,
                 'line_status'      => $record->order_line_status,
                 'return_reason'    => $record->return_reason,

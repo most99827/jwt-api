@@ -42,7 +42,7 @@ class CollectionPaymentRequest extends FormRequest
                 'required',
                 'numeric',
                 Rule::exists('fs_i_lkp_customers', 'customer_id')
-//                    ->where('cash_credit', 'credit')
+                    ->where('cash_credit', 'credit')
             ],
         ];
     }
@@ -70,6 +70,12 @@ class CollectionPaymentRequest extends FormRequest
                 $validator->errors()->add(
                     'total_paid',
                     "The total paid amount ($totalPaid) exceeds the total remaining amount of invoices ($totalInvoicesRemain)."
+                );
+            }
+            if (round($totalPaid, 2) < round($totalInvoicesRemain, 2)) {
+                $validator->errors()->add(
+                    'total_paid',
+                    "The total paid amount ($totalPaid) not equal to the total remaining amount of invoices ($totalInvoicesRemain)."
                 );
             }
         });

@@ -18,8 +18,6 @@ use App\Http\Controllers\Visits\Order\OrderController;
 use App\Http\Controllers\Request\RequestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Visits\VisitTempController;
-
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('jwt.refresh');
@@ -108,12 +106,4 @@ Route::prefix('reports-data-table')->middleware(['auth:api', 'jwt.refresh'])->na
         Route::get('/report_count', [ReportDataTableController::class, 'getReportCount'])->name('getReportCount');
         Route::get('/report_data/{limit?}/{offset?}', [ReportDataTableController::class, 'getReportData'])->name('getReportData');
     });
-});
-
-
-Route::prefix('visits-temp')->name('visits-temp.')->group(function () {
-    Route::get('/show/{id}', [VisitTempController::class, 'showVisit'])->name('show');
-    Route::get('/show-order/{id}', [VisitTempController::class, 'showOrder'])->name('show-order');
-    Route::get('/show-return-order/{id}', [VisitTempController::class, 'showReturnOrder'])->name('show-return-order');
-    Route::get('/show-collection-order/{id}', [VisitTempController::class, 'showCollection'])->name('show-collection-order');
 });

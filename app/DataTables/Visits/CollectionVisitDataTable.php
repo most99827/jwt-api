@@ -1,6 +1,6 @@
 <?php
 
-namespace App\DataTables\VisitTemp;
+namespace App\DataTables\Visits;
 
 use Illuminate\Http\Request;
 use App\DataTables\DataTables;
