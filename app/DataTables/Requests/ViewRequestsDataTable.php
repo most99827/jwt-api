@@ -17,29 +17,17 @@ class ViewRequestsDataTable extends DataTables
         'is_latest',
         'items',
         'total_pieces',
-        'conversion_rate',
-        'primary_uom_id',
-        'secondary_uom_id',
-        'from_uom_code',
-        'to_uom_code',
-        'primary_qty',
-        'secondary_qty',
+        'total_cartons',
     ];
 
     protected array $orderColumns = [
-        'request_date',
         'request_num',
+        'request_date',
         'status',
         'is_latest',
         'items',
         'total_pieces',
-        'conversion_rate',
-        'primary_uom_id',
-        'secondary_uom_id',
-        'from_uom_code',
-        'to_uom_code',
-        'primary_qty',
-        'secondary_qty',
+        'total_cartons',
     ];
 
     protected array $searchColumns = [
@@ -49,13 +37,7 @@ class ViewRequestsDataTable extends DataTables
         'is_latest',
         'items',
         'total_pieces',
-        'conversion_rate',
-        'primary_uom_id',
-        'secondary_uom_id',
-        'from_uom_code',
-        'to_uom_code',
-        'primary_qty',
-        'secondary_qty',
+        'total_cartons',
     ];
 
     protected function query()
