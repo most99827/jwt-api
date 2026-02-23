@@ -51,6 +51,8 @@ Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt.refresh'])->name('g
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
 
+Route::get('/categories',\App\Http\Controllers\CategoryController::class)->middleware(['auth:api', 'jwt.refresh']);
+
 
 Route::get('transactions/lines/{siteId}/{transactionId?}', TransactionLineController::class)->middleware(['auth:api', 'jwt.refresh']);
 Route::post('return/lines', ReturnItemController::class)->middleware(['auth:api', 'jwt.refresh']);
