@@ -39,6 +39,7 @@ Route::prefix('auth')->middleware(['auth:api', 'jwt.refresh'])->group(function (
 
 Route::prefix('users')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
     Route::get('', [UserController::class, 'index']);
+    Route::get('/me', [UserController::class, 'me']);
     Route::get('/{id}', [UserController::class, 'show']);
 });
 
