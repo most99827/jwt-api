@@ -27,8 +27,8 @@ class ViewRequestsDataTable extends DataTables
     ];
 
     protected array $orderColumns = [
-        'request_num',
         'request_date',
+        'request_num',
         'status',
         'is_latest',
         'items',
@@ -99,7 +99,7 @@ class ViewRequestsDataTable extends DataTables
 
         $this->handleSearchQuery($query);
 
-        $query->orderBy($this->getOrderColumnName(), $this->getOrderType())
+        $query->orderBy($this->getOrderColumnName(), 'desc')
             ->skip($this->getStart())
             ->take($this->getPageLength());
 
