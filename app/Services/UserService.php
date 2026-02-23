@@ -15,4 +15,9 @@ class UserService
     {
         return User::isActive()->findOrFail($id);
     }
+
+    public function me()
+    {
+        return auth('api')->user();
+    }
 }
