@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Actions\Visit\Order;
+namespace App\Actions\Return;
 
 use App\Models\Transaction\VanstockTransaction;
 use App\Models\Transaction\TransactionLine;

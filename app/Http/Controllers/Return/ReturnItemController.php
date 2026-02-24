@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Return;
 
 use App\Http\Requests\Return\ReturnItemRequest;
-use App\Actions\Visit\Order\ReturnItemAction;
+use App\Actions\Return\ReturnItemAction;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Throwable;
