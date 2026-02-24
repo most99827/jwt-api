@@ -33,6 +33,8 @@ class CollectionsReportService extends ReportDataTableSharedLogic
             'payment_method_name',
             'customer_name',
             'site_name',
+            'charge',
+            'reference_no',
         ];
     }
 
@@ -68,7 +70,7 @@ class CollectionsReportService extends ReportDataTableSharedLogic
     {
         return $records->transform(function ($record) {
             return [
-                'receipt_num'      => $record->receipt_num,
+                'receipt_num'         => $record->receipt_num,
                 'receipt_date'        => $record->receipt_date,
                 'currency_code'       => $record->currency_code,
                 'amount'              => $record->amount,
@@ -76,6 +78,8 @@ class CollectionsReportService extends ReportDataTableSharedLogic
                 'payment_method_name' => $record->payment_method_name,
                 'customer_name'       => $record->customer_name,
                 'site_name'           => $record->site_name,
+                'charge'              => $record->charge,
+                'reference_no'        => $record->reference_no,
             ];
         });
     }

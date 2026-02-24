@@ -6,6 +6,7 @@ namespace App\Http\Requests\LoadRequest;
 
 use App\Enums\StockSource;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use DB;
 use Auth;
@@ -22,6 +23,8 @@ class LoadRequestStore extends FormRequest
         return [
             'products' => ['required', 'array', 'min:1'],
             'products.*.product_id' => ['required', Rule::exists('fs_i_lkp_products', 'product_id')],
+            'products.*.is_loaded' => ['nullable', 'boolean'],
+            'products.*.is_unload' => ['nullable', 'boolean'],
             'products.*.primary_uom_id' => ['required', Rule::exists('fs_i_lkp_uoms', 'uom_id')],
             'products.*.primary_qty' => ['required', 'numeric', 'gt:0'],
             'products.*.secondary_uom_id' => ['required', Rule::exists('fs_i_lkp_uoms', 'uom_id')],
@@ -71,9 +74,13 @@ class LoadRequestStore extends FormRequest
 
     public function withValidator($validator): void
     {
-        if ($this->boolean('is_loaded')) {
+        $allLoaded = collect($this->products)
+            ->every(fn($product) => !empty($product['is_loaded']));
+
+        if ($allLoaded) {
             return;
         }
+
         $vanId = Auth::user()->van()->first()?->van_id;
 
         $validator->after(function ($validator) use ($vanId) {
