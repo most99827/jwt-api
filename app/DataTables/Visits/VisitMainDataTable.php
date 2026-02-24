@@ -27,18 +27,28 @@ class VisitMainDataTable extends DataTables
     ];
 
     protected array $orderColumns = [
+        'fs_sales_routes.route_name',
+        'fs_i_lkp_customers.customer_name',
+        'fs_i_lkp_customer_sites.site_name',
+        'fs_i_lkp_customer_sites.address',
+        'fs_i_lkp_customer_sites.city',
         'fs_sales_visits.visit_id',
-        'fs_sales_visits.begin_date',
-        'fs_sales_visits.end_date',
         'fs_sales_visits.status',
+        'fs_sales_visits.notes',
+        'fs_sales_visits.created_at',
+
     ];
 
     protected array $searchColumns = [
-        'fs_i_lkp_salesreps.salesrep_name',
+        'fs_sales_routes.route_name',
         'fs_i_lkp_customers.customer_name',
         'fs_i_lkp_customer_sites.site_name',
+        'fs_i_lkp_customer_sites.address',
+        'fs_i_lkp_customer_sites.city',
+        'fs_sales_visits.visit_id',
         'fs_sales_visits.status',
         'fs_sales_visits.notes',
+        'fs_sales_visits.created_at',
     ];
 
     protected array $integerColumns = [
@@ -127,10 +137,11 @@ class VisitMainDataTable extends DataTables
             ->select(array_merge($this->selectedColumns, [
                 DB::raw('ROUND((fs_sales_visits.end_date - fs_sales_visits.begin_date) * 24 * 60) as duration_minutes')
             ]))
-            ->orderBy(
-                $this->getOrderColumnName() ?? 'fs_sales_visits.visit_id',
-                $this->getOrderType() ?? 'desc'
-            )
+            ->orderBy('fs_sales_visits.created_at', 'DESC')
+//            ->orderBy(
+//                $this->getOrderColumnName() ?? 'fs_sales_visits.created_at',
+//                $this->getOrderType() ?? 'desc'
+//            )
             ->skip($this->getStart())
             ->take($this->getPageLength());
 

@@ -30,11 +30,6 @@ class CollectionVisitDataTable extends DataTables
         'fs_transactions.due_date',
         'fs_transactions.remain_amount',
 
-        'fs_collection_payment.paid_amount',
-        'fs_collection_payment.charge',
-        'fs_collection_payment.reference_no',
-        't_lkp_payment_methods.payment_method_name',
-
     ];
 
     protected array $orderColumns = [
@@ -77,8 +72,6 @@ class CollectionVisitDataTable extends DataTables
                 $join->on('fs_collect_invoices.invoice_id', '=', 'fs_transactions.transaction_id')
                     ->where('fs_transactions.trx_class', '=', 'INV');
             })
-            ->join('fs_collection_payment','fs_collect_invoices.receipt_id','=','fs_collection_payment.collection_id')
-            ->join('t_lkp_payment_methods', 'fs_collection_payment.payment_method_id', '=', 't_lkp_payment_methods.payment_method_id')
             ->join('fs_i_lkp_salesreps', 'fs_collections.salesrep_id', '=', 'fs_i_lkp_salesreps.salesrep_id')
             ->join('fs_i_lkp_customers', 'fs_collections.customer_id', '=', 'fs_i_lkp_customers.customer_id')
             ->leftJoin('fs_i_lkp_customer_sites', 'fs_collections.site_id', '=', 'fs_i_lkp_customer_sites.site_id')
@@ -169,10 +162,6 @@ class CollectionVisitDataTable extends DataTables
                 'total_amount' => $record->total_amount,
                 'due_date' => $record->due_date,
                 'remain_amount' => $record->remain_amount,
-                'paid_amount' => $record->paid_amount,
-                'charge' => $record->charge,
-                'reference_no' => $record->reference_no,
-                'payment_method_name' => $record->payment_method_name,
             ];
         }
         return $data;
