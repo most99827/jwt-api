@@ -21,10 +21,10 @@ class LoadRequestStore extends FormRequest
     public function rules(): array
     {
         return [
+            'is_unload' => ['nullable', 'boolean'],
+            'is_loaded' => ['nullable', 'boolean'],
             'products' => ['required', 'array', 'min:1'],
             'products.*.product_id' => ['required', Rule::exists('fs_i_lkp_products', 'product_id')],
-            'products.*.is_loaded' => ['nullable', 'boolean'],
-            'products.*.is_unload' => ['nullable', 'boolean'],
             'products.*.primary_uom_id' => ['required', Rule::exists('fs_i_lkp_uoms', 'uom_id')],
             'products.*.primary_qty' => ['required', 'numeric', 'gt:0'],
             'products.*.secondary_uom_id' => ['required', Rule::exists('fs_i_lkp_uoms', 'uom_id')],
@@ -74,10 +74,7 @@ class LoadRequestStore extends FormRequest
 
     public function withValidator($validator): void
     {
-        $allLoaded = collect($this->products)
-            ->every(fn($product) => !empty($product['is_loaded']));
-
-        if ($allLoaded) {
+        if ($this->boolean('is_loaded')) {
             return;
         }
 
@@ -99,9 +96,7 @@ class LoadRequestStore extends FormRequest
                 $vanStock = $allVanStocks->get($productId);
 
                 if (!$vanStock) {
-                    $validator
-                        ->errors()
-                        ->add("products.$index.product_id", "This product is not available in the van stock.");
+                    $validator->errors()->add("products.$index.product_id", "This product is not available in the van stock.");
                     continue;
                 }
 
@@ -113,21 +108,19 @@ class LoadRequestStore extends FormRequest
                     : (float)$vanStock->prim_quantity * $uomRate;
 
                 $requestedInSmallestUom = 0;
-                if (isset($item['primary-qty']) && (float)$item['primary-qty'] > 0) {
-                    $requestedInSmallestUom = ((int)$item['uom_id'] === $toUomId)
-                        ? (float)$item['primary-qty']
-                        : (float)$item['primary-qty'] * $uomRate;
-                }
-                elseif (isset($item['secondary-qty']) && (float)$item['secondary-qty'] > 0) {
-                    $requestedInSmallestUom = ((int)$item['uom_id'] === $toUomId)
-                        ? (float)$item['secondary-qty']
-                        : (float)$item['secondary-qty'] * $uomRate;
+                $primaryQty = (float)($item['primary_qty'] ?? 0);
+                $primaryUomId = (int)($item['primary_uom_id'] ?? 0);
+
+                if ($primaryQty > 0) {
+                    $requestedInSmallestUom = ($primaryUomId === $toUomId)
+                        ? $primaryQty
+                        : $primaryQty * $uomRate;
                 }
 
                 if ($requestedInSmallestUom > ($availableInSmallestUom + 0.01)) {
                     $validator->errors()->add(
                         "products.$index.primary_qty",
-                        "The requested quantity for {$vanStock->product_code} exceeds the available van stock"
+                        "The requested quantity for {$vanStock->product_code} exceeds the available van stock. (Available: " . round($availableInSmallestUom, 2) . " Pieces)"
                     );
                 }
             }
