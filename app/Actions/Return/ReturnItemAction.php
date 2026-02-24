@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Return;
 
-use App\Models\Transaction\VanstockTransaction;
+use App\Models\Transaction\VanStockTransaction;
 use App\Models\Transaction\TransactionLine;
 use App\Services\Visit\SaveVisitActivity;
 use App\Models\Transaction\Transaction;
