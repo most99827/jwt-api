@@ -192,7 +192,7 @@ class VisitMainDataTable extends DataTables
                 'duration'   => $durationText,
                 'status' => $record->visit_status,
                 'notes' => $record->visit_notes,
-                'planed' => $record->is_planned,
+                'planned' => $record->is_planned,
                 'created_at' => $record->visit_created_at,
                 'created_by' => $record->visit_created_by,
                 'updated_at' => $record->visit_updated_at,
