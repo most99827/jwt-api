@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Return;
 
-use App\Models\Transaction\VanStockTransaction;
+use App\Models\Transaction\VanstockTransaction;
 use App\Models\Transaction\TransactionLine;
 use App\Services\Visit\SaveVisitActivity;
 use App\Models\Transaction\Transaction;
@@ -166,7 +166,7 @@ final class ReturnItemAction
     private function logVanStockTransactions(Order $order): void
     {
         foreach ($this->orderLines as $item) {
-            VanStockTransaction::create([
+            VanstockTransaction::create([
                 'source_code' => StockSource::CUSTOMER->value,
                 'source_id' => $order->site_id,
                 'stock_id' => $this->vanStock[$item->product_id],

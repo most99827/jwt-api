@@ -7,7 +7,7 @@ namespace App\Actions\Visit\Order;
 use App\Models\Order\Order;
 use App\Models\Order\OrderLine;
 use App\Models\VanStock;
-use App\Models\Transaction\VanStockTransaction;
+use App\Models\Transaction\VanstockTransaction;
 use App\Enums\StockSource;
 use App\Enums\VisitActivity;
 use Illuminate\Support\Facades\DB;
@@ -58,7 +58,7 @@ class UpdateStockAction
             return;
         }
 
-        VanStockTransaction::create([
+        VanstockTransaction::create([
             'stock_id'       => $vanStock[$orderLine->product_id],
             'module_name'    => VisitActivity::ORDER->value,
             'module_id'      => $orderLine->order_id,
