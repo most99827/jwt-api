@@ -11,7 +11,7 @@ trait FailedValidationTrait
     public function failedValidation(Validator $validator)
     {
         if ($this->is('api/*')) {
-            $r = ApiResponse::sendResponse($validator->errors(), 'Validation Errors', 422);
+            $r = ApiResponse::sendResponse($validator->errors(), __('Validation Errors'), 422);
             throw new ValidationException($validator, $r);
         } else {
             throw (new ValidationException($validator))

@@ -1,0 +1,15 @@
+{
+    "Invalid credentials": "بيانات الاعتماد غير صالحة",
+    "Could not create token": "تعذر إنشاء الرمز",
+    "Your account is not active please call to the administrator.": "حسابك غير نشط، يرجى الاتصال بالمسؤول.",
+    "Logged In successfully": "تم تسجيل الدخول بنجاح",
+    "We have e-mailed your password reset code!. check your email.": "لقد أرسلنا كود إعادة تعيين كلمة المرور إلى بريدك الإلكتروني. يرجى التحقق من بريدك.",
+    "Password reset successfully": "تم إعادة تعيين كلمة المرور بنجاح",
+    "Failed to logout, please try again": "فشل تسجيل الخروج، يرجى المحاولة مرة أخرى",
+    "Logged out successfully": "تم تسجيل الخروج بنجاح",
+    "Unauthenticated": "غير مصرح لك بالدخول",
+    "Password changed successfully": "تم تغيير كلمة المرور بنجاح",
+    "List of users": "قائمة المستخدمين",
+    "Retrieve user": "استرجاع بيانات المستخدم",
+    "Validation Errors": "أخطاء في التحقق"
+}

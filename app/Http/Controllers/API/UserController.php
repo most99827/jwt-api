@@ -8,16 +8,14 @@ use App\Services\UserService;
 
 class UserController extends Controller
 {
-    public function __construct(public UserService $userService)
-    {
-    }
+    public function __construct(public UserService $userService) {}
 
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        return $this->sendResponse(UserInfoResource::collection($this->userService->index())->response()->getData(), 'List of users', 200);
+        return $this->sendResponse(UserInfoResource::collection($this->userService->index())->response()->getData(), __('List of users'), 200);
     }
 
     /**
@@ -25,8 +23,8 @@ class UserController extends Controller
      */
     public function show($id)
     {
-//        dd(\Auth::user());
-        return $this->sendResponse(new UserInfoResource($this->userService->show($id)), 'Retrieve user', 200);
+        //        dd(\Auth::user());
+        return $this->sendResponse(new UserInfoResource($this->userService->show($id)), __('Retrieve user'), 200);
     }
 
     public function me()
