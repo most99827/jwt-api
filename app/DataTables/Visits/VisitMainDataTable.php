@@ -36,6 +36,7 @@ class VisitMainDataTable extends DataTables
         'fs_sales_visits.visit_id',
         'fs_sales_visits.status',
         'fs_sales_visits.notes',
+        'fs_sales_visits.is_planned',
         'fs_sales_visits.created_at',
 
     ];
@@ -49,6 +50,7 @@ class VisitMainDataTable extends DataTables
         'fs_sales_visits.visit_id',
         'fs_sales_visits.status',
         'fs_sales_visits.notes',
+        'fs_sales_visits.is_planned',
         'fs_sales_visits.created_at',
     ];
 
