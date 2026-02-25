@@ -2,8 +2,9 @@
 
 namespace App\Http\Requests\Collections;
 
-use Illuminate\Support\Facades\DB;
+use App\Enums\InvoiceType;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CollectionPaymentRequest extends FormRequest
@@ -42,7 +43,7 @@ class CollectionPaymentRequest extends FormRequest
                 'required',
                 'numeric',
                 Rule::exists('fs_i_lkp_customers', 'customer_id')
-                    ->where('cash_credit', 'credit')
+                    ->where('cash_credit', InvoiceType::CREDIT->value)
             ],
         ];
     }
