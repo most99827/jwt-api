@@ -33,7 +33,7 @@ final class CreateLoadRequestAction
     public function handle(array $data, bool $isUnLoadRequest = false): int
     {
         return DB::transaction(callback: function () use ($data, $isUnLoadRequest) {
-            $sourceCode = $data['products'][0]['source_code'] ?? null;
+            $sourceCode = $data['source_code'] ?? null;
             $salesRequest = $this->createLoadRequest($isUnLoadRequest, $sourceCode);
             $this->createLoadRequestLines($salesRequest, $data);
             $this->sendSupervisorNotification($salesRequest);

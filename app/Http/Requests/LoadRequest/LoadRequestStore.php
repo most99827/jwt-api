@@ -31,7 +31,7 @@ class LoadRequestStore extends FormRequest
             'products.*.secondary_qty' => ['required', 'numeric', 'gt:0'],
             'products.*.piece_is_primary' => ['required', 'boolean'],
             'products.*.reason' => [Rule::requiredIf(fn() => $this->boolean('is_unload')), 'integer'],
-            'products.*.source_code' => [
+            'source_code' => [
                 Rule::requiredIf(fn() => $this->boolean('is_unload')),
                 'string',
                 Rule::in(array_column(StockSource::cases(), 'value'))
@@ -87,6 +87,7 @@ class LoadRequestStore extends FormRequest
             $productsId = collect($this->products)->pluck('product_id')->unique()->toArray();
             $allVanStocks = DB::table('v_van_stock')
                 ->where('van_id', $vanId)
+                ->where('source_code', $this->source_code)
                 ->whereIn('product_id', $productsId)
                 ->get()
                 ->keyBy('product_id');
