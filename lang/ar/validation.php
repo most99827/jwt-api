@@ -161,6 +161,16 @@ return [
     'ulid' => 'يجب أن يكون حقل :attribute معرف ULID صالح.',
     'uuid' => 'يجب أن يكون حقل :attribute معرف UUID صالح.',
     'visit_not_found' => 'يجب ان تتم الزيارة قبل اضافة النشاط .',
+    'site_id.required'              => 'الموقع مطلوب',
+    'customer_id.required'          => 'العميل مطلوب',
+    'transaction_ids.*.required'    => 'رقم المعاملة مطلوب',
+    'trx_numbers.*.required'        => 'رقم الفاتورة مطلوب',
+    'due_date.*.required'           => 'تاريخ الاستحقاق مطلوب',
+    'total_amount.required'         => 'الإجمالي مطلوب',
+    'methods.required'              => 'الدفع مطلوب',
+    'methods.*.amount.required'     => 'الكمية مطلوبة',
+    'methods.*.amount.min'          => 'الكمية يجب ان تكون اكبر من 0',
+    'methods.*.method_id.required' => 'نوع الدفع مطلوب',
 
     /*
     |--------------------------------------------------------------------------

@@ -85,16 +85,16 @@ class CollectionPaymentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'site_id.required'              => 'Site is required',
-            'customer_id.required'          => 'Customer is required',
-            'transaction_ids.*.required'    => 'Transaction ID is missing for some items.',
-            'trx_numbers.*.required'        => 'Invoice number is missing for some items.',
-            'due_date.*.required'           => 'Due Date is missing for some items.',
-            'total_amount.required'         => 'Total amount is required',
-            'methods.required'              => 'Please provide payment details.',
-            'methods.*.amount.required'     => 'Amount is missing for some payment methods.',
-            'methods.*.amount.min'          => 'Amount must be at least 0.',
-            'methods.*.method_id.required' => 'Payment method type is missing.',
+            'site_id.required'              => __('Site is required'),
+            'customer_id.required'          => __('Customer is required'),
+            'transaction_ids.*.required'    => __('Transaction ID is missing for some items.'),
+            'trx_numbers.*.required'        => __('Invoice number is missing for some items.'),
+            'due_date.*.required'           => __('Due Date is missing for some items.'),
+            'total_amount.required'         => __('Total amount is required'),
+            'methods.required'              => __('Please provide payment details.'),
+            'methods.*.amount.required'     => __('Amount is missing for some payment methods.'),
+            'methods.*.amount.min'          => __('Amount must be at least 0.'),
+            'methods.*.method_id.required' => __('Payment method type is missing.'),
         ];
     }
 }
