@@ -8,7 +8,7 @@ trait ApiResponseTrait
 {
     protected function sendResponse(
         array|object $data = [],
-        string $message = 'Request Processed Successfully',
+        string $message = __('Request Processed Successfully'),
         int $code = 200,
         array $headers = [],
     ): JsonResponse {

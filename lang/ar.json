@@ -11,5 +11,8 @@
     "Password changed successfully": "تم تغيير كلمة المرور بنجاح",
     "List of users": "قائمة المستخدمين",
     "Retrieve user": "استرجاع بيانات المستخدم",
-    "Validation Errors": "أخطاء في التحقق"
+    "Validation Errors": "أخطاء في التحقق",
+    "Data fetched Successfully": "تم استرجاع البيانات بنجاح",
+    "Successfully collected :insertedRows payments": "تم التحصيل بنجاح : الفواتير",
+    "Request Processed Successfully": "تم معالجة الطلب بنجاح"
 }
