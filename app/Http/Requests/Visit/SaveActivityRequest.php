@@ -33,7 +33,7 @@ class SaveActivityRequest extends FormRequest
                 ->exists();
 
             if (! $visit) {
-                $validator->errors()->add('site_id', 'Visit not found.');
+                $validator->errors()->add('site_id', __('Visit not found.'));
                 return;
             }
         });

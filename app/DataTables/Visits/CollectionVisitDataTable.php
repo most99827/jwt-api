@@ -12,11 +12,6 @@ class CollectionVisitDataTable extends DataTables
         'fs_sales_visits.visit_id',
         'fs_collections.receipt_id',
         'fs_collections.receipt_num',
-        'fs_i_lkp_salesreps.salesrep_name',
-        'fs_i_lkp_customers.customer_name',
-        'fs_i_lkp_customer_sites.site_name',
-        'fs_i_lkp_customer_sites.address as site_address',
-        'fs_i_lkp_customer_sites.city as site_city',
         'fs_collections.receipt_date',
         'fs_collections.currency_code',
         'fs_collections.amount',
@@ -24,17 +19,23 @@ class CollectionVisitDataTable extends DataTables
         'fs_collections.updated_at as collection_updated_at',
         'creator_salesrep.salesrep_name as collection_created_by',
         'updater_salesrep.salesrep_name as collection_updated_by',
+
+        'fs_collect_invoices.invoice_id',
+
+        'fs_transactions.trx_number',
+        'fs_transactions.trx_date',
+        'fs_transactions.trx_class',
+        'fs_transactions.currency_code as trx_currency',
+        'fs_transactions.total_amount',
+        'fs_transactions.due_date',
+        'fs_transactions.remain_amount',
+
     ];
 
     protected array $orderColumns = [
         'fs_sales_visits.visit_id',
         'fs_collections.receipt_id',
         'fs_collections.receipt_num',
-        'fs_i_lkp_salesreps.salesrep_name',
-        'fs_i_lkp_customers.customer_name',
-        'fs_i_lkp_customer_sites.site_name',
-        'fs_i_lkp_customer_sites.address',
-        'fs_i_lkp_customer_sites.city',
         'fs_collections.receipt_date',
         'fs_collections.currency_code',
         'fs_collections.amount',
@@ -44,11 +45,6 @@ class CollectionVisitDataTable extends DataTables
         'fs_sales_visits.visit_id',
         'fs_collections.receipt_id',
         'fs_collections.receipt_num',
-        'fs_i_lkp_salesreps.salesrep_name',
-        'fs_i_lkp_customers.customer_name',
-        'fs_i_lkp_customer_sites.site_name',
-        'fs_i_lkp_customer_sites.address',
-        'fs_i_lkp_customer_sites.city',
     ];
 
     protected array $integerColumns = [
@@ -70,6 +66,11 @@ class CollectionVisitDataTable extends DataTables
             ->join('fs_collections', function ($join) {
                 $join->on('fs_visit_activities.module_id', '=', 'fs_collections.receipt_id')
                     ->where('fs_visit_activities.module_code', '=', 'COLLECTION');
+            })
+            ->join('fs_collect_invoices', 'fs_collections.receipt_id', '=', 'fs_collect_invoices.receipt_id')
+            ->join('fs_transactions', function ($join) {
+                $join->on('fs_collect_invoices.invoice_id', '=', 'fs_transactions.transaction_id')
+                    ->where('fs_transactions.trx_class', '=', 'INV');
             })
             ->join('fs_i_lkp_salesreps', 'fs_collections.salesrep_id', '=', 'fs_i_lkp_salesreps.salesrep_id')
             ->join('fs_i_lkp_customers', 'fs_collections.customer_id', '=', 'fs_i_lkp_customers.customer_id')
@@ -147,11 +148,6 @@ class CollectionVisitDataTable extends DataTables
                 'visit_id' => $record->visit_id,
                 'receipt_id' => $record->receipt_id,
                 'receipt_num' => $record->receipt_num,
-                'salesrep_name' => $record->salesrep_name,
-                'customer_name' => $record->customer_name,
-                'site_name' => $record->site_name,
-                'site_address' => $record->site_address,
-                'site_city' => $record->site_city,
                 'receipt_date' => $record->receipt_date,
                 'currency_code' => $record->currency_code,
                 'amount' => $record->amount,
@@ -159,6 +155,13 @@ class CollectionVisitDataTable extends DataTables
                 'collection_created_at' => $record->collection_created_at,
                 'collection_updated_by' => $record->collection_updated_by,
                 'collection_updated_at' => $record->collection_updated_at,
+                'invoice_id' => $record->invoice_id,
+                'trx_number' => $record->trx_number,
+                'trx_date' => $record->trx_date,
+                'trx_class' => $record->trx_class,
+                'total_amount' => $record->total_amount,
+                'due_date' => $record->due_date,
+                'remain_amount' => $record->remain_amount,
             ];
         }
         return $data;

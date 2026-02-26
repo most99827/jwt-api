@@ -21,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $lang = request()->header('current-lang');
+        if ($lang)
+            app()->setLocale($lang);
+
         $this->app->bind(PaymentRepositoryInterface::class, PaymentRepository::class);
     }
 }

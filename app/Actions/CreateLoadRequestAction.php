@@ -33,7 +33,7 @@ final class CreateLoadRequestAction
     public function handle(array $data, bool $isUnLoadRequest = false): int
     {
         return DB::transaction(callback: function () use ($data, $isUnLoadRequest) {
-            $sourceCode = $data['products'][0]['source_code'] ?? null;
+            $sourceCode = $data['source_code'] ?? null;
             $salesRequest = $this->createLoadRequest($isUnLoadRequest, $sourceCode);
             $this->createLoadRequestLines($salesRequest, $data);
             $this->sendSupervisorNotification($salesRequest);
@@ -66,7 +66,6 @@ final class CreateLoadRequestAction
         $maxSequence = 1;
         $bulkProducts = [];
         $warehouseId = $this->van?->warehouse_id;
-        $this->source_code = $data['products'][0]['source_code'] ?? null;
         foreach ($data['products'] as $dataProduct) {
             $bulkProducts[] = [
                 'request_id' => $loadRequest->request_id,

@@ -18,6 +18,7 @@ class VisitMainDataTable extends DataTables
         'fs_i_lkp_customer_sites.city as site_city',
         'fs_sales_visits.begin_date',
         'fs_sales_visits.end_date',
+        'fs_sales_visits.is_planned',
         'fs_sales_visits.status as visit_status',
         'fs_sales_visits.notes as visit_notes',
         'fs_sales_visits.created_at as visit_created_at',
@@ -27,18 +28,30 @@ class VisitMainDataTable extends DataTables
     ];
 
     protected array $orderColumns = [
+        'fs_sales_routes.route_name',
+        'fs_i_lkp_customers.customer_name',
+        'fs_i_lkp_customer_sites.site_name',
+        'fs_i_lkp_customer_sites.address',
+        'fs_i_lkp_customer_sites.city',
         'fs_sales_visits.visit_id',
-        'fs_sales_visits.begin_date',
-        'fs_sales_visits.end_date',
         'fs_sales_visits.status',
+        'fs_sales_visits.notes',
+        'fs_sales_visits.is_planned',
+        'fs_sales_visits.created_at',
+
     ];
 
     protected array $searchColumns = [
-        'fs_i_lkp_salesreps.salesrep_name',
+        'fs_sales_routes.route_name',
         'fs_i_lkp_customers.customer_name',
         'fs_i_lkp_customer_sites.site_name',
+        'fs_i_lkp_customer_sites.address',
+        'fs_i_lkp_customer_sites.city',
+        'fs_sales_visits.visit_id',
         'fs_sales_visits.status',
         'fs_sales_visits.notes',
+        'fs_sales_visits.is_planned',
+        'fs_sales_visits.created_at',
     ];
 
     protected array $integerColumns = [
@@ -127,10 +140,11 @@ class VisitMainDataTable extends DataTables
             ->select(array_merge($this->selectedColumns, [
                 DB::raw('ROUND((fs_sales_visits.end_date - fs_sales_visits.begin_date) * 24 * 60) as duration_minutes')
             ]))
-            ->orderBy(
-                $this->getOrderColumnName() ?? 'fs_sales_visits.visit_id',
-                $this->getOrderType() ?? 'desc'
-            )
+            ->orderBy('fs_sales_visits.created_at', 'DESC')
+//            ->orderBy(
+//                $this->getOrderColumnName() ?? 'fs_sales_visits.created_at',
+//                $this->getOrderType() ?? 'desc'
+//            )
             ->skip($this->getStart())
             ->take($this->getPageLength());
 
@@ -178,6 +192,7 @@ class VisitMainDataTable extends DataTables
                 'duration'   => $durationText,
                 'status' => $record->visit_status,
                 'notes' => $record->visit_notes,
+                'planned' => $record->is_planned,
                 'created_at' => $record->visit_created_at,
                 'created_by' => $record->visit_created_by,
                 'updated_at' => $record->visit_updated_at,

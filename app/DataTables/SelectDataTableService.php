@@ -6,8 +6,8 @@ namespace App\DataTables;
 
 use App\DataTables\Requests\ViewRequestsDataTable;
 use App\DataTables\Inventory\VanStockDataTable;
+use App\DataTables\Visits\ActivityVisitDataTable;
 use App\DataTables\Visits\CollectionVisitDataTable;
-use App\DataTables\Visits\CollectionVisitLinesDataTable;
 use App\DataTables\Visits\OrderReturnVisitDataDataTable;
 use App\DataTables\Visits\VisitMainDataTable;
 use Exception;
@@ -31,7 +31,7 @@ class SelectDataTableService
             'visit' => VisitMainDataTable::class,
             'order-return-visit-data' => OrderReturnVisitDataDataTable::class,
             'collection-visit' => CollectionVisitDataTable::class,
-            'collection-visit-lines' => CollectionVisitLinesDataTable::class,
+            'activity_visit' => ActivityVisitDataTable::class,
         ];
 
         if (array_key_exists($prefixLower, $services)) {

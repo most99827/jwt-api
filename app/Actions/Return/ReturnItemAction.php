@@ -166,7 +166,7 @@ final class ReturnItemAction
     private function logVanStockTransactions(Order $order): void
     {
         foreach ($this->orderLines as $item) {
-            VanStockTransaction::create([
+            VanstockTransaction::create([
                 'source_code' => StockSource::CUSTOMER->value,
                 'source_id' => $order->site_id,
                 'stock_id' => $this->vanStock[$item->product_id],
