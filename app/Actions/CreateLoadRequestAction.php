@@ -66,7 +66,6 @@ final class CreateLoadRequestAction
         $maxSequence = 1;
         $bulkProducts = [];
         $warehouseId = $this->van?->warehouse_id;
-        $this->source_code = $data['products'][0]['source_code'] ?? null;
         foreach ($data['products'] as $dataProduct) {
             $bulkProducts[] = [
                 'request_id' => $loadRequest->request_id,
