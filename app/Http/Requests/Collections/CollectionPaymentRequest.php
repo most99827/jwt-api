@@ -43,7 +43,7 @@ class CollectionPaymentRequest extends FormRequest
                 'required',
                 'numeric',
                 Rule::exists('fs_i_lkp_customers', 'customer_id')
-                    ->where('cash_credit', InvoiceType::CREDIT->value)
+                    // ->where('cash_credit', InvoiceType::CREDIT->value)
             ],
         ];
     }
