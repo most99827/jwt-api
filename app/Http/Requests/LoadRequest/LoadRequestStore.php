@@ -42,22 +42,22 @@ class LoadRequestStore extends FormRequest
     public function messages(): array
     {
         return [
-            'products.required' => 'Please add at least one product.',
-            'products.*.product_id.required' => 'Product selection is required.',
-            'products.*.product_id.exists' => 'The selected product is invalid.',
-            'products.*.primary_uom_id.required' => 'Primary unit of measure is required.',
-            'products.*.primary_uom_id.exists' => 'The selected primary unit is invalid.',
-            'products.*.primary_qty.required' => 'Primary quantity is required.',
-            'products.*.primary_qty.numeric' => 'Primary quantity must be a number.',
-            'products.*.primary_qty.gt' => 'Primary quantity must be greater than 0.',
-            'products.*.secondary_uom_id.required' => 'Secondary unit of measure is required.',
-            'products.*.secondary_uom_id.exists' => 'The selected secondary unit is invalid.',
-            'products.*.secondary_qty.required' => 'Secondary quantity is required.',
-            'products.*.secondary_qty.numeric' => 'Secondary quantity must be a number.',
-            'products.*.secondary_qty.gt' => 'Secondary quantity must be greater than 0.',
-            'products.*.piece_is_primary.required' => 'Please specify the primary piece type.',
-            'products.*.piece_is_primary.boolean' => 'Primary piece type must be true or false.',
-            'products.*.reason.integer' => 'Reason must be a valid number.',
+            'products.required' => __('Please add at least one product.'),
+            'products.*.product_id.required' => __('Product selection is required.'),
+            'products.*.product_id.exists' => __('The selected product is invalid.'),
+            'products.*.primary_uom_id.required' => __('Primary unit of measure is required.'),
+            'products.*.primary_uom_id.exists' => __('The selected primary unit is invalid.'),
+            'products.*.primary_qty.required' => __('Primary quantity is required.'),
+            'products.*.primary_qty.numeric' => __('Primary quantity must be a number.'),
+            'products.*.primary_qty.gt' => __('Primary quantity must be greater than 0.'),
+            'products.*.secondary_uom_id.required' => __('Secondary unit of measure is required.'),
+            'products.*.secondary_uom_id.exists' => __('The selected secondary unit is invalid.'),
+            'products.*.secondary_qty.required' => __('Secondary quantity is required.'),
+            'products.*.secondary_qty.numeric' => __('Secondary quantity must be a number.'),
+            'products.*.secondary_qty.gt' => __('Secondary quantity must be greater than 0.'),
+            'products.*.piece_is_primary.required' => __('Please specify the primary piece type.'),
+            'products.*.piece_is_primary.boolean' => __('Primary piece type must be true or false.'),
+            'products.*.reason.integer' => __('Reason must be a valid number.'),
         ];
     }
 
@@ -120,8 +120,10 @@ class LoadRequestStore extends FormRequest
 
                 if ($requestedInSmallestUom > ($availableInSmallestUom + 0.01)) {
                     $validator->errors()->add(
-                        "products.$index.primary_qty",
-                        "The requested quantity for {$vanStock->product_code} exceeds the available van stock. (Available: " . round($availableInSmallestUom, 2) . " Pieces)"
+                        __('The requested quantity for :product exceeds the available van stock. (Available: :qty Pieces)', [
+                            'product' => $vanStock->product_code,
+                            'qty' => round($availableInSmallestUom, 2)
+                        ])
                     );
                 }
             }

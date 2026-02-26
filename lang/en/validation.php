@@ -166,16 +166,6 @@ return [
     'url' => 'The :attribute field must be a valid URL.',
     'ulid' => 'The :attribute field must be a valid ULID.',
     'uuid' => 'The :attribute field must be a valid UUID.',
-    'site_id.required'              => 'Site is required',
-    'customer_id.required'          => 'Customer is required',
-    'transaction_ids.*.required'    => 'Transaction ID is missing for some items.',
-    'trx_numbers.*.required'        => 'Invoice number is missing for some items.',
-    'due_date.*.required'           => 'Due Date is missing for some items.',
-    'total_amount.required'         => 'Total amount is required',
-    'methods.required'              => 'Please provide payment details.',
-    'methods.*.amount.required'     => 'Amount is missing for some payment methods.',
-    'methods.*.amount.min'          => 'Amount must be at least 0.',
-    'methods.*.method_id.required' => 'Payment method type is missing.',
     /*
     |--------------------------------------------------------------------------
     | Custom Validation Language Lines
