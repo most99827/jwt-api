@@ -71,7 +71,7 @@ final class CreateLoadRequestAction
             $bulkProducts[] = [
                 'request_id' => $loadRequest->request_id,
                 'version_num' => RequestLineVersion::V1,
-                'line_num' => ++$maxSequence,
+                'line_num' => $maxSequence++,
                 'product_id' => $dataProduct['product_id'],
                 'van_id' => $this->van?->van_id,
                 'subinventory_id' => $loadRequest->subinventory_id,
