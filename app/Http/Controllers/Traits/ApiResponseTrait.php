@@ -8,16 +8,16 @@ trait ApiResponseTrait
 {
     protected function sendResponse(
         array|object $data = [],
-        string $message = __('Request Processed Successfully'),
+        ?string $message = null,
         int $code = 200,
         array $headers = [],
     ): JsonResponse {
         return response()->json([
             'success' => $code < 300,
             'status_code' => $code,
-            'message' => $message,
+            'message' => $message ?? __('Request Processed Successfully'),
             'data' => $data,
         ], $code)
-        ->withHeaders($headers);
+            ->withHeaders($headers);
     }
 }
