@@ -25,12 +25,12 @@ class EndVisitRequest extends FormRequest
         ];
     }
 
-    public function messages(): array
-    {
-        return [
-            'site_id.required' => ___('Site is required.'),
-        ];
-    }
+//    public function messages(): array
+//    {
+//        return [
+//            'site_id.required' => ___('Site is required.'),
+//        ];
+//    }
 
     public function withValidator($validator): void
     {

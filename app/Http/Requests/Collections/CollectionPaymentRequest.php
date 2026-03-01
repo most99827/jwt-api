@@ -91,38 +91,38 @@ class CollectionPaymentRequest extends FormRequest
         });
     }
 
-    public function messages(): array
-    {
-        return [
-            'site_id.required'              => ___('Site is required'),
-            'customer_id.required'          => ___('Customer is required'),
-            'transaction_ids.*.required'    => ___('Transaction ID is missing for some items.'),
-            'trx_numbers.*.required'        => ___('Invoice number is missing for some items.'),
-            'due_date.*.required'           => ___('Due Date is missing for some items.'),
-            'total_amount.required'         => ___('Total amount is required'),
-            'methods.required'              => ___('Please provide payment details.'),
-            'methods.*.amount.required'     => ___('Amount is missing for some payment methods.'),
-            'methods.*.amount.min'          => ___('Amount must be at least 0.'),
-            'methods.*.method_id.required' => ___('Payment method type is missing.'),
-        ];
-    }
-
-    public function attributes(): array
-    {
-        return [
-            'currency_code' => ___('currency code'),
-            'remain_amounts.*' => ___('remain amount'),
-            'trx_numbers.*' => ___('invoice number'),
-            'due_date.*' => ___('due date'),
-            'total_amount.*' => ___('total amount'),
-            'methods' => ___('methods'),
-            'methods.*.amount' => ___('amount'),
-            'methods.*.reference_number' => ___('reference number'),
-            'methods.*.charge' => ___('charge'),
-            'methods.*.method_id' => ___('payment method type'),
-            'transaction_ids.*' => ___('transaction id'),
-            'site_id' => ___('site'),
-            'customer_id' => ___('customer'),
-        ];
-    }
+//    public function messages(): array
+//    {
+//        return [
+//            'site_id.required'              => ___('Site is required'),
+//            'customer_id.required'          => ___('Customer is required'),
+//            'transaction_ids.*.required'    => ___('Transaction ID is missing for some items.'),
+//            'trx_numbers.*.required'        => ___('Invoice number is missing for some items.'),
+//            'due_date.*.required'           => ___('Due Date is missing for some items.'),
+//            'total_amount.required'         => ___('Total amount is required'),
+//            'methods.required'              => ___('Please provide payment details.'),
+//            'methods.*.amount.required'     => ___('Amount is missing for some payment methods.'),
+//            'methods.*.amount.min'          => ___('Amount must be at least 0.'),
+//            'methods.*.method_id.required' => ___('Payment method type is missing.'),
+//        ];
+//    }
+//
+//    public function attributes(): array
+//    {
+//        return [
+//            'currency_code' => ___('currency code'),
+//            'remain_amounts.*' => ___('remain amount'),
+//            'trx_numbers.*' => ___('invoice number'),
+//            'due_date.*' => ___('due date'),
+//            'total_amount.*' => ___('total amount'),
+//            'methods' => ___('methods'),
+//            'methods.*.amount' => ___('amount'),
+//            'methods.*.reference_number' => ___('reference number'),
+//            'methods.*.charge' => ___('charge'),
+//            'methods.*.method_id' => ___('payment method type'),
+//            'transaction_ids.*' => ___('transaction id'),
+//            'site_id' => ___('site'),
+//            'customer_id' => ___('customer'),
+//        ];
+//    }
 }
