@@ -72,14 +72,20 @@ class CollectionPaymentRequest extends FormRequest
             if (round($totalPaid, 2) > round($totalInvoicesRemain, 2)) {
                 $validator->errors()->add(
                     'total_paid',
-                    "The total paid amount ($totalPaid) exceeds the total remaining amount of invoices ($totalInvoicesRemain)."
+                    ___("The total paid amount (:totalPaid) exceeds the total remaining amount of invoices (:totalInvoiceRemain).", [
+                        'totalPaid' => $totalPaid,
+                        'totalInvoiceRemain' => $totalInvoicesRemain
+                    ])
                 );
             }
 
             if (round($totalPaid, 2) < round($totalInvoicesRemain, 2)) {
                 $validator->errors()->add(
                     'total_paid',
-                    "The total paid amount ($totalPaid) not equal to the total remaining amount of invoices ($totalInvoicesRemain)."
+                    ___("The total paid amount (:totalPaid) not equal to the total remaining amount of invoices (:totalInvoicesRemain).", [
+                        'totalPaid' => $totalPaid,
+                        'totalInvoicesRemain' => $totalInvoicesRemain
+                    ])
                 );
             }
         });
@@ -105,15 +111,18 @@ class CollectionPaymentRequest extends FormRequest
     {
         return [
             'currency_code' => ___('currency code'),
-            'site_id' => ___('site'),
-            'customer_id' => ___('customer'),
-            'transaction_ids.*' => ___('transaction id'),
+            'remain_amounts.*' => ___('remain amount'),
             'trx_numbers.*' => ___('invoice number'),
             'due_date.*' => ___('due date'),
-            'total_amount' => ___('total amount'),
+            'total_amount.*' => ___('total amount'),
             'methods' => ___('methods'),
             'methods.*.amount' => ___('amount'),
+            'methods.*.reference_number' => ___('reference number'),
+            'methods.*.charge' => ___('charge'),
             'methods.*.method_id' => ___('payment method type'),
+            'transaction_ids.*' => ___('transaction id'),
+            'site_id' => ___('site'),
+            'customer_id' => ___('customer'),
         ];
     }
 }

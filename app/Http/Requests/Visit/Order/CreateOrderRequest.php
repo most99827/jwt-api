@@ -60,7 +60,7 @@ class CreateOrderRequest extends FormRequest
             ->exists();
 
         if (! $validCustomer) {
-            $validator->errors()->add('site_id', 'This customer is not assigned to an active route.');
+            $validator->errors()->add('site_id', ___('This customer is not assigned to an active route.'));
             return false;
         }
 
@@ -79,7 +79,7 @@ class CreateOrderRequest extends FormRequest
             ->exists();
 
         if (! $visit) {
-            $validator->errors()->add('site_id', 'Visit not found.');
+            $validator->errors()->add('site_id', ___('Visit not found.'));
             return false;
         }
 
@@ -99,7 +99,10 @@ class CreateOrderRequest extends FormRequest
         if ($this->order_value >= $creditLimit) {
             $validator->errors()->add(
                 'order_value',
-                "The order value ($this->order_value) must be less than the customer's credit limit ($creditLimit)."
+                ___("The order value (:val) must be less than the customer's credit limit (:limit).", [
+                    'val' => $this->order_value,
+                    'limit' => $creditLimit
+                ])
             );
         }
     }
@@ -124,14 +127,17 @@ class CreateOrderRequest extends FormRequest
             $stockRow = $vanStock->first(fn($row) => $row->product_id == $item['product_id'] && $row->prim_uom_id == $item['uom_id']);
 
             if (! $stockRow) {
-                $validator->errors()->add("order_items.$index.product_id", "$productName is not available in van stock.");
-                continue;
+                $validator->errors()->add("order_items.$index.product_id", ___(":product is not available in van stock.", ['product' => $productName]));                continue;
             }
 
             if ($item['ordered_quantity'] > $stockRow->prim_quantity) {
                 $validator->errors()->add(
                     "order_items.$index.ordered_quantity",
-                    "Requested quantity for $productName ({$item['ordered_quantity']}) exceeds available stock ({$stockRow->prim_quantity})."
+                    ___("Requested quantity for :product (:req) exceeds available stock (:avail).", [
+                        'product' => $productName,
+                        'req' => $item['ordered_quantity'],
+                        'avail' => $stockRow->prim_quantity
+                    ])
                 );
             }
         }
@@ -149,6 +155,26 @@ class CreateOrderRequest extends FormRequest
             'order_items.*.unit_price.required' => 'Unit price is required.',
             'order_items.*.sales_price.required' => 'Sales price is required.',
             'order_items.*.uom_id.required' => 'Unit of measure is required.',
+        ];
+    }
+
+    public function attributes()
+    {
+        return [
+            'site_id' => ___('Site'),
+            'customer_id' => ___('Customer'),
+            'invoice_type' => ___('Invoice type'),
+            'currency_code' => ___('Currency Code'),
+            'order_value' => ___('Order value'),
+            'price_list_id' => ___('Price List Id'),
+            'order_items' => ___('Order Items'),
+            'order_items.product_id' => ___('Product ID'),
+            'order_items.*.ordered_quantity' => ___('Order Quantity'),
+            'order_items.*.ordered_quantity_by_secondary' => ___('Order Quantity by Secondary'),
+            'order_items.*.unit_price' => ___('Order Unit Price'),
+            'order_items.*.uom_id' => ___('Order Unit of measure'),
+            'order_items.*.product_name' => ___('Order Product Name'),
+            'order_items.*.sales_price' => ___('Order Sales Price'),
         ];
     }
 }
