@@ -6,10 +6,9 @@ namespace App\Http\Requests\LoadRequest;
 
 use App\Enums\StockSource;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
-use DB;
-use Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class LoadRequestStore extends FormRequest
 {
@@ -35,40 +34,46 @@ class LoadRequestStore extends FormRequest
                 Rule::requiredIf(fn() => $this->boolean('is_unload')),
                 'string',
                 Rule::in(array_column(StockSource::cases(), 'value'))
-                ],
-            ];
+            ],
+        ];
     }
 
     public function messages(): array
     {
         return [
-            'products.required' => 'Please add at least one product.',
-            'products.*.product_id.required' => 'Product selection is required.',
-            'products.*.product_id.exists' => 'The selected product is invalid.',
-            'products.*.primary_uom_id.required' => 'Primary unit of measure is required.',
-            'products.*.primary_uom_id.exists' => 'The selected primary unit is invalid.',
-            'products.*.primary_qty.required' => 'Primary quantity is required.',
-            'products.*.primary_qty.numeric' => 'Primary quantity must be a number.',
-            'products.*.primary_qty.gt' => 'Primary quantity must be greater than 0.',
-            'products.*.secondary_uom_id.required' => 'Secondary unit of measure is required.',
-            'products.*.secondary_uom_id.exists' => 'The selected secondary unit is invalid.',
-            'products.*.secondary_qty.required' => 'Secondary quantity is required.',
-            'products.*.secondary_qty.numeric' => 'Secondary quantity must be a number.',
-            'products.*.secondary_qty.gt' => 'Secondary quantity must be greater than 0.',
-            'products.*.piece_is_primary.required' => 'Please specify the primary piece type.',
-            'products.*.piece_is_primary.boolean' => 'Primary piece type must be true or false.',
-            'products.*.reason.integer' => 'Reason must be a valid number.',
+            'products.required' => ___('Please add at least one product.'),
+            'products.*.product_id.required' => ___('Product selection is required.'),
+            'products.*.product_id.exists' => ___('The selected product is invalid.'),
+            'products.*.primary_uom_id.required' => ___('Primary unit of measure is required.'),
+            'products.*.primary_uom_id.exists' => ___('The selected primary unit is invalid.'),
+            'products.*.primary_qty.required' => ___('Primary quantity is required.'),
+            'products.*.primary_qty.numeric' => ___('Primary quantity must be a number.'),
+            'products.*.primary_qty.gt' => ___('Primary quantity must be greater than 0.'),
+            'products.*.secondary_uom_id.required' => ___('Secondary unit of measure is required.'),
+            'products.*.secondary_uom_id.exists' => ___('The selected secondary unit is invalid.'),
+            'products.*.secondary_qty.required' => ___('Secondary quantity is required.'),
+            'products.*.secondary_qty.numeric' => ___('Secondary quantity must be a number.'),
+            'products.*.secondary_qty.gt' => ___('Secondary quantity must be greater than 0.'),
+            'products.*.piece_is_primary.required' => ___('Please specify the primary piece type.'),
+            'products.*.piece_is_primary.boolean' => ___('Primary piece type must be true or false.'),
+            'products.*.reason.integer' => ___('Reason must be a valid number.'),
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'products.*.primary_qty' => 'primary quantity',
-            'products.*.secondary_qty' => 'secondary quantity',
-            'products.*.product_id' => 'product',
-            'products.*.primary_uom_id' => 'primary unit',
-            'products.*.secondary_uom_id' => 'secondary unit',
+            'products.*.primary_qty' => ___('primary quantity'),
+            'products.*.secondary_qty' => ___('secondary quantity'),
+            'products.*.product_id' => ___('product'),
+            'products.*.primary_uom_id' => ___('primary unit'),
+            'products.*.secondary_uom_id' => ___('secondary unit'),
+            'products.*.piece_is_primary' => ___('piece is primary'),
+            'products.*.reason' => ___('reason'),
+            'source_code' => ___('source code'),
+            'is_unload' => ___('unload'),
+            'is_loaded' => ___('load'),
+            'van' => ___('van'),
         ];
     }
 
@@ -78,7 +83,14 @@ class LoadRequestStore extends FormRequest
             return;
         }
 
-        $vanId = Auth::user()->van()->first()?->van_id;
+        $van = Auth::user()->van;
+
+        if (!$van) {
+            $validator->errors()->add('van', ___('You do not have a van.'));
+            return;
+        }
+
+        $vanId = $van->first()->van_id;
 
         $validator->after(function ($validator) use ($vanId) {
             if (!$vanId || !$this->has('products')) {
@@ -97,7 +109,7 @@ class LoadRequestStore extends FormRequest
                 $vanStock = $allVanStocks->get($productId);
 
                 if (!$vanStock) {
-                    $validator->errors()->add("products.$index.product_id", "This product is not available in the van stock.");
+                    $validator->errors()->add("products.$index.product_id", ___('This product is not available in the van stock.'));
                     continue;
                 }
 
@@ -121,7 +133,10 @@ class LoadRequestStore extends FormRequest
                 if ($requestedInSmallestUom > ($availableInSmallestUom + 0.01)) {
                     $validator->errors()->add(
                         "products.$index.primary_qty",
-                        "The requested quantity for {$vanStock->product_code} exceeds the available van stock. (Available: " . round($availableInSmallestUom, 2) . " Pieces)"
+                        ___('The requested quantity for :product_code exceeds the available van stock. (Available: :available Pieces)', [
+                            'product_code' => $vanStock->product_code,
+                            'available' => round($availableInSmallestUom, 2)
+                        ])
                     );
                 }
             }

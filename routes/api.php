@@ -4,7 +4,6 @@ use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\DataTable\DataTableController;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\LoadRequest\LoadRequestController;
-use App\Http\Controllers\LoadRequest\ManageLoadRequestController;
 use App\Http\Controllers\ProductUnloadRequest\ProductUnloadRequestController;
 use App\Http\Controllers\Reports\ReportDataTableController;
 use App\Http\Controllers\Return\ReturnItemController;
@@ -70,10 +69,6 @@ Route::group(['prefix' => 'get-select-data', 'as' => 'get-select-data.', 'middle
     Route::prefix('{prefix}')->group(function () {
         Route::get('/', [SelectDataController::class, 'getData'])->name('getData');
     });
-});
-
-Route::group(['prefix' => 'manage-load-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
-    Route::get('/get-load-request-products/{request_id}', [ManageLoadRequestController::class, 'getLoadRequestProducts']);
 });
 
 Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt.refresh']], function () {

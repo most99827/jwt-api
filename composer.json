@@ -37,7 +37,8 @@
             "Tests\\": "tests/"
         },
         "files": [
-            "app/helpers/datetime_helper.php"
+            "app/helpers/datetime_helper.php",
+            "app/helpers/translation.php"
         ]
     },
     "scripts": {

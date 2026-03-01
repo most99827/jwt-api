@@ -19,10 +19,10 @@ class CollectionPaymentRequest extends FormRequest
         return [
             'currency_code'                     => ['required'],
             'transaction_ids'                   => ['required', 'array'],
-            'remain_amounts'                    => ['required','array'],
+            'remain_amounts'                    => ['required', 'array'],
             'trx_numbers'                       => ['required', 'array'],
             'due_date'                          => ['nullable', 'array'],
-            'total_amount'                      => ['required','numeric','min:0.01'],
+            'total_amount'                      => ['required', 'numeric', 'min:0.01'],
             'methods'                           => ['required', 'array'],
             'methods.*.amount'                  => ['required', 'numeric'],
             'methods.*.reference_number'        => ['nullable', 'string'],
@@ -43,7 +43,7 @@ class CollectionPaymentRequest extends FormRequest
                 'required',
                 'numeric',
                 Rule::exists('fs_i_lkp_customers', 'customer_id')
-                    // ->where('cash_credit', InvoiceType::CREDIT->value)
+                // ->where('cash_credit', InvoiceType::CREDIT->value)
             ],
         ];
     }
@@ -62,17 +62,20 @@ class CollectionPaymentRequest extends FormRequest
             $totalInvoicesRemain = DB::table('fs_transactions')
                 ->whereIn('transaction_id', $transactionIds)
                 ->sum('remain_amount');
+
             $totalPaid = collect($methods)->reduce(function ($carry, $method) {
                 $amount = (float) ($method['amount'] ?? 0);
                 $charge = (float) ($method['charge'] ?? 0);
                 return $carry + ($amount - $charge);
             }, 0);
+
             if (round($totalPaid, 2) > round($totalInvoicesRemain, 2)) {
                 $validator->errors()->add(
                     'total_paid',
                     "The total paid amount ($totalPaid) exceeds the total remaining amount of invoices ($totalInvoicesRemain)."
                 );
             }
+
             if (round($totalPaid, 2) < round($totalInvoicesRemain, 2)) {
                 $validator->errors()->add(
                     'total_paid',
@@ -85,16 +88,32 @@ class CollectionPaymentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'site_id.required'              => __('Site is required'),
-            'customer_id.required'          => __('Customer is required'),
-            'transaction_ids.*.required'    => __('Transaction ID is missing for some items.'),
-            'trx_numbers.*.required'        => __('Invoice number is missing for some items.'),
-            'due_date.*.required'           => __('Due Date is missing for some items.'),
-            'total_amount.required'         => __('Total amount is required'),
-            'methods.required'              => __('Please provide payment details.'),
-            'methods.*.amount.required'     => __('Amount is missing for some payment methods.'),
-            'methods.*.amount.min'          => __('Amount must be at least 0.'),
-            'methods.*.method_id.required' => __('Payment method type is missing.'),
+            'site_id.required'              => ___('Site is required'),
+            'customer_id.required'          => ___('Customer is required'),
+            'transaction_ids.*.required'    => ___('Transaction ID is missing for some items.'),
+            'trx_numbers.*.required'        => ___('Invoice number is missing for some items.'),
+            'due_date.*.required'           => ___('Due Date is missing for some items.'),
+            'total_amount.required'         => ___('Total amount is required'),
+            'methods.required'              => ___('Please provide payment details.'),
+            'methods.*.amount.required'     => ___('Amount is missing for some payment methods.'),
+            'methods.*.amount.min'          => ___('Amount must be at least 0.'),
+            'methods.*.method_id.required' => ___('Payment method type is missing.'),
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'currency_code' => ___('currency code'),
+            'site_id' => ___('site'),
+            'customer_id' => ___('customer'),
+            'transaction_ids.*' => ___('transaction id'),
+            'trx_numbers.*' => ___('invoice number'),
+            'due_date.*' => ___('due date'),
+            'total_amount' => ___('total amount'),
+            'methods' => ___('methods'),
+            'methods.*.amount' => ___('amount'),
+            'methods.*.method_id' => ___('payment method type'),
         ];
     }
 }

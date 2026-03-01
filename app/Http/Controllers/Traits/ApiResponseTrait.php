@@ -15,7 +15,7 @@ trait ApiResponseTrait
         return response()->json([
             'success' => $code < 300,
             'status_code' => $code,
-            'message' => $message ?? __('Request Processed Successfully'),
+            'message' => $message ?? ___('Request Processed Successfully'),
             'data' => $data,
         ], $code)
             ->withHeaders($headers);

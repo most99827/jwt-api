@@ -27,15 +27,15 @@ class AuthController extends Controller
             );
 
             if (!$token = JWTAuth::attempt($credentials)) {
-                return $this->sendResponse(message: __('Invalid credentials'), code: 401);
+                return $this->sendResponse(message: ___('Invalid credentials'), code: 401);
             }
         } catch (JWTException $e) {
-            return $this->sendResponse(message: __('Could not create token'), code: 500);
+            return $this->sendResponse(message: ___('Could not create token'), code: 500);
         }
 
         $user = Auth::user();
         if (! $user->active_flag) {
-            return $this->sendResponse([], __('Your account is not active please call to the administrator.'), 403);
+            return $this->sendResponse([], ___('Your account is not active please call to the administrator.'), 403);
         }
 //        Log::info('Authenticated user:', ['user' => $user]);
         return $this->sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: __('Logged In successfully'), code: 200);
