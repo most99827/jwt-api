@@ -35,30 +35,9 @@ class LoadRequestStore extends FormRequest
                 'string',
                 Rule::in(array_column(StockSource::cases(), 'value'))
             ],
+            'van_id' => [Rule::requiredIf(fn() => $this->boolean('is_unload')),Rule::exists('v_van_stock', 'van_id')],
         ];
     }
-
-//    public function messages(): array
-//    {
-//        return [
-//            'products.required' => ___('Please add at least one product.'),
-//            'products.*.product_id.required' => ___('Product selection is required.'),
-//            'products.*.product_id.exists' => ___('The selected product is invalid.'),
-//            'products.*.primary_uom_id.required' => ___('Primary unit of measure is required.'),
-//            'products.*.primary_uom_id.exists' => ___('The selected primary unit is invalid.'),
-//            'products.*.primary_qty.required' => ___('Primary quantity is required.'),
-//            'products.*.primary_qty.numeric' => ___('Primary quantity must be a number.'),
-//            'products.*.primary_qty.gt' => ___('Primary quantity must be greater than 0.'),
-//            'products.*.secondary_uom_id.required' => ___('Secondary unit of measure is required.'),
-//            'products.*.secondary_uom_id.exists' => ___('The selected secondary unit is invalid.'),
-//            'products.*.secondary_qty.required' => ___('Secondary quantity is required.'),
-//            'products.*.secondary_qty.numeric' => ___('Secondary quantity must be a number.'),
-//            'products.*.secondary_qty.gt' => ___('Secondary quantity must be greater than 0.'),
-//            'products.*.piece_is_primary.required' => ___('Please specify the primary piece type.'),
-//            'products.*.piece_is_primary.boolean' => ___('Primary piece type must be true or false.'),
-//            'products.*.reason.integer' => ___('Reason must be a valid number.'),
-//        ];
-//    }
 
 
     public function withValidator($validator): void
@@ -74,7 +53,7 @@ class LoadRequestStore extends FormRequest
             return;
         }
 
-        $vanId = $van->first()->van_id;
+        $vanId = $this->van_id;
 
         $validator->after(function ($validator) use ($vanId) {
             if (!$vanId || !$this->has('products')) {

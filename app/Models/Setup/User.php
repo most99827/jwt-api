@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Setup;
 
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -55,8 +56,8 @@ class User extends Authenticatable implements JWTSubject
         return [];
     }
 
-    public function van(): BelongsTo
+    public function van(): HasOne
     {
-        return $this->belongsTo(Van::class, 'salesrep_id', 'salesrep_id')->where('is_active', 'Y');
+        return $this->hasOne(Van::class, 'salesrep_id', 'salesrep_id')->where('is_active', 'Y');
     }
 }
