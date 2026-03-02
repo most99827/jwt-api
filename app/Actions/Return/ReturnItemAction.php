@@ -29,7 +29,7 @@ final class ReturnItemAction
         private mixed $van = null,
         private array $vanStock = []
     ) {
-        $this->van = auth()->user()?->van()?->first();
+        $this->van = auth()->user()?->van;
     }
 
     /**

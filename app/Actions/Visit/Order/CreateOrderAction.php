@@ -26,7 +26,7 @@ class CreateOrderAction
 
     public function execute(CreateOrderDTO $dto): string
     {
-        $van = $this->user->van()->first();
+        $van = $this->user->van;
 
         return DB::transaction(function () use ($dto, $van) {
 

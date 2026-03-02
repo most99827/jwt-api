@@ -24,7 +24,7 @@ final class CreateLoadRequestAction
 
     public function __construct()
     {
-        $this->van = Auth::user()?->van()?->first();
+        $this->van = Auth::user()?->van;
     }
 
     /**
