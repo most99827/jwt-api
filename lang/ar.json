@@ -50,5 +50,6 @@
     "Please provide payment details.": "يرجى تقديم تفاصيل الدفع.",
     "Amount is missing for some payment methods.": "المبلغ مفقود في بعض طرق الدفع.",
     "Amount must be at least 0.": "يجب أن يكون المبلغ 0 على الأقل.",
-    "Payment method type is missing.": "نوع طريقة الدفع مفقود."
+    "Payment method type is missing.": "نوع طريقة الدفع مفقود.",
+    "No active visit found for this site. Please start a visit before processing returns": "لا يوجد زيارة نشطة لهذا الموقع. يرجى بدء زيارة"
 }
