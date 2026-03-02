@@ -15,7 +15,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        return $this->sendResponse(UserInfoResource::collection($this->userService->index())->response()->getData(), __('List of users'), 200);
+        return $this->sendResponse(UserInfoResource::collection($this->userService->index())->response()->getData(), ___('List of users'), 200);
     }
 
     /**
@@ -24,7 +24,7 @@ class UserController extends Controller
     public function show($id)
     {
         //        dd(\Auth::user());
-        return $this->sendResponse(new UserInfoResource($this->userService->show($id)), __('Retrieve user'), 200);
+        return $this->sendResponse(new UserInfoResource($this->userService->show($id)), ___('Retrieve user'), 200);
     }
 
     public function me()

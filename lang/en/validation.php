@@ -230,6 +230,7 @@ return [
         'products.*.reason'           => 'reason',
         'source_code'                 => 'source code',
         'van'                         => 'van',
+        'van_id'                      => 'van',
 
         'items.*.product_id'            => 'product,',
         'items.*.ordered_quantity' => 'ordered quantity',

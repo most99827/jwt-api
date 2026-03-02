@@ -19,7 +19,7 @@ class JwtMiddleware
         try {
             JWTAuth::parseToken()->authenticate();
         } catch (Exception $e) {
-            return ApiResponse::sendResponse(message: __('Unauthorized'), code: 401);
+            return ApiResponse::sendResponse(message: ___('Unauthorized'), code: 401);
         }
 
         return $next($request);

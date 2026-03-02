@@ -14,7 +14,7 @@ class RequestController extends Controller
     {
         return $this->sendResponse(
             data: ['lines' => InventoryRepository::getRequestLines(requestId: (int)$requestId)],
-            message: 'Data found successfully'
+            message: ___('Data found successfully')
         );
     }
 }

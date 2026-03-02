@@ -38,13 +38,13 @@ class AuthController extends Controller
             return $this->sendResponse([], ___('Your account is not active please call to the administrator.'), 403);
         }
 //        Log::info('Authenticated user:', ['user' => $user]);
-        return $this->sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: __('Logged In successfully'), code: 200);
+        return $this->sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: ___('Logged In successfully'), code: 200);
     }
 
     public function forgotPassword(ForgotPasswordRequest $request, AuthUserForgotPasswordService $authUserForgotPasswordService)
     {
         $authUserForgotPasswordService->sendOTPCodeByEmail($request->email);
-        $message = __('We have e-mailed your password reset code!. check your email.');
+        $message = ___('We have e-mailed your password reset code!. check your email.');
 
         return $this->sendResponse(message: $message, code: 200);
     }
@@ -63,7 +63,7 @@ class AuthController extends Controller
     {
         $user = $authUserForgotPasswordService->updatePasswordByEmail($request->email, $request->password);
 
-        return $this->sendResponse(data: ['user' => new UserInfoResource($user)], message: __('Password reset successfully'), code: 200);
+        return $this->sendResponse(data: ['user' => new UserInfoResource($user)], message: ___('Password reset successfully'), code: 200);
     }
 
     public function logout(Request $request)
@@ -71,20 +71,20 @@ class AuthController extends Controller
         try {
             JWTAuth::invalidate();
         } catch (JWTException $e) {
-            return $this->sendResponse(message: __('Failed to logout, please try again'), code: 500);
+            return $this->sendResponse(message: ___('Failed to logout, please try again'), code: 500);
         }
 
-        return $this->sendResponse(message: __('Logged out successfully'), code: 200);
+        return $this->sendResponse(message: ___('Logged out successfully'), code: 200);
     }
 
     public function changePassword(ChangePasswordRequest $request, AuthUserForgotPasswordService $authUserForgotPasswordService)
     {
         $user = auth('api')->user();
         if (!$user) {
-            return $this->sendResponse(message: __('Unauthenticated'), code: 401);
+            return $this->sendResponse(message: ___('Unauthenticated'), code: 401);
         }
         $user = $authUserForgotPasswordService->updatePasswordByEmail($user->email, $request->password);
 
-        return $this->sendResponse(data: ['user' => new UserInfoResource($user)], message: __('Password changed successfully'), code: 200);
+        return $this->sendResponse(data: ['user' => new UserInfoResource($user)], message: ___('Password changed successfully'), code: 200);
     }
 }

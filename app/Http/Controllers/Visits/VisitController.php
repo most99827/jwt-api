@@ -59,7 +59,7 @@ class VisitController extends Controller
     public function saveActivity(SaveActivityRequest $request, SaveVisitActivity $saveVisitActivity): JsonResponse
     {
         $saveVisitActivity->execute(data: $request->toDto());
-        return $this->sendResponse(message: 'Activity saved successfully');
+        return $this->sendResponse(message: ___('Activity saved successfully'));
     }
 
     public function checkActive(CustomerSiteQueryable $customerSiteQueryable): JsonResponse

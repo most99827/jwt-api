@@ -17,7 +17,7 @@ class OrderController extends Controller
         $siteInfo = $customerSiteQueryable->getOrderCustomerInfo(siteId: $siteId);
 
         if (!$siteInfo) {
-            return $this->sendResponse(message: 'Site not found', code: 404);
+            return $this->sendResponse(message: ___('Site not found'), code: 404);
         }
 
         return $this->sendResponse(data: [
@@ -34,7 +34,7 @@ class OrderController extends Controller
 
             return $this->sendResponse(
                 data: ['trx_number' => $trxNumber],
-                message: 'Order created successfully',
+                message: ___('Order created successfully'),
                 code: 201
             );
         } catch (\Throwable $e) {
@@ -45,7 +45,7 @@ class OrderController extends Controller
                 data: [
                     'error' => $e->getMessage()
                 ],
-                message: 'Failed to create order',
+                message: ___('Failed to create order'),
                 code: 500
             );
         }
