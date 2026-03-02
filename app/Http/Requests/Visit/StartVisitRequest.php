@@ -22,13 +22,23 @@ class StartVisitRequest extends FormRequest
         ];
     }
 
-    public function messages(): array
-    {
-        return [
-            'site_id.required' => 'Site is required.',
-            'customer_id.required' => 'Customer is required.',
-            'route_id.required' => 'Route is required.',
-            'is_planned.required' => 'Is planned is required.',
-        ];
-    }
+//    public function messages(): array
+//    {
+//        return [
+//            'site_id.required' => ___('Site is required.'),
+//            'customer_id.required' => ___('Customer is required.'),
+//            'route_id.required' => ___('Route is required.'),
+//            'is_planned.required' => ___('Is planned is required.'),
+//        ];
+//    }
+//
+//    public function attributes(): array
+//    {
+//        return [
+//            'site_id' => ___('Site'),
+//            'customer_id' => ___('Customer'),
+//            'is_planned' => ___('Is planned'),
+//            'route_id' => ___('Route'),
+//        ];
+//    }
 }

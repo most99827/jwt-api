@@ -33,7 +33,7 @@ class SaveActivityRequest extends FormRequest
                 ->exists();
 
             if (! $visit) {
-                $validator->errors()->add('site_id', __('Visit not found.'));
+                $validator->errors()->add('site_id', ___('Visit not found.'));
                 return;
             }
         });
@@ -48,11 +48,18 @@ class SaveActivityRequest extends FormRequest
         );
     }
 
-    public function messages(): array
-    {
-        return [
-            'site_id.exists' => 'Invalid site ID',
-            'activity_code.exists' => 'Invalid activity code',
-        ];
-    }
+//    public function messages(): array
+//    {
+//        return [
+//            'site_id.exists' => ___('Invalid site ID'),
+//            'activity_code.exists' => ___('Invalid activity code'),
+//        ];
+//    }
+//    public function attributes(): array
+//    {
+//        return [
+//            'site_id' => ___('Site'),
+//            'activity_code' => ___('Activity code'),
+//        ];
+//    }
 }

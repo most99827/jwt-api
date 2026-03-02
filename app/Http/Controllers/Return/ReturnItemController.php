@@ -15,7 +15,7 @@ class ReturnItemController extends Controller
     /**
      * @throws Throwable
      */
-    public function __invoke(ReturnItemRequest $returnItemRequest,ReturnItemAction $returnItemAction): JsonResponse
+    public function __invoke(ReturnItemRequest $returnItemRequest, ReturnItemAction $returnItemAction): JsonResponse
     {
         $returnItemAction->handle(data: $returnItemRequest->validated());
         return $this->sendResponse(message: 'Items Returned Successfully');

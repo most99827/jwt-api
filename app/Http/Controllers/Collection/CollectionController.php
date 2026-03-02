@@ -22,7 +22,7 @@ class CollectionController extends Controller
             'collections' => $collectionRepository->getCollectionsSite($site_id),
             'payment_methods' => $paymentService->loadPaymentMethods()
             ],
-            message: __('Data fetched Successfully')
+            message: ___('Data fetched Successfully')
         );
     }
 
@@ -31,7 +31,7 @@ class CollectionController extends Controller
         $insertedRows = $action($request->validated());
         return ApiResponse::sendResponse(
             data: ['inserted_rows' => $insertedRows],
-            message: __('Successfully collected :insertedRows payments', ['insertedRows' => $insertedRows])
+            message: ___('Successfully collected :insertedRows payments', ['insertedRows' => $insertedRows])
         );
     }
 }

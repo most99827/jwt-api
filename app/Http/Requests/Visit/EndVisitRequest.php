@@ -25,12 +25,12 @@ class EndVisitRequest extends FormRequest
         ];
     }
 
-    public function messages(): array
-    {
-        return [
-            'site_id.required' => 'Site is required.',
-        ];
-    }
+//    public function messages(): array
+//    {
+//        return [
+//            'site_id.required' => ___('Site is required.'),
+//        ];
+//    }
 
     public function withValidator($validator): void
     {
@@ -44,7 +44,7 @@ class EndVisitRequest extends FormRequest
                 ->first();
 
             if (!$site) {
-                $validator->errors()->add('site_id', 'Site not found.');
+                $validator->errors()->add('site_id', ___('Site not found.'));
                 return;
             }
 
@@ -59,7 +59,7 @@ class EndVisitRequest extends FormRequest
                 ->first();
 
             if (!$visit) {
-                $validator->errors()->add('site_id', 'Visit not found.');
+                $validator->errors()->add('site_id', ___('Visit not found.'));
                 return;
             }
 
@@ -89,7 +89,9 @@ class EndVisitRequest extends FormRequest
                     ->get(['trx_number']);
 
                 if ($invoices->count() > 0) {
-                    $validator->errors()->add('invoices', 'Please pay the invoices ' . $invoices->pluck('trx_number')->join(', ') . ' first before ending the visit.');
+                    $validator->errors()->add('invoices', ___('Please pay the invoices :numbers first before ending the visit.', [
+                        'numbers' => $invoices->pluck('trx_number')->join(', ')
+                    ]));
                 }
             }
         });
