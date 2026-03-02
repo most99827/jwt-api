@@ -1,4 +1,6 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\Services\SelectData\Product;
 
@@ -9,7 +11,7 @@ class ProductSelectData extends SelectDataSharedLogic
 {
     protected function getQuery(): object
     {
-        return Product::where('warehouse_id',auth()->user()->van()->first()->warehouse_id);
+        return Product::where('warehouse_id', auth('api')->user()->van->warehouse_id);
     }
 
     protected function getFilters(): array
@@ -34,7 +36,7 @@ class ProductSelectData extends SelectDataSharedLogic
         return $records->map(function ($record) {
             return [
                 'id'    => $record->product_id,
-                'text'  => $record->product_name .'-'. $record->product_code,
+                'text'  => $record->product_name . '-' . $record->product_code,
             ];
         })->toArray();
     }
