@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use App\Enums\VisitActivity;
 use App\Enums\TDXClass;
 use App\Enums\InvoiceType;
+use Carbon\Carbon;
 
 class EndVisitRequest extends FormRequest
 {
@@ -24,13 +25,6 @@ class EndVisitRequest extends FormRequest
             'note' => ['nullable', 'string'],
         ];
     }
-
-//    public function messages(): array
-//    {
-//        return [
-//            'site_id.required' => ___('Site is required.'),
-//        ];
-//    }
 
     public function withValidator($validator): void
     {
@@ -76,18 +70,20 @@ class EndVisitRequest extends FormRequest
                 ->pluck('module_id');
 
             if ($orderIds->count() > 0) {
+
                 $invoices = DB::table('fs_transactions')
                     ->whereIn('order_id', $orderIds)
                     ->where([
                         'trx_class' => TDXClass::INV->value,
                         'site_id' => $siteId,
-                        'due_date' => today(),
                         'customer_id' => $site->customer_id,
                         'salesrep_id' => auth('api')->user()->salesrep_id
                     ])
+                    ->whereDate('due_date', Carbon::now()->toDateString())
                     ->where('remain_amount', '>', 0)
                     ->get(['trx_number']);
 
+                logger("invoices: " . $invoices);
                 if ($invoices->count() > 0) {
                     $validator->errors()->add('invoices', ___('Please pay the invoices :numbers first before ending the visit.', [
                         'numbers' => $invoices->pluck('trx_number')->join(', ')
