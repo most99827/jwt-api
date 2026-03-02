@@ -251,6 +251,8 @@ return [
         'invoice_type'                                  => 'Invoice type',
         'price_list_id'                                 => 'price list ID',
         'order_items.*.ordered_quantity_by_secondary'   => 'Order Quantity by Secondary',
+        'order_items.*.product_name'                    => 'Product name',
+        'order_items.product_id'                        => 'Product',
     ],
 
 ];
