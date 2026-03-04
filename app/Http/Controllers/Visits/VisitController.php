@@ -53,7 +53,8 @@ class VisitController extends Controller
     public function end(EndVisitAction $endVisitAction, EndVisitRequest $request): JsonResponse
     {
         $endVisitAction->execute(data: $request->validated());
-        return $this->sendResponse(message: 'Visit ' . strtolower($request->validated()['status']) . ' successfully');
+        $status = strtolower($request->validated()['status']);
+        return $this->sendResponse(message: ___("Visit {$status} successfully"));
     }
 
     public function saveActivity(SaveActivityRequest $request, SaveVisitActivity $saveVisitActivity): JsonResponse

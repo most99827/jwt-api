@@ -7,5 +7,6 @@
     "logged_out_successfully": "تم تسجيل الخروج بنجاح",
     "retrieve_user": "استرداد المستخدم",
     "data_found_successfully": "تم العثور على البيانات بنجاح",
-    "data_fetched_successfully": "تم جلب البيانات بنجاح"
+    "data_fetched_successfully": "تم جلب البيانات بنجاح",
+    "visit_completed_successfully": "تمت الزيارة بنجاح"
 }
