@@ -6,5 +6,6 @@
     "request_processed_successfully": "تمت معالجة الطلب بنجاح",
     "logged_out_successfully": "تم تسجيل الخروج بنجاح",
     "retrieve_user": "استرداد المستخدم",
-    "data_found_successfully": "تم العثور على البيانات بنجاح"
+    "data_found_successfully": "تم العثور على البيانات بنجاح",
+    "data_fetched_successfully": "تم جلب البيانات بنجاح"
 }
