@@ -235,6 +235,7 @@ return [
         'items.*.product_name'                  => 'اسم المنتج',
         'items.*.reason'                        => 'سبب المرتجع',
         'items.*.uom_id'                        => 'الوحدة',
+        'items.*.secondary_uom_id'              => 'الوحدة الثانوية',
 
         'is_planned'                            => 'زيارة مخططة',
         'route_id'                              => 'المسار',

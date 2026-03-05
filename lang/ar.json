@@ -57,5 +57,6 @@
     "return_reason_must_be_at_least_1_character": "يجب أن يتكون سبب الإرجاع من حرف واحد على الأقل",
     "return_reason_cannot_exceed_200_characters": "لا يمكن أن يتجاوز سبب الإرجاع 200 حرف",
     "items_returned_successfully": "تم إرجاع العناصر بنجاح",
-    "visit_cancelled_successfully": "تم إلغاء الزيارة بنجاح"
+    "visit_cancelled_successfully": "تم إلغاء الزيارة بنجاح",
+    "no_active_visit_found_for_this_site_please_start_a_visit_before_processing_returns": "لم يتم العثور على زيارة نشطة لهذا الموقع. "
 }
