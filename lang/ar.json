@@ -18,5 +18,6 @@
     "order_created_successfully": "تم إنشاء الطلب بنجاح",
     "items_returned_successfully": "تم إرجاع العناصر بنجاح",
     "visit_cancelled_successfully": "تم إلغاء الزيارة بنجاح",
-    "no_active_visit_found_for_this_site_please_start_a_visit_before_processing_returns": "لم يتم العثور على زيارة نشطة لهذا الموقع. "
+    "no_active_visit_found_for_this_site_please_start_a_visit_before_processing_returns": "لم يتم العثور على زيارة نشطة لهذا الموقع. ",
+    "please_pay_the_invoices_numbers_first_before_ending_the_visit": "يرجى دفع الفواتير :numbers أولاً قبل إنهاء الزيارة."
 }
