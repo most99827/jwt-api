@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Collections;
 
 use App\Enums\InvoiceType;
+use App\Models\Visit\Visit;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Http\FormRequest;
@@ -17,37 +18,37 @@ class CollectionPaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'currency_code'                     => ['required'],
-            'transaction_ids'                   => ['required', 'array'],
-            'remain_amounts'                    => ['required', 'array'],
-            'trx_numbers'                       => ['required', 'array'],
-            'due_date'                          => ['nullable', 'array'],
-            'total_amount'                      => ['required', 'numeric', 'min:0.01'],
-            'methods'                           => ['required', 'array'],
-            'methods.*.amount'                  => ['required', 'numeric','min:0'],
-            'methods.*.reference_number'        => ['nullable', 'string'],
-            'methods.*.charge'                  => ['nullable','numeric','min:0'],
-            'methods.*.method_id'               => [
+            'currency_code' => ['required'],
+            'transaction_ids' => ['required', 'array'],
+            'remain_amounts' => ['required', 'array'],
+            'trx_numbers' => ['required', 'array'],
+            'due_date' => ['nullable', 'array'],
+            'total_amount' => ['required', 'numeric', 'min:0.01'],
+            'methods' => ['required', 'array'],
+            'methods.*.amount' => ['required', 'numeric', 'min:0'],
+            'methods.*.reference_number' => ['nullable', 'numeric'],
+            'methods.*.charge' => ['nullable', 'numeric', 'min:0'],
+            'methods.*.method_id' => [
                 'required',
                 'numeric',
                 Rule::exists('t_lkp_payment_methods', 'payment_method_id')->where('active_flag', 1)
             ],
-            'transaction_ids.*'                 => [
+            'transaction_ids.*' => [
                 'required',
                 'numeric',
                 Rule::exists('fs_transactions', 'transaction_id')
                     ->whereNot('remain_amount', 0)
             ],
-            'site_id'                           => [
+            'site_id' => [
                 'required',
                 'numeric',
                 'exists:fs_i_lkp_customer_sites,site_id'
             ],
-            'customer_id'                       => [
+            'customer_id' => [
                 'required',
                 'numeric',
                 Rule::exists('fs_i_lkp_customers', 'customer_id')
-                // ->where('cash_credit', InvoiceType::CREDIT->value)
+                 ->where('cash_credit', InvoiceType::CREDIT->value)
             ],
         ];
     }
@@ -58,6 +59,19 @@ class CollectionPaymentRequest extends FormRequest
             $transactionIds = $this->input('transaction_ids');
             $amountsSent = $this->input('remain_amounts');
             $methods = $this->input('methods');
+            $siteId = $this->input('site_id');
+
+            $activeVisit = Visit::where('site_id', $siteId)
+                ->where('salesrep_id', auth()->user()->salesrep_id)
+                ->whereNull('end_date')
+                ->first();
+
+            if (!$activeVisit) {
+                $validator->errors()->add(
+                    'site_id',
+                    ___('No active visit found for this site. Please start a visit before processing returns')
+                );
+            }
 
             if (!is_array($transactionIds) || !is_array($amountsSent)) {
                 return;
@@ -68,8 +82,8 @@ class CollectionPaymentRequest extends FormRequest
                 ->sum('remain_amount');
 
             $totalPaid = collect($methods)->reduce(function ($carry, $method) {
-                $amount = (float) ($method['amount'] ?? 0);
-                $charge = (float) ($method['charge'] ?? 0);
+                $amount = (float)($method['amount'] ?? 0);
+                $charge = (float)($method['charge'] ?? 0);
                 return $carry + ($amount - $charge);
             }, 0);
 

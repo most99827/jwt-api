@@ -217,7 +217,6 @@ return [
         'order_items.*.unit_price'   => 'order unit price',
         'order_items.*.sales_price'  => 'order sales price',
         'order_items.*.uom_id'       => 'order unit of measure',
-
         'is_unload'                   => 'unload',
         'is_loaded'                   => 'load',
         'products'                    => 'products',
@@ -231,7 +230,6 @@ return [
         'source_code'                 => 'source code',
         'van'                         => 'van',
         'van_id'                      => 'van',
-
         'items.*.product_id'            => 'product,',
         'items.*.ordered_quantity' => 'ordered quantity',
         'items.*.ordered_quantity_by_secondary' => 'secondary quantity',
@@ -243,12 +241,10 @@ return [
         'items.*.transaction_id' => 'transaction ID',
         'items.*.product_name' => 'product name',
         'items.*.reason' => 'return reason',
-
         'is_planned'  => 'Planned Visit',
         'route_id'    => 'Route',
         'visit_id' => 'Visit',
         'activity_code' => 'Activity Code',
-
         'invoice_type'                                  => 'Invoice type',
         'price_list_id'                                 => 'price list ID',
         'order_items.*.ordered_quantity_by_secondary'   => 'Order Quantity by Secondary',
