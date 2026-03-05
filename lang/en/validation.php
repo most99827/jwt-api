@@ -243,6 +243,7 @@ return [
         'items.*.transaction_id' => 'transaction ID',
         'items.*.product_name' => 'product name',
         'items.*.reason' => 'return reason',
+        'items.*.secondary_uom_id' => 'secondary unit',
 
         'is_planned'  => 'Planned Visit',
         'route_id'    => 'Route',
