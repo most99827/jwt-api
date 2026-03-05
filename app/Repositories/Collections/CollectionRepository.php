@@ -4,7 +4,6 @@ namespace App\Repositories\Collections;
 
 use Carbon\Carbon;
 use App\Enums\TDXClass;
-use App\Enums\InvoiceType;
 use Illuminate\Support\Facades\DB;
 
 class CollectionRepository
@@ -13,10 +12,7 @@ class CollectionRepository
     {
         return DB::table("fs_transactions as trx")
             ->join('fs_i_lkp_customer_sites as site', 'site.site_id', '=', 'trx.site_id')
-            ->join('fs_i_lkp_customers', function ($join) {
-                $join->on('trx.customer_id', '=', 'fs_i_lkp_customers.customer_id')
-                    ->where('fs_i_lkp_customers.cash_credit', InvoiceType::CREDIT->value);
-            })
+            ->join('fs_i_lkp_customers', 'trx.customer_id', '=', 'fs_i_lkp_customers.customer_id')
             ->select(
                 'site.city',
                 'trx.site_id',

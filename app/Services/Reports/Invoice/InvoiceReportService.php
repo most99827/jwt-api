@@ -5,7 +5,6 @@ namespace App\Services\Reports\Invoice;
 use App\Services\Reports\ReportDataTableSharedLogic;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use App\Enums\TDXClass;
 
 class InvoiceReportService extends ReportDataTableSharedLogic
 {
