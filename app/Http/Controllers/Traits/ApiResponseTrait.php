@@ -6,6 +6,22 @@ use Illuminate\Http\JsonResponse;
 
 trait ApiResponseTrait
 {
+    public function jsonErrorResponse(
+        string $message = 'an error occurred while processing request',
+        $errors = [],
+        int $statusCode = 500,
+        array $headers = []
+    ): JsonResponse {
+        return response()->json([
+            'success' => false,
+            'status_code' => $statusCode,
+            'message' => $message,
+            'errors' => [
+                'errors' => (array) $errors
+            ]
+        ], $statusCode)->withHeaders($headers);
+    }
+
     protected function sendResponse(
         array|object $data = [],
         ?string $message = null,
