@@ -31,15 +31,11 @@ class StartVisitRequest extends FormRequest
             function ($validator) {
                 $is_planned = $this->input('is_planned');
                 if ($is_planned == 'N') {
-                    $salesrepId = DB::table('fs_sales_routes')
-                        ->where('route_id', $this->route_id)
-                        ->value('salesrep_id');
-
                     $count = DB::table('fs_sales_visits')
                         ->where('is_planned', $is_planned)
                         ->whereNotNull('end_date')
                         ->whereDate('created_at', Carbon::now()->toDateString())
-                        ->where('salesrep_id', $salesrepId)
+                        ->where('salesrep_id', auth('api')->user()->salesrep_id)
                         ->count();
 
                     if ($count >= 10) {
