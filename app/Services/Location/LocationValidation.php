@@ -7,10 +7,10 @@ namespace App\Services\Location;
 class LocationValidation
 {
     public function calculateDistance(
-        float|string $lat1,
-        float|string $lon1,
-        float|string $lat2,
-        float|string $lon2
+        float $lat1,
+        float $lon1,
+        float $lat2,
+        float $lon2
     ): float {
         $earthRadius = 6371000;
 
@@ -34,8 +34,8 @@ class LocationValidation
         float|string $customerLon
     ): bool {
         $distance = $this->calculateDistance(
-            $salespersonLat, $salespersonLon,
-            $customerLat, $customerLon
+            (float) $salespersonLat, (float) $salespersonLon,
+            (float) $customerLat, (float) $customerLon
         );
 
         return $distance <= config('location.allowed_radius_meters');
