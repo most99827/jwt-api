@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\AuthController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DataTable\DataTableController;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\LoadRequest\LoadRequestController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Return\ReturnItemController;
 use App\Http\Controllers\Search\ProductLoadRequestSearchController;
 use App\Http\Controllers\SelectDataController;
 use App\Http\Controllers\Customers\CustomerController;
+use App\Http\Controllers\Site\SiteController;
 use App\Http\Controllers\TransactionLine\TransactionLineController;
 use App\Http\Controllers\Collection\CollectionController;
 use App\Http\Controllers\Visits\VisitController;
@@ -50,8 +52,9 @@ Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt.refresh'])->name('g
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
 
-Route::get('/categories',\App\Http\Controllers\CategoryController::class)->middleware(['auth:api', 'jwt.refresh']);
+Route::get('/categories', CategoryController::class)->middleware(['auth:api', 'jwt.refresh']);
 
+Route::get('site/{siteId}', SiteController::class)->middleware(['auth:api', 'jwt.refresh']);
 
 Route::get('transactions/lines/{siteId}/{transactionId?}', TransactionLineController::class)->middleware(['auth:api', 'jwt.refresh']);
 Route::post('return/lines', ReturnItemController::class)->middleware(['auth:api', 'jwt.refresh']);

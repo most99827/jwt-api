@@ -23,6 +23,8 @@ class CollectionRepository
                 'trx.trx_number',
                 'site.site_code',
                 'site.site_name',
+                'site.latitude',
+                'site.longitude',
                 'trx.customer_id',
                 'trx.remain_amount',
                 'trx.currency_code',

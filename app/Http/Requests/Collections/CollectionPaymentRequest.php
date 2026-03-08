@@ -50,6 +50,16 @@ class CollectionPaymentRequest extends FormRequest
                 Rule::exists('fs_i_lkp_customers', 'customer_id')
                  ->where('cash_credit', InvoiceType::CREDIT->value)
             ],
+            'salesperson_lat' => [
+                Rule::requiredIf(function () {
+                    return config('location.service_active');
+                }), 'numeric'
+            ],
+            'salesperson_lon' => [
+                Rule::requiredIf(function () {
+                    return config('location.service_active');
+                }), 'numeric'
+            ],
         ];
     }
 
