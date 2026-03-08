@@ -18,7 +18,7 @@ final readonly class TransactionLineQueryable
             : $this->unreferencedLines($siteId);
     }
 
-    private function referencedLines(int $siteId, int $transactionId): Collection
+    public function referencedLines(int $siteId, int $transactionId): Collection
     {
         $refColumns = [
             'customer_id',
@@ -69,7 +69,7 @@ final readonly class TransactionLineQueryable
             ->get();
     }
 
-    private function unreferencedLines(int $siteId): Collection
+    public function unreferencedLines(int $siteId): Collection
     {
         return DB::table('v_available_product_unref_return')
             ->where('site_id', $siteId)
