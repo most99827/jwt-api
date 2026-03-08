@@ -4,6 +4,9 @@ namespace App\Http\Requests\Visit;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use Illuminate\Validation\Validator;
 
 class StartVisitRequest extends FormRequest
 {
@@ -22,23 +25,28 @@ class StartVisitRequest extends FormRequest
         ];
     }
 
-//    public function messages(): array
-//    {
-//        return [
-//            'site_id.required' => ___('Site is required.'),
-//            'customer_id.required' => ___('Customer is required.'),
-//            'route_id.required' => ___('Route is required.'),
-//            'is_planned.required' => ___('Is planned is required.'),
-//        ];
-//    }
-//
-//    public function attributes(): array
-//    {
-//        return [
-//            'site_id' => ___('Site'),
-//            'customer_id' => ___('Customer'),
-//            'is_planned' => ___('Is planned'),
-//            'route_id' => ___('Route'),
-//        ];
-//    }
+    public function withValidator(Validator $validator)
+    {
+        $validator->after(
+            function ($validator) {
+                $is_planned = $this->input('is_planned');
+                if ($is_planned == 'N') {
+                    $salesrepId = DB::table('fs_sales_routes')
+                        ->where('route_id', $this->route_id)
+                        ->value('salesrep_id');
+
+                    $count = DB::table('fs_sales_visits')
+                        ->where('is_planned', $is_planned)
+                        ->whereNotNull('end_date')
+                        ->whereDate('created_at', Carbon::now()->toDateString())
+                        ->where('salesrep_id', $salesrepId)
+                        ->count();
+
+                    if ($count >= 10) {
+                        $validator->errors()->add('is_planned', ___('You have already reached the maximum number of unplanned visits for today'));
+                    }
+                }
+            }
+        );
+    }
 }

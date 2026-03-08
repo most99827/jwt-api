@@ -142,39 +142,4 @@ class CreateOrderRequest extends FormRequest
             }
         }
     }
-
-//    public function messages(): array
-//    {
-//        return [
-//            'site_id.required' => 'Site is required.',
-//            'customer_id.required' => 'Customer is required.',
-//            'order_items.required' => 'Order items are required.',
-//            'order_items.min' => 'At least one order item is required.',
-//            'order_items.*.product_id.required' => 'Product is required.',
-//            'order_items.*.ordered_quantity.required' => 'Quantity is required.',
-//            'order_items.*.unit_price.required' => 'Unit price is required.',
-//            'order_items.*.sales_price.required' => 'Sales price is required.',
-//            'order_items.*.uom_id.required' => 'Unit of measure is required.',
-//        ];
-//    }
-//
-//    public function attributes()
-//    {
-//        return [
-//            'site_id' => ___('Site'),
-//            'customer_id' => ___('Customer'),
-//            'invoice_type' => ___('Invoice type'),
-//            'currency_code' => ___('Currency Code'),
-//            'order_value' => ___('Order value'),
-//            'price_list_id' => ___('Price List Id'),
-//            'order_items' => ___('Order Items'),
-//            'order_items.product_id' => ___('Product ID'),
-//            'order_items.*.ordered_quantity' => ___('Order Quantity'),
-//            'order_items.*.ordered_quantity_by_secondary' => ___('Order Quantity by Secondary'),
-//            'order_items.*.unit_price' => ___('Order Unit Price'),
-//            'order_items.*.uom_id' => ___('Order Unit of measure'),
-//            'order_items.*.product_name' => ___('Order Product Name'),
-//            'order_items.*.sales_price' => ___('Order Sales Price'),
-//        ];
-//    }
 }
