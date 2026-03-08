@@ -7,8 +7,10 @@ namespace App\Services\Location;
 class LocationValidation
 {
     public function calculateDistance(
-        float $lat1, float $lon1,
-        float $lat2, float $lon2
+        float|string $lat1,
+        float|string $lon1,
+        float|string $lat2,
+        float|string $lon2
     ): float {
         $earthRadius = 6371000;
 
@@ -26,20 +28,16 @@ class LocationValidation
     }
 
     public function isWithinGeofence(
-        float $salespersonLat,
-        float $salespersonLon,
-        float $customerLat,
-        float $customerLon
-    ): array {
+        float|string $salespersonLat,
+        float|string $salespersonLon,
+        float|string $customerLat,
+        float|string $customerLon
+    ): bool {
         $distance = $this->calculateDistance(
             $salespersonLat, $salespersonLon,
             $customerLat, $customerLon
         );
 
-        return [
-            'is_valid'           => !config('location.service_active') || $distance <= config('location.allowed_radius_meters'),
-            'distance_meters'    => round($distance),
-            'allowed_radius'     => config('location.allowed_radius_meters'),
-        ];
+        return $distance <= config('location.allowed_radius_meters');
     }
 }

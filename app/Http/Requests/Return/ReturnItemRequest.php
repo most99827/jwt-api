@@ -20,6 +20,16 @@ class ReturnItemRequest extends FormRequest
     {
         return [
             'site_id' => ['required', 'integer'],
+            'salesperson_lat' => [
+                Rule::requiredIf(function () {
+                    return config('location.service_active');
+                }), 'numeric'
+            ],
+            'salesperson_lon' => [
+                Rule::requiredIf(function () {
+                    return config('location.service_active');
+                }), 'numeric'
+            ],
             'order_value' => ['required', 'numeric', 'min:0.1'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', Rule::exists('fs_i_lkp_products', 'product_id')],
