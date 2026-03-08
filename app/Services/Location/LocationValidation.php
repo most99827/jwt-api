@@ -37,7 +37,7 @@ class LocationValidation
         );
 
         return [
-            'is_valid'           => $distance <= config('location.allowed_radius_meters'),
+            'is_valid'           => !config('location.service_active') || $distance <= config('location.allowed_radius_meters'),
             'distance_meters'    => round($distance),
             'allowed_radius'     => config('location.allowed_radius_meters'),
         ];
