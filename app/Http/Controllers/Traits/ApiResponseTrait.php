@@ -7,7 +7,7 @@ use Illuminate\Http\JsonResponse;
 trait ApiResponseTrait
 {
     public function jsonErrorResponse(
-        string $message = 'an error occurred while processing request',
+        ?string $message = null,
         $errors = [],
         int $statusCode = 500,
         array $headers = []
@@ -15,7 +15,7 @@ trait ApiResponseTrait
         return response()->json([
             'success' => false,
             'status_code' => $statusCode,
-            'message' => $message,
+            'message' => $message ?? ___('an error occurred while processing request'),
             'errors' => [
                 'errors' => (array) $errors
             ]
