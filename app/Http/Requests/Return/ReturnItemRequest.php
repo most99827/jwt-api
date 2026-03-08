@@ -30,13 +30,13 @@ class ReturnItemRequest extends FormRequest
                     return config('location.service_active');
                 }), 'numeric'
             ],
-            'order_value' => ['required', 'numeric', 'min:0.1'],
+            'order_value' => ['required', 'numeric', 'gt:0'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', Rule::exists('fs_i_lkp_products', 'product_id')],
-            'items.*.ordered_quantity' => ['required', 'numeric', 'min:0.1'],
-            'items.*.ordered_quantity_by_secondary' => ['required', 'numeric', 'min:0.1'],
-            'items.*.unit_price' => ['required', 'numeric', 'min:0.1'],
-            'items.*.sales_price' => ['required', 'numeric', 'min:0.1'],
+            'items.*.ordered_quantity' => ['required', 'numeric', 'gt:0'],
+            'items.*.ordered_quantity_by_secondary' => ['required', 'numeric', 'gt:0'],
+            'items.*.unit_price' => ['required', 'numeric', 'gt:0'],
+            'items.*.sales_price' => ['required', 'numeric', 'gt:0'],
             'items.*.uom_id' => ['required', 'integer'],
             'items.*.price_list_id' => ['required', 'integer'],
             'items.*.secondary_uom_id' => ['required', 'integer'],
