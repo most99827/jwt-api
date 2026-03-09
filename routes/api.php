@@ -19,6 +19,7 @@ use App\Http\Controllers\Visits\Order\OrderController;
 use App\Http\Controllers\Request\RequestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('jwt.refresh');
