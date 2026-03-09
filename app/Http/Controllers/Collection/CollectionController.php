@@ -23,6 +23,7 @@ class CollectionController extends Controller
         return ApiResponse::sendResponse(
             data: [
                 'collections' => $collectionRepository->getCollectionsSite($site_id),
+                'site_location' => $collectionRepository->getLocationSite($site_id),
                 'payment_methods' => $paymentService->loadPaymentMethods()
             ],
             message: ___('Data fetched Successfully')

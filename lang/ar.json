@@ -20,7 +20,7 @@
     "visit_cancelled_successfully": "تم إلغاء الزيارة بنجاح",
     "no_active_visit_found_for_this_site_please_start_a_visit_before_processing_returns": "لم يتم العثور على زيارة نشطة لهذا الموقع. ",
     "please_pay_the_invoices_numbers_first_before_ending_the_visit": "يرجى دفع الفواتير :numbers أولاً قبل إنهاء الزيارة.",
-    "successfully_collected_insertedrows_payments": "تم جمع :insertedRows من الدفعات بنجاح",
+    "successfully_collected_insertedrows_payments": "تم تحصيل :insertedRows من الفواتير بنجاح",
     "the_total_paid_amount_totalpaid_exceeds_the_total_remaining_amount_of_invoices_totalinvoiceremain": "إجمالي المبلغ المدفوع (:totalPaid) يتجاوز إجمالي مبلغ الفواتير المتبقية (:totalInvoiceRemain).",
     "you_have_already_reached_the_maximum_number_of_unplanned_visits_for_today": "لقد وصلت بالفعل إلى الحد الأقصى لعدد الزيارات غير المخطط لها لهذا اليوم",
     "your_location_is_not_within_geofence_of_customer": "موقعك ليس ضمن السياج الجغرافي للعميل!",
