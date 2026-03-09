@@ -21,14 +21,16 @@ class ReturnItemRequest extends FormRequest
         return [
             'site_id' => ['required', 'integer'],
             'salesperson_lat' => [
+                'nullable',
                 Rule::requiredIf(function () {
                     return config('location.service_active');
-                }), 'numeric'
+                }), 'numeric','between:-90,90'
             ],
             'salesperson_lon' => [
+                'nullable',
                 Rule::requiredIf(function () {
                     return config('location.service_active');
-                }), 'numeric'
+                }), 'numeric','between:-180,180'
             ],
             'order_value' => ['required', 'numeric', 'gt:0'],
             'items' => ['required', 'array', 'min:1'],
