@@ -37,11 +37,15 @@ class CreateOrderRequest extends FormRequest
             'order_items.*.product_name'      => ['nullable', 'string'],
             'salesperson_lat' => [
                 Rule::requiredIf(fn() => config('location.service_active')),
-                'numeric'
+                'nullable',
+                'numeric',
+                'between:-90,90'
             ],
             'salesperson_lon' => [
                 Rule::requiredIf(fn() => config('location.service_active')),
-                'numeric'
+                'nullable',
+                'numeric',
+                'between:-180,180'
             ],
         ];
     }

@@ -26,11 +26,16 @@ class StartVisitRequest extends FormRequest
             'route_id' => ['required', 'numeric', Rule::exists('fs_sales_routes', 'route_id')->where('status', 'Y')->where('salesrep_id', auth('api')->user()->salesrep_id)],
             'salesperson_lat' => [
                 Rule::requiredIf(fn() => config('location.service_active')),
-                'numeric'
+                'nullable',
+                'numeric',
+                'between:-90,90'
             ],
+
             'salesperson_lon' => [
                 Rule::requiredIf(fn() => config('location.service_active')),
-                'numeric'
+                'nullable',
+                'numeric',
+                'between:-180,180'
             ],
         ];
     }
@@ -41,11 +46,13 @@ class StartVisitRequest extends FormRequest
             function ($validator) {
                 $this->validateGeofence($validator);
 
-                $visit = DB::table('fs_sales_visits')
+                $visit = $hasOpenVisit = DB::table('fs_sales_visits')
                     ->whereNull('end_date')
-                    ->whereNot('site_id', $this->site_id)
-                    ->whereNot('customer_id', $this->customer_id)
                     ->where('salesrep_id', auth('api')->user()->salesrep_id)
+                    ->where(function ($q) {
+                        $q->where('site_id', '!=', $this->site_id)
+                            ->orWhere('customer_id', '!=', $this->customer_id);
+                    })
                     ->exists();
 
                 if ($visit) {
