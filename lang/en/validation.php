@@ -253,8 +253,8 @@ return [
         'order_items.*.product_name'                    => 'Product name',
         'order_items.product_id'                        => 'Product',
 
-        'salesperson_lat'  => 'sales person latitude',
-        'salesperson_lon'   => 'sales person longtitude'
+        'salesperson_lat'  => 'sales person location',
+        'salesperson_lon'   => 'sales person location'
     ],
 
 ];

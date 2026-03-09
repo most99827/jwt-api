@@ -252,8 +252,8 @@ return [
         'order_items.*.product_name'                    => 'اسم المنتج',
         'order_items.product_id'                        => 'المنتج',
 
-        'salesperson_lat' => 'خط عرض المندوب',
-        'salesperson_lon' => 'خط طول المندوب',
+        'salesperson_lat' => 'موقع المندوب',
+        'salesperson_lon' => 'موقع المندوب',
     ],
 
 ];
