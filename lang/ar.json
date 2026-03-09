@@ -24,5 +24,7 @@
     "the_total_paid_amount_totalpaid_exceeds_the_total_remaining_amount_of_invoices_totalinvoiceremain": "إجمالي المبلغ المدفوع (:totalPaid) يتجاوز إجمالي مبلغ الفواتير المتبقية (:totalInvoiceRemain).",
     "you_have_already_reached_the_maximum_number_of_unplanned_visits_for_today": "لقد وصلت بالفعل إلى الحد الأقصى لعدد الزيارات غير المخطط لها لهذا اليوم",
     "your_location_is_not_within_geofence_of_customer": "موقعك ليس ضمن السياج الجغرافي للعميل!",
-    "an_error_occurred_while_processing_request": "حدث خطأ أثناء معالجة الطلب"
+    "an_error_occurred_while_processing_request": "حدث خطأ أثناء معالجة الطلب",
+    "requested_quantity_for_product_req_exceeds_available_stock_avail": "الكمية المطلوبة لـ :product (:req) تتجاوز المخزون المتاح (:avail).",
+    "you_have_an_active_visit_please_end_it_before_starting_a_new_one": "لديك زيارة نشطة، يرجى إنهائها قبل بدء زيارة جديدة."
 }

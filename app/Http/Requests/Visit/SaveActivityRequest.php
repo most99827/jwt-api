@@ -47,19 +47,4 @@ class SaveActivityRequest extends FormRequest
             note: $this->note ?? null
         );
     }
-
-//    public function messages(): array
-//    {
-//        return [
-//            'site_id.exists' => ___('Invalid site ID'),
-//            'activity_code.exists' => ___('Invalid activity code'),
-//        ];
-//    }
-//    public function attributes(): array
-//    {
-//        return [
-//            'site_id' => ___('Site'),
-//            'activity_code' => ___('Activity code'),
-//        ];
-//    }
 }

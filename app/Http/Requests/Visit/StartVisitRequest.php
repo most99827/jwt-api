@@ -7,6 +7,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Validation\Validator;
+use App\Queryable\CustomerLocationBySiteQueryable;
+use App\Services\Location\LocationValidation;
 
 class StartVisitRequest extends FormRequest
 {
@@ -22,6 +24,14 @@ class StartVisitRequest extends FormRequest
             'customer_id' => ['required', 'numeric', 'exists:fs_i_lkp_customer_sites,customer_id'],
             'is_planned' => ['required', 'in:Y,N'],
             'route_id' => ['required', 'numeric', Rule::exists('fs_sales_routes', 'route_id')->where('status', 'Y')->where('salesrep_id', auth('api')->user()->salesrep_id)],
+            'salesperson_lat' => [
+                Rule::requiredIf(fn() => config('location.service_active')),
+                'numeric'
+            ],
+            'salesperson_lon' => [
+                Rule::requiredIf(fn() => config('location.service_active')),
+                'numeric'
+            ],
         ];
     }
 
@@ -29,6 +39,19 @@ class StartVisitRequest extends FormRequest
     {
         $validator->after(
             function ($validator) {
+                $this->validateGeofence($validator);
+
+                $visit = DB::table('fs_sales_visits')
+                    ->whereNull('end_date')
+                    ->whereNot('site_id', $this->site_id)
+                    ->whereNot('customer_id', $this->customer_id)
+                    ->where('salesrep_id', auth('api')->user()->salesrep_id)
+                    ->exists();
+
+                if ($visit) {
+                    $validator->errors()->add('route_id', ___('You have an active visit, please end it before starting a new one.'));
+                }
+
                 $is_planned = $this->input('is_planned');
                 if ($is_planned == 'N') {
                     $count = DB::table('fs_sales_visits')
@@ -44,5 +67,28 @@ class StartVisitRequest extends FormRequest
                 }
             }
         );
+    }
+
+    private function validateGeofence(Validator $validator): void
+    {
+        if (!config('location.service_active')) {
+            return;
+        }
+
+        $customerLocationQueryable = app(CustomerLocationBySiteQueryable::class);
+        $locationValidation = app(LocationValidation::class);
+
+        $customerSite = $customerLocationQueryable->firstOrFail(siteId: $this->integer('site_id'));
+
+        $isWithin = $locationValidation->isWithinGeofence(
+            salespersonLat: (float) $this->salesperson_lat,
+            salespersonLon: (float) $this->salesperson_lon,
+            customerLat: $customerSite->getAttribute('latitude'),
+            customerLon: $customerSite->getAttribute('longitude'),
+        );
+
+        if (!$isWithin) {
+            $validator->errors()->add('salesperson_lat', ___('Your Location is not within geofence of customer!'));
+        }
     }
 }

@@ -252,6 +252,9 @@ return [
         'order_items.*.ordered_quantity_by_secondary'   => 'Order Quantity by Secondary',
         'order_items.*.product_name'                    => 'Product name',
         'order_items.product_id'                        => 'Product',
+
+        'salesperson_lat'  => 'sales person latitude',
+        'salesperson_lon'   => 'sales person longtitude'
     ],
 
 ];
