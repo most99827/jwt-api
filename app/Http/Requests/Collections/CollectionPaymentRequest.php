@@ -50,14 +50,18 @@ class CollectionPaymentRequest extends FormRequest
                 Rule::exists('fs_i_lkp_customers', 'customer_id')
             ],
             'salesperson_lat' => [
+                'nullable',
                 Rule::requiredIf(function () {
                     return config('location.service_active');
-                }), 'numeric'
+                }),
+                'numeric'
             ],
             'salesperson_lon' => [
+                'nullable',
                 Rule::requiredIf(function () {
                     return config('location.service_active');
-                }), 'numeric'
+                }),
+                'numeric'
             ],
         ];
     }
