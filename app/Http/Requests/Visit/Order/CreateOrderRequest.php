@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Validator;
 use App\DTOs\Visit\Order\CreateOrderDTO;
 use App\Enums\StockSource;
+use App\Queryable\CustomerLocationBySiteQueryable;
+use App\Services\Location\LocationValidation;
+use Illuminate\Validation\Rule;
 
 class CreateOrderRequest extends FormRequest
 {
@@ -22,16 +25,28 @@ class CreateOrderRequest extends FormRequest
             'customer_id' => ['required', 'numeric'],
             'invoice_type' => ['required', 'in:CREDIT,CASH'],
             'currency_code' => ['required', 'string', 'exists:fs_lookups,lookup_code,lookup_type,CURRENCY_CODE'],
-            'order_value' => ['required', 'numeric'],
+            'order_value' => ['required', 'numeric', 'gt:0'],
             'price_list_id' => ['required', 'numeric', 'exists:fs_i_lkp_price_lists,price_list_id'],
             'order_items' => ['required', 'array', 'min:1'],
             'order_items.*.product_id'       => ['required', 'numeric'],
-            'order_items.*.ordered_quantity' => ['required', 'numeric'],
-            'order_items.*.ordered_quantity_by_secondary' => ['required', 'numeric'],
-            'order_items.*.unit_price'      => ['required', 'numeric'],
-            'order_items.*.sales_price'      => ['required', 'numeric'],
+            'order_items.*.ordered_quantity' => ['required', 'numeric', 'gt:0'],
+            'order_items.*.ordered_quantity_by_secondary' => ['required', 'numeric', 'gt:0'],
+            'order_items.*.unit_price'      => ['required', 'numeric', 'gt:0'],
+            'order_items.*.sales_price'      => ['required', 'numeric', 'gt:0'],
             'order_items.*.uom_id'            => ['required', 'numeric'],
             'order_items.*.product_name'      => ['nullable', 'string'],
+            'salesperson_lat' => [
+                Rule::requiredIf(fn() => config('location.service_active')),
+                'nullable',
+                'numeric',
+                'between:-90,90'
+            ],
+            'salesperson_lon' => [
+                Rule::requiredIf(fn() => config('location.service_active')),
+                'nullable',
+                'numeric',
+                'between:-180,180'
+            ],
         ];
     }
 
@@ -44,10 +59,34 @@ class CreateOrderRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             if ($this->validateCustomerRoute($validator) && $this->validateVisitExists($validator)) {
+                $this->validateGeofence($validator);
                 $this->validateCreditLimit($validator);
                 $this->validateStockAvailability($validator);
             }
         });
+    }
+
+    private function validateGeofence(Validator $validator): void
+    {
+        if (!config('location.service_active')) {
+            return;
+        }
+
+        $customerLocationQueryable = app(CustomerLocationBySiteQueryable::class);
+        $locationValidation = app(LocationValidation::class);
+
+        $customerSite = $customerLocationQueryable->firstOrFail(siteId: $this->integer('site_id'));
+
+        $isWithin = $locationValidation->isWithinGeofence(
+            salespersonLat: (float) $this->salesperson_lat,
+            salespersonLon: (float) $this->salesperson_lon,
+            customerLat: $customerSite->getAttribute('latitude'),
+            customerLon: $customerSite->getAttribute('longitude'),
+        );
+
+        if (!$isWithin) {
+            $validator->errors()->add('salesperson_lat', ___('Your Location is not within geofence of customer!'));
+        }
     }
 
     private function validateCustomerRoute(Validator $validator): bool
@@ -127,7 +166,8 @@ class CreateOrderRequest extends FormRequest
             $stockRow = $vanStock->first(fn($row) => $row->product_id == $item['product_id'] && $row->prim_uom_id == $item['uom_id']);
 
             if (! $stockRow) {
-                $validator->errors()->add("order_items.$index.product_id", ___(":product is not available in van stock.", ['product' => $productName]));                continue;
+                $validator->errors()->add("order_items.$index.product_id", ___(":product is not available in van stock.", ['product' => $productName]));
+                continue;
             }
 
             if ($item['ordered_quantity'] > $stockRow->prim_quantity) {

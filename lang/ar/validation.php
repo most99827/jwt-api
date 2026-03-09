@@ -251,6 +251,9 @@ return [
         'order_items.*.sales_price'                     => 'سعر البيع',
         'order_items.*.product_name'                    => 'اسم المنتج',
         'order_items.product_id'                        => 'المنتج',
+
+        'salesperson_lat' => 'موقع المندوب',
+        'salesperson_lon' => 'موقع المندوب',
     ],
 
 ];

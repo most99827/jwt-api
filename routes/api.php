@@ -68,7 +68,7 @@ Route::prefix('request')->middleware(['auth:api', 'jwt.refresh'])->group(functio
     Route::get('/view-lines/{request_id}', [RequestController::class, 'viewLines']);
 });
 
-Route::group(['prefix' => 'get-select-data', 'as' => 'get-select-data.', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
+Route::group(['prefix' => 'get-select-data', 'as' => 'get-select-data.', 'middleware' => ['auth:api']], function () {
     Route::prefix('{prefix}')->group(function () {
         Route::get('/', [SelectDataController::class, 'getData'])->name('getData');
     });

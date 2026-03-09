@@ -14,7 +14,8 @@ class CustomerSelectData extends SelectDataSharedLogic
                 $join->on('fs_i_lkp_customers.customer_id', '=', 'fs_rep_customers.customer_id')
                     ->where('fs_rep_customers.salesrep_id', '=', auth('api')->user()->salesrep_id)
                     ->where('fs_rep_customers.is_active', '=', 'Y');
-            });
+            })
+            ->distinct();
     }
 
     protected function getFilters(): array
