@@ -19,6 +19,7 @@ class LoadRequestStore extends FormRequest
 
     public function rules(): array
     {
+        //Auth::user()?->van?->lookupVan?->van_status !== 'ASSIGNED'
         return [
             'is_unload' => ['nullable', 'boolean'],
             'is_loaded' => ['nullable', 'boolean'],

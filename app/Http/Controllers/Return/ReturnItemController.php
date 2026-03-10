@@ -27,7 +27,7 @@ class ReturnItemController extends Controller
         if (config('location.service_active')) {
             $customerSite = $customerLocationBySiteQueryable->firstOrFail(siteId: $returnItemRequest->integer('site_id'));
             if (!$locationValidation->isWithinGeofence(salespersonLat: $returnItemRequest->validated('salesperson_lat'),salespersonLon: $returnItemRequest->validated('salesperson_lon'), customerLat: $customerSite->getAttribute('latitude'), customerLon: $customerSite->getAttribute('longitude')))
-            return $this->jsonErrorResponse(errors: ___('Your Location is not within geofence of customer!'));
+            return $this->jsonErrorResponse(errors: ___('Your Location is not within geofence of customer!'),statusCode: 422);
         }
 
         $returnItemAction->handle(data: $returnItemRequest->validated());
