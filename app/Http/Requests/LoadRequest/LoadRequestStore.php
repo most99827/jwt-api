@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\LoadRequest;
 
 use App\Enums\StockSource;
+use App\Enums\VanStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,6 @@ class LoadRequestStore extends FormRequest
 
     public function rules(): array
     {
-        //Auth::user()?->van?->lookupVan?->van_status !== 'ASSIGNED'
         return [
             'is_unload' => ['nullable', 'boolean'],
             'is_loaded' => ['nullable', 'boolean'],
@@ -51,6 +51,11 @@ class LoadRequestStore extends FormRequest
 
         if (!$van) {
             $validator->errors()->add('van', ___('You do not have a van.'));
+            return;
+        }
+
+        if (Auth::user()?->van?->lookupVan?->van_status !== VanStatus::ASSIGNED->value) {
+            $validator->errors()->add('van', ___('Van status must be assigned.'));
             return;
         }
 
