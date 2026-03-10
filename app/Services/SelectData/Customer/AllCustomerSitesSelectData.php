@@ -15,7 +15,8 @@ class AllCustomerSitesSelectData extends SelectDataSharedLogic
                     ->where('fs_rep_customers.salesrep_id', '=', auth('api')->user()->salesrep_id)
                     ->where('fs_rep_customers.is_active', '=', 'Y')
                     ->whereNull('fs_rep_customers.end_date');
-            });
+            })
+            ->distinct();
     }
 
     protected function getFilters(): array

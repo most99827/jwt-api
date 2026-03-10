@@ -62,6 +62,7 @@ class CreateOrderRequest extends FormRequest
                 $this->validateGeofence($validator);
                 $this->validateCreditLimit($validator);
                 $this->validateStockAvailability($validator);
+                $this->validateCustomerSiteExist($validator);
             }
         });
     }
@@ -122,6 +123,23 @@ class CreateOrderRequest extends FormRequest
             return false;
         }
 
+        return true;
+    }
+    private function validateCustomerSiteExist(Validator $validator): bool
+    {
+        $customerSiteExists = DB::table('fs_rep_customers')->where([
+            'site_id'     => $this->site_id,
+            'salesrep_id' => auth('api')->user()->salesrep_id,
+            'is_active'   => 'Y',
+        ])->whereNull('end_date')->exists();
+
+        if (!$customerSiteExists) {
+            $validator->errors()->add(
+                'site_id',
+                ___('This site is either inactive or not assigned to your route.')
+            );
+            return false;
+        }
         return true;
     }
 

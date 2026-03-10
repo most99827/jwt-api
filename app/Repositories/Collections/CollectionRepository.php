@@ -23,8 +23,6 @@ class CollectionRepository
                 'trx.trx_number',
                 'site.site_code',
                 'site.site_name',
-                'site.latitude',
-                'site.longitude',
                 'trx.customer_id',
                 'trx.remain_amount',
                 'trx.currency_code',
@@ -40,5 +38,16 @@ class CollectionRepository
             ->where('trx.remain_amount', '>', 0)
             ->whereDate('trx.due_date', '<=', Carbon::now()->toDateString())
             ->get();
+    }
+
+    public function getLocationSite($site_id)
+    {
+        return DB::table("fs_i_lkp_customer_sites as site")
+         ->select(
+             'site.latitude',
+             'site.longitude'
+         )
+         ->where('site.site_id', $site_id)
+         ->get();
     }
 }
