@@ -10,6 +10,8 @@ use App\Enums\StockSource;
 use App\Queryable\CustomerLocationBySiteQueryable;
 use App\Services\Location\LocationValidation;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
+use App\Enums\VanStatus;
 
 class CreateOrderRequest extends FormRequest
 {
@@ -59,12 +61,28 @@ class CreateOrderRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             if ($this->validateCustomerRoute($validator) && $this->validateVisitExists($validator)) {
+                $this->validateVanStatus($validator);
                 $this->validateGeofence($validator);
                 $this->validateCreditLimit($validator);
                 $this->validateStockAvailability($validator);
                 $this->validateCustomerSiteExist($validator);
             }
         });
+    }
+
+    private function validateVanStatus(Validator $validator): void
+    {
+        $van = Auth::user()->van;
+
+        if (!$van) {
+            $validator->errors()->add('van', ___('You do not have a van.'));
+            return;
+        }
+
+        if (Auth::user()?->van?->lookupVan?->van_status !== VanStatus::ASSIGNED->value) {
+            $validator->errors()->add('van', ___('Van status must be assigned.'));
+            return;
+        }
     }
 
     private function validateGeofence(Validator $validator): void
