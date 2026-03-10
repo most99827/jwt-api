@@ -71,9 +71,23 @@ class CollectionPaymentRequest extends FormRequest
             $amountsSent = $this->input('remain_amounts');
             $methods = $this->input('methods');
             $siteId = $this->input('site_id');
+            $sales_person = auth('api')->user()->salesrep_id;
+
+            $customerSiteExists = DB::table('fs_rep_customers')->where([
+                'site_id'     => $siteId,
+                'salesrep_id' => $sales_person,
+                'is_active'   => 'Y',
+            ])->whereNull('end_date')->exists();
+
+            if (!$customerSiteExists) {
+                $validator->errors()->add(
+                    'site_id',
+                    ___('This site is either inactive or not assigned to your route.')
+                );
+            }
 
             $activeVisit = Visit::where('site_id', $siteId)
-                ->where('salesrep_id', auth()->user()->salesrep_id)
+                ->where('salesrep_id', auth('api')->user()->salesrep_id)
                 ->whereNull('end_date')
                 ->first();
 
