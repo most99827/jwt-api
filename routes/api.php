@@ -40,6 +40,13 @@ Route::prefix('more')->middleware(['auth:api', 'jwt.refresh'])->group(function (
     Route::get('user',MoreUserController::class);
 });
 
+Route::prefix('users')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+    Route::get('', [UserController::class, 'index']);
+    Route::get('/me', [UserController::class, 'me']);
+    Route::get('/{id}', [UserController::class, 'show']);
+    Route::post('/update', [UserController::class, 'update']);
+});
+
 
 Route::group(['prefix' => 'search', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('/products', ProductLoadRequestSearchController::class);
