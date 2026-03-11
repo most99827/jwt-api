@@ -49,7 +49,6 @@ class LoadRequestStore extends FormRequest
             $isActive = $van?->status === VanStatus::ACTIVE->value;
             if (!$isAssigned || !$isActive) {
                 $validator->errors()->add('van', ___('Van status must be assigned or active.'));
-                return;
             }
         });
 
