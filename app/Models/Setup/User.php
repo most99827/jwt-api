@@ -12,6 +12,8 @@ use Illuminate\Notifications\Notifiable;
 use App\Models\Traits\ToggleFieldTrait;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use App\Models\Van;
+use App\Models\LkpVan;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 /**
  * @property int|null $salesrep_id
@@ -59,5 +61,17 @@ class User extends Authenticatable implements JWTSubject
     public function van(): HasOne
     {
         return $this->hasOne(Van::class, 'salesrep_id', 'salesrep_id')->where('is_active', 'Y');
+    }
+
+    public function lkpVan(): HasOneThrough
+    {
+        return $this->hasOneThrough(
+            LkpVan::class,
+            Van::class,
+            'salesrep_id',    // Foreign key on Van (intermediate)
+            'van_id',         // Foreign key on LkpVan (target)
+            'salesrep_id',    // Local key on User
+            'van_id'          // Local key on Van (intermediate)
+        )->where('fs_van_salesreps.is_active', 'Y');
     }
 }

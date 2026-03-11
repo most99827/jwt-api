@@ -17,12 +17,8 @@ use App\Http\Controllers\Collection\CollectionController;
 use App\Http\Controllers\Visits\VisitController;
 use App\Http\Controllers\Visits\Order\OrderController;
 use App\Http\Controllers\Request\RequestController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Home\HomeController;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('jwt.refresh');
 
 Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
@@ -37,11 +33,7 @@ Route::prefix('auth')->middleware(['auth:api', 'jwt.refresh'])->group(function (
     Route::post('/change-password', [AuthController::class, 'changePassword']);
 });
 
-Route::prefix('users')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
-    Route::get('', [UserController::class, 'index']);
-    Route::get('/me', [UserController::class, 'me']);
-    Route::get('/{id}', [UserController::class, 'show']);
-});
+Route::get('/home', [HomeController::class, 'index'])->middleware(['auth:api', 'jwt.refresh']);
 
 Route::group(['prefix' => 'search', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('/products', ProductLoadRequestSearchController::class);
