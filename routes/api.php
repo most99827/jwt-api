@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DataTable\DataTableController;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\LoadRequest\LoadRequestController;
+use App\Http\Controllers\More\MoreUserController;
 use App\Http\Controllers\ProductUnloadRequest\ProductUnloadRequestController;
 use App\Http\Controllers\Reports\ReportDataTableController;
 use App\Http\Controllers\Return\ReturnItemController;
@@ -42,6 +43,11 @@ Route::prefix('users')->middleware(['auth:api', 'jwt.refresh'])->group(function 
     Route::get('/me', [UserController::class, 'me']);
     Route::get('/{id}', [UserController::class, 'show']);
 });
+
+Route::prefix('more')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+    Route::get('user',MoreUserController::class);
+});
+
 
 Route::group(['prefix' => 'search', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
     Route::get('/products', ProductLoadRequestSearchController::class);
