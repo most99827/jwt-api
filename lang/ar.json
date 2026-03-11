@@ -39,5 +39,7 @@
     "failed_to_logout_please_try_again": "فشل تسجيل الخروج، يرجى المحاولة مرة أخرى",
     "password_changed_successfully": "تم تغيير كلمة المرور بنجاح",
     "this_site_is_either_inactive_or_not_assigned_to_your_route": "هذا الموقع إما غير نشط أو لم يتم تعيينه لمسارك.",
-    "the_total_paid_amount_totalpaid_not_equal_to_the_total_remaining_amount_of_invoices_totalinvoicesremain": "إجمالي المبلغ المدفوع (:totalPaid) لا يساوي إجمالي مبلغ الفواتير المتبقي (:totalInvoicesRemain)."
+    "the_total_paid_amount_totalpaid_not_equal_to_the_total_remaining_amount_of_invoices_totalinvoicesremain": "إجمالي المبلغ المدفوع (:totalPaid) لا يساوي إجمالي مبلغ الفواتير المتبقي (:totalInvoicesRemain).",
+    "van_status_must_be_assigned": "الحالة يجب أن تكون مخصصة.",
+    "you_do_not_have_a_van": "لا تمتلك حافلة."
 }

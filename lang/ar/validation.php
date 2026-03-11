@@ -234,6 +234,7 @@ return [
         'items.*.transaction_id'                => 'رقم المعاملة',
         'items.*.product_name'                  => 'اسم المنتج',
         'items.*.reason'                        => 'سبب المرتجع',
+        'items'                                 => 'الأصناف',
         'items.*.uom_id'                        => 'الوحدة',
         'items.*.secondary_uom_id'              => 'الوحدة الثانوية',
 
@@ -254,6 +255,13 @@ return [
 
         'salesperson_lat' => 'موقع المندوب',
         'salesperson_lon' => 'موقع المندوب',
+        'status'                                => 'الحالة',
+        'note'                                  => 'ملاحظة',
+        'password_confirmation'                 => 'تأكيد كلمة المرور',
+        'code'                                  => 'الرمز',
+        'items.*.warehouse_id'                  => 'المستودع',
+        'items.*.quantity'                      => 'الكمية',
+        'amount'                                => 'المبلغ',
     ],
 
 ];
