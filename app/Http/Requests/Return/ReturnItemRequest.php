@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Requests\Return;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Validator;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use App\Models\Visit\Visit;
+use App\Enums\VanStatus;
 
 class ReturnItemRequest extends FormRequest
 {
@@ -54,6 +56,10 @@ class ReturnItemRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
+
+                if (Auth::user()?->van?->lookupVan?->van_status !== VanStatus::ASSIGNED->value) {
+                    $validator->errors()->add('van', ___('Van status must be assigned or active.'));
+                }
 
                 $customerSiteExists = DB::table('fs_rep_customers')->where([
                     'site_id'     => $this->input('site_id'),

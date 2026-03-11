@@ -21,6 +21,7 @@ class UserInfoResource extends JsonResource
             'last_name' => $this->last_name,
             'email' => $this->email,
             'salesrep_id' => $this->salesrep_id,
+            'photo' => public_path('storage/' . $this->photo),
         ];
     }
 }
