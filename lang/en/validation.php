@@ -254,7 +254,9 @@ return [
         'order_items.product_id'                        => 'Product',
 
         'salesperson_lat'  => 'sales person location',
-        'salesperson_lon'   => 'sales person location'
+        'salesperson_lon'   => 'sales person location',
+        'items.*.warehouse_id'                  => 'warehouse',
+        'items.*.quantity'                      => 'quantity',
     ],
 
 ];

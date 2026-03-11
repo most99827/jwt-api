@@ -46,7 +46,7 @@ class StartVisitRequest extends FormRequest
             function ($validator) {
                 $this->validateGeofence($validator);
 
-                $visit = $hasOpenVisit = DB::table('fs_sales_visits')
+                $hasOpenVisit = DB::table('fs_sales_visits')
                     ->whereNull('end_date')
                     ->where('salesrep_id', auth('api')->user()->salesrep_id)
                     ->where(function ($q) {
@@ -55,7 +55,7 @@ class StartVisitRequest extends FormRequest
                     })
                     ->exists();
 
-                if ($visit) {
+                if ($hasOpenVisit) {
                     $validator->errors()->add('route_id', ___('You have an active visit, please end it before starting a new one.'));
                 }
 
