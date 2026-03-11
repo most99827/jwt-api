@@ -8,5 +8,5 @@ enum VanStatus : string
     case MAINTAINED = 'MAINTAINED';
     case HOLD = 'HOLD';
     case ASSIGNED = 'ASSIGNED';
-
+    case ACTIVE = 'Active';
 }

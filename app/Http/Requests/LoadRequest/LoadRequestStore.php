@@ -43,10 +43,15 @@ class LoadRequestStore extends FormRequest
 
     public function withValidator($validator): void
     {
-        if (Auth::user()?->van?->lookupVan?->van_status !== VanStatus::ASSIGNED->value) {
-            $validator->errors()->add('van', ___('Van status must be assigned.'));
-            return;
-        }
+        $validator->after(function ($validator) {
+            $van = Auth::user()?->van?->lookupVan;
+            $isAssigned = $van?->van_status === VanStatus::ASSIGNED->value;
+            $isActive = $van?->status === VanStatus::ACTIVE->value;
+            if (!$isAssigned || !$isActive) {
+                $validator->errors()->add('van', ___('Van status must be assigned or active.'));
+            }
+        });
+
         if ($this->boolean('is_loaded')) {
             return;
         }
