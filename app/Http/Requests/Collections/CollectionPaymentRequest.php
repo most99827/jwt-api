@@ -2,10 +2,12 @@
 
 namespace App\Http\Requests\Collections;
 
-use App\Enums\InvoiceType;
+use App\Enums\VanStatus;
 use App\Models\Visit\Visit;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Validator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CollectionPaymentRequest extends FormRequest
@@ -67,6 +69,8 @@ class CollectionPaymentRequest extends FormRequest
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
+            $this->validateVanStatus($validator);
+
             $transactionIds = $this->input('transaction_ids');
             $amountsSent = $this->input('remain_amounts');
             $methods = $this->input('methods');
@@ -132,5 +136,20 @@ class CollectionPaymentRequest extends FormRequest
                 );
             }
         });
+    }
+
+    private function validateVanStatus(Validator $validator): void
+    {
+        $van = Auth::user()->van;
+
+        if (!$van) {
+            $validator->errors()->add('van', ___('You do not have a van.'));
+            return;
+        }
+
+        if (Auth::user()?->van?->lookupVan?->van_status !== VanStatus::ASSIGNED->value) {
+            $validator->errors()->add('van', ___('Van status must be assigned.'));
+            return;
+        }
     }
 }

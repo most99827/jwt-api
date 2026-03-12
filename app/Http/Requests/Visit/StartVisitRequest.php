@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Visit;
 
+use App\Enums\VanStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -45,6 +47,7 @@ class StartVisitRequest extends FormRequest
         $validator->after(
             function ($validator) {
                 $this->validateGeofence($validator);
+                $this->validateVanStatus($validator);
 
                 $hasOpenVisit = DB::table('fs_sales_visits')
                     ->whereNull('end_date')
@@ -96,6 +99,20 @@ class StartVisitRequest extends FormRequest
 
         if (!$isWithin) {
             $validator->errors()->add('salesperson_lat', ___('Your Location is not within geofence of customer!'));
+        }
+    }
+    private function validateVanStatus(Validator $validator): void
+    {
+        $van = Auth::user()->van;
+
+        if (!$van) {
+            $validator->errors()->add('van', ___('You do not have a van.'));
+            return;
+        }
+
+        if (Auth::user()?->van?->lookupVan?->van_status !== VanStatus::ASSIGNED->value) {
+            $validator->errors()->add('van', ___('Van status must be assigned.'));
+            return;
         }
     }
 }
