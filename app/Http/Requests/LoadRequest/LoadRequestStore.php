@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\LoadRequest;
 
-use App\Enums\StockSource;
 use App\Enums\VanStatus;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\StockSource;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Validator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Foundation\Http\FormRequest;
 
 class LoadRequestStore extends FormRequest
 {
@@ -44,24 +45,13 @@ class LoadRequestStore extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
-            $van = Auth::user()?->van?->lookupVan;
-            $isAssigned = $van?->van_status === VanStatus::ASSIGNED->value;
-            $isActive = $van?->status === VanStatus::ACTIVE->value;
-            if (!$isAssigned || !$isActive) {
-                $validator->errors()->add('van', ___('Van status must be assigned or active.'));
-            }
+            $this->validateVanStatus($validator);
         });
 
         if ($this->boolean('is_loaded')) {
             return;
         }
-        $van = Auth::user()->van;
         $vanId = $this->van_id;
-
-        if (!$van) {
-            $validator->errors()->add('van', ___('You do not have a van.'));
-            return;
-        }
 
         $validator->after(function ($validator) use ($vanId) {
             if (!$vanId || !$this->has('products')) {
@@ -112,5 +102,19 @@ class LoadRequestStore extends FormRequest
                 }
             }
         });
+    }
+    private function validateVanStatus(Validator $validator): void
+    {
+        $van = Auth::user()->van;
+
+        if (!$van) {
+            $validator->errors()->add('van', ___('You do not have a van.'));
+            return;
+        }
+
+        if (Auth::user()?->van?->lookupVan?->van_status !== VanStatus::ASSIGNED->value) {
+            $validator->errors()->add('van', ___('Van status must be assigned.'));
+            return;
+        }
     }
 }
