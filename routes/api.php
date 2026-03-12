@@ -29,18 +29,18 @@ Route::prefix('auth')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
-Route::prefix('auth')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+Route::prefix('auth')->middleware(['auth:api', 'jwt'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/change-password', [AuthController::class, 'changePassword']);
 });
 
-Route::get('/home', [HomeController::class, 'index'])->middleware(['auth:api', 'jwt.refresh']);
+Route::get('/home', [HomeController::class, 'index'])->middleware(['auth:api', 'jwt']);
 
-Route::prefix('more')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+Route::prefix('more')->middleware(['auth:api', 'jwt'])->group(function () {
     Route::get('user',MoreUserController::class);
 });
 
-Route::prefix('users')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+Route::prefix('users')->middleware(['jwt'])->group(function () {
     Route::get('', [UserController::class, 'index']);
     Route::get('/me', [UserController::class, 'me']);
     Route::get('/{id}', [UserController::class, 'show']);
@@ -48,29 +48,29 @@ Route::prefix('users')->middleware(['auth:api', 'jwt.refresh'])->group(function 
 });
 
 
-Route::group(['prefix' => 'search', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
+Route::group(['prefix' => 'search', 'middleware' => ['auth:api', 'jwt']], function () {
     Route::get('/products', ProductLoadRequestSearchController::class);
 });
 
-Route::apiResource('load-requests', LoadRequestController::class)->middleware(['auth:api', 'jwt.refresh'])->only('store');
+Route::apiResource('load-requests', LoadRequestController::class)->middleware(['auth:api', 'jwt'])->only('store');
 
-Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt.refresh'])->name('get-dataTable.')->group(function () {
+Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt'])->name('get-dataTable.')->group(function () {
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
 
-Route::get('/categories', CategoryController::class)->middleware(['auth:api', 'jwt.refresh']);
+Route::get('/categories', CategoryController::class)->middleware(['auth:api', 'jwt']);
 
-Route::get('site/{siteId}', SiteController::class)->middleware(['auth:api', 'jwt.refresh']);
+Route::get('site/{siteId}', SiteController::class)->middleware(['auth:api', 'jwt']);
 
-Route::get('transactions/lines/{siteId}/{transactionId?}', TransactionLineController::class)->middleware(['auth:api', 'jwt.refresh']);
-Route::post('return/lines', ReturnItemController::class)->middleware(['auth:api', 'jwt.refresh']);
+Route::get('transactions/lines/{siteId}/{transactionId?}', TransactionLineController::class)->middleware(['auth:api', 'jwt']);
+Route::post('return/lines', ReturnItemController::class)->middleware(['auth:api', 'jwt']);
 
-Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
+Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt']], function () {
     Route::get('/', [ProductUnloadRequestController::class, 'getUnloadRequestsData']);
     Route::post('/submit-unload-request', [ProductUnloadRequestController::class, 'submitUnloadRequest']);
 });
 
-Route::prefix('request')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+Route::prefix('request')->middleware(['auth:api', 'jwt'])->group(function () {
     Route::get('/view-lines/{request_id}', [RequestController::class, 'viewLines']);
 });
 
@@ -80,12 +80,12 @@ Route::group(['prefix' => 'get-select-data', 'as' => 'get-select-data.', 'middle
     });
 });
 
-Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt.refresh']], function () {
+Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt']], function () {
     Route::get('', [CustomerController::class, 'getCustomers']);
     Route::get('/{customer_id}/order-page-data', [CustomerController::class, 'orderPageData']);
 });
 
-Route::prefix('visits')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+Route::prefix('visits')->middleware(['auth:api', 'jwt'])->group(function () {
     Route::get('load-page-data', [VisitController::class, 'loadPageData'])->name('visits.load-page-data');
     Route::get('load-start-page/{site_id}', [VisitController::class, 'loadStartPage'])->name('visits.load-start-page');
     Route::get('details/{site_id}', [VisitController::class, 'getDetails'])->name('visits.details');
@@ -95,19 +95,19 @@ Route::prefix('visits')->middleware(['auth:api', 'jwt.refresh'])->group(function
     Route::post('check-active', [VisitController::class, 'checkActive'])->name('visits.check-active');
 });
 
-Route::prefix('order')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+Route::prefix('order')->middleware(['auth:api', 'jwt'])->group(function () {
     Route::get('load-page/{site_id}', [OrderController::class, 'loadPageData'])->name('order.load-page-data');
     Route::post('create', [OrderController::class, 'create'])->name('order.create');
 });
 
-Route::prefix('collections')->middleware(['auth:api', 'jwt.refresh'])->group(function () {
+Route::prefix('collections')->middleware(['auth:api', 'jwt'])->group(function () {
     Route::controller(CollectionController::class)->group(function () {
         Route::get('load-collection-data/{site_id}', 'getCollectionData')->whereNumber('site_id')->name('collections.site');
         Route::post('pay', 'pay')->name('collection.pay');
     });
 });
 
-Route::prefix('reports-data-table')->middleware(['auth:api', 'jwt.refresh'])->name('data-table.')->group(function () {
+Route::prefix('reports-data-table')->middleware(['auth:api', 'jwt'])->name('data-table.')->group(function () {
     Route::prefix('{prefix}')->group(function () {
         Route::get('/report_count', [ReportDataTableController::class, 'getReportCount'])->name('getReportCount');
         Route::get('/report_data/{limit?}/{offset?}', [ReportDataTableController::class, 'getReportData'])->name('getReportData');

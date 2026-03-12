@@ -8,7 +8,7 @@ class UserService
 {
     public function index()
     {
-        return User::isActive()->filter()->paginate()->withQueryString();
+        return User::isActive()->paginate()->withQueryString();
     }
 
     public function show($id)

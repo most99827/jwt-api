@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use App\Http\Requests\Auth\ChangePasswordRequest;
-//use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -26,11 +25,16 @@ class AuthController extends Controller
                 ['user_type_id' => 3]
             );
 
-            if (!$token = JWTAuth::attempt($credentials)) {
+            $token = JWTAuth::attempt($credentials);
+            if (! $token) {
                 return $this->sendResponse(message: ___('Invalid credentials'), code: 401);
             }
         } catch (JWTException $e) {
+            info('JWT Authentication error:', ['error' => $e->getMessage()]);
             return $this->sendResponse(message: ___('Could not create token'), code: 500);
+        } catch (\Exception $e) {
+            info('Unexpected error:', ['error' => $e->getMessage()]);
+            return $this->sendResponse(message: ___('An unexpected error occurred'), code: 500);
         }
 
         $user = Auth::user();
