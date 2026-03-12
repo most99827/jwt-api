@@ -17,7 +17,7 @@ class HomeRepository
             })
             ->leftJoin('fs_i_lkp_vans as l', 'l.van_id', '=', 'v.van_id')
             ->where('u.user_id', auth('api')->id())
-            ->select('u.username', 'u.email', 'l.description as van_description')
+            ->select('u.username', 'u.email', 'u.photo', 'l.description as van_description')
             ->first();
     }
 
