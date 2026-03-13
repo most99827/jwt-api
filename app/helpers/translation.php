@@ -44,13 +44,14 @@ if (!function_exists('___')) {
             } elseif (isset($translations[$key])) {
                 $text = $translations[$key];
             } else {
-                [$protected, $map] = protectPlaceholders($key);
-                $translated = translate($protected, 'en', $locale);
-                $text = restorePlaceholders($translated, $map);
+                $text = $key;
+                // [$protected, $map] = protectPlaceholders($key);
+                // $translated = translate($protected, 'en', $locale);
+                // $text = restorePlaceholders($translated, $map);
 
-                $translations[$slug] = $text;
-                if (!File::exists(dirname($path))) mkdir(dirname($path), 0775, true);
-                File::put($path, json_encode($translations, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+                // $translations[$slug] = $text;
+                // if (!File::exists(dirname($path))) mkdir(dirname($path), 0775, true);
+                // File::put($path, json_encode($translations, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
             }
         }
 
