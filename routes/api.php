@@ -29,15 +29,15 @@ Route::prefix('auth')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
-Route::prefix('auth')->middleware(['auth:api', 'jwt'])->group(function () {
+Route::prefix('auth')->middleware('jwt')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/change-password', [AuthController::class, 'changePassword']);
 });
 
-Route::get('/home', [HomeController::class, 'index'])->middleware(['auth:api', 'jwt']);
+Route::get('/home', [HomeController::class, 'index'])->middleware('jwt');
 
-Route::prefix('more')->middleware(['auth:api', 'jwt'])->group(function () {
-    Route::get('user',MoreUserController::class);
+Route::prefix('more')->middleware('jwt')->group(function () {
+    Route::get('user', MoreUserController::class);
 });
 
 Route::prefix('users')->middleware(['jwt'])->group(function () {
@@ -48,44 +48,44 @@ Route::prefix('users')->middleware(['jwt'])->group(function () {
 });
 
 
-Route::group(['prefix' => 'search', 'middleware' => ['auth:api', 'jwt']], function () {
+Route::group(['prefix' => 'search', 'middleware' => 'jwt'], function () {
     Route::get('/products', ProductLoadRequestSearchController::class);
 });
 
-Route::apiResource('load-requests', LoadRequestController::class)->middleware(['auth:api', 'jwt'])->only('store');
+Route::apiResource('load-requests', LoadRequestController::class)->middleware('jwt')->only('store');
 
-Route::prefix('get-dataTable')->middleware(['auth:api', 'jwt'])->name('get-dataTable.')->group(function () {
+Route::prefix('get-dataTable')->middleware(['jwt'])->name('get-dataTable.')->group(function () {
     Route::get('{prefix}', [DataTableController::class, 'getData'])->name('getData');
 });
 
-Route::get('/categories', CategoryController::class)->middleware(['auth:api', 'jwt']);
+Route::get('/categories', CategoryController::class)->middleware('jwt');
 
-Route::get('site/{siteId}', SiteController::class)->middleware(['auth:api', 'jwt']);
+Route::get('site/{siteId}', SiteController::class)->middleware('jwt');
 
-Route::get('transactions/lines/{siteId}/{transactionId?}', TransactionLineController::class)->middleware(['auth:api', 'jwt']);
-Route::post('return/lines', ReturnItemController::class)->middleware(['auth:api', 'jwt']);
+Route::get('transactions/lines/{siteId}/{transactionId?}', TransactionLineController::class)->middleware('jwt');
+Route::post('return/lines', ReturnItemController::class)->middleware('jwt');
 
-Route::group(['prefix' => 'unload-requests', 'middleware' => ['auth:api', 'jwt']], function () {
+Route::group(['prefix' => 'unload-requests', 'middleware' => 'jwt'], function () {
     Route::get('/', [ProductUnloadRequestController::class, 'getUnloadRequestsData']);
     Route::post('/submit-unload-request', [ProductUnloadRequestController::class, 'submitUnloadRequest']);
 });
 
-Route::prefix('request')->middleware(['auth:api', 'jwt'])->group(function () {
+Route::prefix('request')->middleware('jwt')->group(function () {
     Route::get('/view-lines/{request_id}', [RequestController::class, 'viewLines']);
 });
 
-Route::group(['prefix' => 'get-select-data', 'as' => 'get-select-data.', 'middleware' => ['auth:api']], function () {
+Route::group(['prefix' => 'get-select-data', 'as' => 'get-select-data.', 'middleware' => ['jwt']], function () {
     Route::prefix('{prefix}')->group(function () {
         Route::get('/', [SelectDataController::class, 'getData'])->name('getData');
     });
 });
 
-Route::group(['prefix' => 'customers', 'middleware' => ['auth:api', 'jwt']], function () {
+Route::group(['prefix' => 'customers', 'middleware' => 'jwt'], function () {
     Route::get('', [CustomerController::class, 'getCustomers']);
     Route::get('/{customer_id}/order-page-data', [CustomerController::class, 'orderPageData']);
 });
 
-Route::prefix('visits')->middleware(['auth:api', 'jwt'])->group(function () {
+Route::prefix('visits')->middleware('jwt')->group(function () {
     Route::get('load-page-data', [VisitController::class, 'loadPageData'])->name('visits.load-page-data');
     Route::get('load-start-page/{site_id}', [VisitController::class, 'loadStartPage'])->name('visits.load-start-page');
     Route::get('details/{site_id}', [VisitController::class, 'getDetails'])->name('visits.details');
@@ -95,19 +95,19 @@ Route::prefix('visits')->middleware(['auth:api', 'jwt'])->group(function () {
     Route::post('check-active', [VisitController::class, 'checkActive'])->name('visits.check-active');
 });
 
-Route::prefix('order')->middleware(['auth:api', 'jwt'])->group(function () {
+Route::prefix('order')->middleware('jwt')->group(function () {
     Route::get('load-page/{site_id}', [OrderController::class, 'loadPageData'])->name('order.load-page-data');
     Route::post('create', [OrderController::class, 'create'])->name('order.create');
 });
 
-Route::prefix('collections')->middleware(['auth:api', 'jwt'])->group(function () {
+Route::prefix('collections')->middleware('jwt')->group(function () {
     Route::controller(CollectionController::class)->group(function () {
         Route::get('load-collection-data/{site_id}', 'getCollectionData')->whereNumber('site_id')->name('collections.site');
         Route::post('pay', 'pay')->name('collection.pay');
     });
 });
 
-Route::prefix('reports-data-table')->middleware(['auth:api', 'jwt'])->name('data-table.')->group(function () {
+Route::prefix('reports-data-table')->middleware(['jwt'])->name('data-table.')->group(function () {
     Route::prefix('{prefix}')->group(function () {
         Route::get('/report_count', [ReportDataTableController::class, 'getReportCount'])->name('getReportCount');
         Route::get('/report_data/{limit?}/{offset?}', [ReportDataTableController::class, 'getReportData'])->name('getReportData');

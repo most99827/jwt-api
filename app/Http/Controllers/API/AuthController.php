@@ -9,7 +9,6 @@ use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UserInfoResource;
 use App\Services\Auth\AuthUserForgotPasswordService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\JWTException;
@@ -41,7 +40,7 @@ class AuthController extends Controller
         if (! $user->active_flag) {
             return $this->sendResponse([], ___('Your account is not active please call to the administrator.'), 403);
         }
-//        Log::info('Authenticated user:', ['user' => $user]);
+        //        Log::info('Authenticated user:', ['user' => $user]);
         return $this->sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: ___('Logged In successfully'), code: 200);
     }
 
@@ -70,10 +69,10 @@ class AuthController extends Controller
         return $this->sendResponse(data: ['user' => new UserInfoResource($user)], message: ___('Password reset successfully'), code: 200);
     }
 
-    public function logout(Request $request)
+    public function logout()
     {
         try {
-            JWTAuth::invalidate();
+            JWTAuth::parseToken()->invalidate();
         } catch (JWTException $e) {
             return $this->sendResponse(message: ___('Failed to logout, please try again'), code: 500);
         }

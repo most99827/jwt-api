@@ -12,19 +12,20 @@ class JwtMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        $response = $next($request);
         try {
             // JWTAuth::parseToken()->authenticate();
-            $token = JWTAuth::getToken();
-            JWTAuth::checkOrFail($token);
+            JWTAuth::checkOrFail(JWTAuth::getToken());
         } catch (\Tymon\JWTAuth\Exceptions\TokenExpiredException $e) {
-            $token = JWTAuth::parseToken()->refresh();
-            $response->headers->set('Authorization', "Bearer $token");
-            info('Token refreshed');
+            $newToken = JWTAuth::parseToken()->refresh();
         } catch (Exception $e) {
-            return ApiResponse::sendResponse(message: ___('Unauthorized'), code: 401);
+            return ApiResponse::sendResponse(message: ___('Unauthorized'), data: [$e->getMessage()], code: 401);
         }
 
+        $response = $next($request);
+
+        if (isset($newToken)) {
+            $response->headers->set('Authorization', "Bearer $newToken");
+        }
         return $response;
     }
 }
