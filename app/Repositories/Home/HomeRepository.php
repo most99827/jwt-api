@@ -26,7 +26,7 @@ class HomeRepository
         return DB::table('fs_rep_customers')
             ->where([
                 'salesrep_id' => auth('api')->user()->salesrep_id,
-                'warehouse_id' => auth('api')->user()->van->warehouse_id,
+                // 'warehouse_id' => auth('api')->user()->van->warehouse_id,
                 'is_active' => 'Y'
             ])
             ->whereNull('end_date')
