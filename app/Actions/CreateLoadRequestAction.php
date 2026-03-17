@@ -93,7 +93,7 @@ final class CreateLoadRequestAction
 
     private function sendSupervisorNotification(SalesRequest $salesRequest): void
     {
-        $supervisor = User::firstWhere('user_id', auth()->user()->supervisor_id);
+        $supervisor = User::where('supervisor_id','=',auth()->user()->supervisor_id)->where('user_type_id','=',2)->first();
         $supervisor?->notify(new RequestCreatedNotification($salesRequest));
     }
 
