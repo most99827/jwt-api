@@ -15,7 +15,7 @@ class RequestCreatedNotification extends Notification implements ShouldQueue
     /**
      * Create a new notification instance.
      */
-    public function __construct(SalesRequest $loadRequestStore)
+    public function __construct(public SalesRequest $loadRequestStore)
     {
         //
     }
