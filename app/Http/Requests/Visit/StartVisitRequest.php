@@ -25,7 +25,7 @@ class StartVisitRequest extends FormRequest
             'site_id' => ['required', 'numeric', 'exists:fs_i_lkp_customer_sites,site_id'],
             'customer_id' => ['required', 'numeric', 'exists:fs_i_lkp_customer_sites,customer_id'],
             'is_planned' => ['required', 'in:Y,N'],
-            'route_id' => ['required', 'numeric', Rule::exists('fs_sales_routes', 'route_id')->where('status', 'Y')->where('salesrep_id', auth('api')->user()->salesrep_id)],
+            'route_id' => ['nullable', 'numeric', Rule::exists('fs_sales_routes', 'route_id')->where('status', 'Y')->where('salesrep_id', auth('api')->user()->salesrep_id)],
             'salesperson_lat' => [
                 Rule::requiredIf(fn() => config('location.service_active')),
                 'nullable',
@@ -71,7 +71,7 @@ class StartVisitRequest extends FormRequest
                         ->where('salesrep_id', auth('api')->user()->salesrep_id)
                         ->count();
 
-                    if ($count >= 10) {
+                    if ($count >= config('app.max_unplanned_visits')) {
                         $validator->errors()->add('is_planned', ___('You have already reached the maximum number of unplanned visits for today'));
                     }
                 }
@@ -101,6 +101,7 @@ class StartVisitRequest extends FormRequest
             $validator->errors()->add('salesperson_lat', ___('Your Location is not within geofence of customer!'));
         }
     }
+
     private function validateVanStatus(Validator $validator): void
     {
         $van = Auth::user()->van;
