@@ -121,6 +121,9 @@ class ViewRequestsDataTable extends DataTables
             ->when($this->request->filled('not_latest_version'), function ($q) {
                 $q->where('is_latest', 'No');
             })
+            ->when($this->request->filled('request_num'), function ($q) {
+                $q->where('request_num', $this->request->input('request_num'));
+            })
             ->when($this->request->input('direction'), function ($q) {
                 $q->where('direction', $this->request->input('direction'));
             });
