@@ -53,7 +53,9 @@ class RequestCreatedNotification extends Notification implements ShouldQueue
         return [
             'title' => 'New Request',
             'message' => 'new request created',
-            'href' => "load-requests?load-request={$this->loadRequestStore->getKey()}"
+            'request_id' => $this->loadRequestStore->getKey(),
+            'direction' => $this->loadRequestStore->getAttribute('direction'),
+            'request_type' => $this->loadRequestStore->getAttribute('request_type')
         ];
     }
 

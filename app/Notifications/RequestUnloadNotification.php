@@ -15,7 +15,7 @@ class RequestUnloadNotification extends Notification implements ShouldQueue
     /**
      * Create a new notification instance.
      */
-    public function __construct(SalesRequest $loadRequestStore)
+    public function __construct(public SalesRequest $loadRequestStore)
     {
         //
     }
@@ -49,9 +49,11 @@ class RequestUnloadNotification extends Notification implements ShouldQueue
     public function toArray(object $notifiable): array
     {
         return [
-            'title' => 'New Request',
+            'title' => 'New Unload Request',
             'message' => 'new request created',
-            'href' => "load-requests?load-request={$this->loadRequestStore->getKey()}"
+            'request_id' => $this->loadRequestStore->getKey(),
+            'direction' => $this->loadRequestStore->getAttribute('direction'),
+            'request_type' => $this->loadRequestStore->getAttribute('request_type')
         ];
     }
 }
