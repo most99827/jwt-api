@@ -137,29 +137,21 @@ class CustomerRepository
                 'territory.territory_name',
                 'sales_route.route_name'
             )
-
-            // ✅ الترتيب الصح
             ->orderByRaw("
-    CASE 
-        WHEN sales_route.route_name = ? THEN 1
-        ELSE 0
-    END DESC
-", [$today])
-
+                CASE 
+                    WHEN sales_route.route_name = ? THEN 1
+                    ELSE 0
+                END DESC
+            ", [$today])
             ->get()
-
             ->groupBy('site_id')
-
             ->map(function ($group) {
                 $first = $group->first();
-
                 $routes = $group->pluck('route_name')
                     ->filter()
                     ->unique()
                     ->values();
-
                 $first->routes = $routes;
-
                 return $first;
             })
 
