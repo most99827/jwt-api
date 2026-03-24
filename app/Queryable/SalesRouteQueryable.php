@@ -22,6 +22,7 @@ class SalesRouteQueryable
                         'site_id',
                         'customer_id',
                         'site_code',
+                        'site_name',
                         'address',
                         'city',
                         'latitude',
