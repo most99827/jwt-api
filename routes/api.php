@@ -74,6 +74,8 @@ Route::group(['prefix' => 'unload-requests', 'middleware' => 'jwt'], function ()
 Route::group(['prefix' => 'notifications','as' => 'notifications.', 'middleware' => 'jwt'], function () {
     Route::get('/', [NotificationController::class, 'index'])->name('index');
     Route::get('/count', [NotificationController::class, 'count'])->name('count');
+    Route::post('/read', [NotificationController::class, 'read'])->name('read');
+    Route::post('/{notification}', [NotificationController::class, 'show'])->name('show');
 });
 
 Route::prefix('request')->middleware('jwt')->group(function () {
