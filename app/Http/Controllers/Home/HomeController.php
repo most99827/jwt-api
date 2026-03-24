@@ -12,6 +12,7 @@ class HomeController extends Controller
     {
         return $this->sendResponse(data: [
             'user' => $homeRepository->getUserInfo(),
+            'countNotifications' => auth('api')->user()->unreadNotifications()->count(),
             'visit_counter' => $customerSiteQueryable->counter(),
             'total_customers' => $homeRepository->getSalesTotalCustomers(),
             'pending_invoices' => $homeRepository->getSalesPendingInvoices(),
