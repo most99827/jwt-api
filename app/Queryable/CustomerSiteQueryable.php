@@ -156,7 +156,7 @@ class CustomerSiteQueryable
                         ]);
                 }
             ])
-            ->select('site_id', 'site_code', 'address', 'city', 'customer_id', 'latitude', 'longitude')
+            ->select('site_id', 'site_name', 'site_code', 'address', 'city', 'customer_id', 'latitude', 'longitude')
             ->first();
     }
 
