@@ -18,7 +18,8 @@ return [
     */
     'allowed_origins' => [
         'http://localhost:3000',
-        'http://localhost:5173', 'http://localhost:5174',
+        'http://localhost:5173',
+        'http://localhost:5174',
         'http://localhost:5174',
         // Add your production frontend URL here when deploying, e.g.:
         // 'https://app.snackland.com',

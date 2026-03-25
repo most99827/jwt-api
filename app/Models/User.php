@@ -10,6 +10,7 @@ class User extends Authenticatable implements JWTSubject
 {
     use Notifiable;
 
+    protected $table = 'T_USERS';
     protected $fillable = [
         'name',
         'email',
@@ -27,7 +28,7 @@ class User extends Authenticatable implements JWTSubject
 
     public function getJWTIdentifier()
     {
-        return $this->getKey();
+        return (string) $this->getKey();
     }
 
     public function getJWTCustomClaims()

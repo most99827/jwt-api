@@ -18,7 +18,7 @@ class JwtMiddleware
 
         if (!$token) {
             return ApiResponse::sendResponse(
-                message: __('Unauthorized - No token provided'),
+                message: 'Unauthorized - No token provided',
                 data: ['The token could not be parsed from the request'],
                 code: 401
             );
@@ -31,7 +31,7 @@ class JwtMiddleware
             
             if (!$user) {
                 return ApiResponse::sendResponse(
-                    message: __('Unauthorized - User not found'),
+                    message: 'Unauthorized - User not found',
                     data: ['User not found for provided token'],
                     code: 401
                 );
@@ -45,14 +45,14 @@ class JwtMiddleware
                 JWTAuth::authenticate();
             } catch (Exception $refreshException) {
                 return ApiResponse::sendResponse(
-                    message: __('Unauthorized - Token refresh failed'),
+                    message: 'Unauthorized - Token refresh failed',
                     data: [$refreshException->getMessage()],
                     code: 401
                 );
             }
         } catch (Exception $e) {
             return ApiResponse::sendResponse(
-                message: __('Unauthorized - Invalid token'),
+                message: 'Unauthorized - Invalid token',
                 data: [$e->getMessage()],
                 code: 401
             );
@@ -60,7 +60,7 @@ class JwtMiddleware
 
         $response = $next($request);
 
-        // If token was refreshed, set new cookie
+        // If token was refreshed, set new cookie with matching configuration
         if (isset($newToken)) {
             $ttlMinutes = config('jwt.ttl', 60);
 
@@ -69,11 +69,11 @@ class JwtMiddleware
                 $newToken,
                 $ttlMinutes,
                 '/',
-                null,  // domain = null for current domain
-                false,  // secure = false for local dev
-                true,   // httpOnly
+                'localhost',  // domain (explicit for cross-origin)
+                false,        // secure (false for local dev)
+                true,         // httpOnly
                 false,
-                null    // sameSite = null for local development
+                'None'        // sameSite (None for cross-origin)
             );
 
             $response->withCookie($cookie);
