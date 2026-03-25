@@ -21,10 +21,6 @@ class AuthUserForgotPasswordService
         $user->otp_expires_at = now()->addMinutes(10);
         $user->save();
 
-        // In a real implementation, you would send an email here
-        // For now, we'll just log it
-        info('OTP code for ' . $email . ': ' . $otp);
-
         return true;
     }
 
