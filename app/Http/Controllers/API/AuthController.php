@@ -40,8 +40,27 @@ class AuthController extends Controller
         if (! $user->active_flag) {
             return $this->sendResponse([], ___('Your account is not active please call to the administrator.'), 403);
         }
-        //        Log::info('Authenticated user:', ['user' => $user]);
-        return $this->sendResponse(data: ['token' => $token, 'user' => new UserInfoResource($user)], message: ___('Logged In successfully'), code: 200);
+
+        $ttlMinutes = config('jwt.ttl', 60);
+
+        // Cookie-only configuration
+        $cookie = cookie(
+            'jwt_token',          // name
+            $token,               // value
+            $ttlMinutes,          // minutes
+            '/',                  // path
+            null,                 // domain (null = current domain)
+            false,                // secure (false for local dev)
+            true,                 // httpOnly
+            false,                // raw
+            null                  // sameSite (null for local development)
+        );
+
+        return $this->sendResponse(
+            data: ['user' => new UserInfoResource($user)],
+            message: ___('Logged In successfully'),
+            code: 200
+        )->withCookie($cookie);
     }
 
     public function forgotPassword(ForgotPasswordRequest $request, AuthUserForgotPasswordService $authUserForgotPasswordService)
@@ -77,7 +96,11 @@ class AuthController extends Controller
             return $this->sendResponse(message: ___('Failed to logout, please try again'), code: 500);
         }
 
-        return $this->sendResponse(message: ___('Logged out successfully'), code: 200);
+        // Expire the HttpOnly cookie immediately
+        $cookie = cookie()->forget('jwt_token');
+
+        return $this->sendResponse(message: ___('Logged out successfully'), code: 200)
+            ->withCookie($cookie);
     }
 
     public function changePassword(ChangePasswordRequest $request, AuthUserForgotPasswordService $authUserForgotPasswordService)

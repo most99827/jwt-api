@@ -2,22 +2,16 @@
 
 namespace App\Http\Requests;
 
-use App\Http\Requests\Traits\FailedValidationTrait;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LoginRequest extends FormRequest
 {
-    use FailedValidationTrait;
-
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
+    public function authorize()
     {
         return true;
     }
 
-    public function rules(): array
+    public function rules()
     {
         return [
             'email' => 'required|email',
